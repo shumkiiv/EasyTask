@@ -62,6 +62,12 @@ test('owner routes reject agents while a panel without adapters remains usable',
   const request = new Request('http://localhost/', {method: 'POST', body: JSON.stringify({type: 'client-request', rpcId: 'x', method: 'task-panel-v1/snapshot', payload: {sessionId: 'root-1'}})});
   assert.equal((await route.fetch(request)).status, 200);
 });
+test('the owner snapshot exposes native goal state without its objective',async()=>{
+ const ctx=context();
+ ctx.goals={get:()=>({id:'goal-1',revision:2,phase:'blocked',activation:'disarmed',objective:'private text'})};
+ const panel=createTaskPanel(ctx,{stateDir:await mkdtemp(join(tmpdir(),'panel-goal-'))});
+ assert.deepEqual((await panel.snapshot('root-1')).goal,{id:'goal-1',revision:2,phase:'blocked',activation:'disarmed'});
+});
 
 test('active stages are stored separately and expire when the active turn changes',async()=>{
  const cwd=await mkdtemp(join(tmpdir(),'panel-activity-project-'));

@@ -74,6 +74,25 @@ test('a blank chat can open a suggestion preview before the first turn',()=>{
  assert.match(preview.props.initial.body,/Technical details.*Panel version/s);
  assert.equal(f.calls.length,0);
 });
+test('goal stop notices follow transitions of the same armed goal',()=>{
+ const f=fixture(),events=[];
+ const observe=f.api.observeGoalStop((key,goal)=>events.push([key,goal.revision]));
+ const goal=(revision,phase='active',activation='armed',id='goal-1')=>({id,revision,phase,activation});
+ observe(goal(1,'paused','disarmed'));
+ observe(goal(2));
+ observe(goal(2));
+ observe(undefined);
+ observe(goal(2,'active','disarmed'));
+ observe(goal(2,'active','disarmed'));
+ observe(goal(3));
+ observe(goal(4,'blocked','disarmed'));
+ observe(goal(5));
+ observe(goal(6,'complete','disarmed'));
+ observe(goal(1,'paused','disarmed','other'));
+ observe(goal(2,'active','armed','other'));
+ observe(goal(3,'paused','disarmed','other'));
+ assert.deepEqual(events,[['goalInactive',2],['goalBlocked',4],['goalPaused',3]]);
+});
 test('an issue from the task form fills title and description and only opens a draft',async()=>{
  const snapshot=budgetSnapshot();
  snapshot.progress={available:true,total:3,accepted:1,scopeSource:'private/PLAN.md',stages:[]};
@@ -303,7 +322,7 @@ test('background work keeps its stage visible while the main request stays finis
  const snapshot=budgetSnapshot();
  snapshot.budget={disabledReason:'unbound'};
  snapshot.requestTiming={elapsedSeconds:635,state:'finished',running:false};
- snapshot.progress={available:true,total:1,accepted:0,stages:[{id:'review',title:'Review evidence',status:'verification'}]};
+ snapshot.progress={available:true,total:1,accepted:0,needsReview:true,stages:[{id:'review',title:'Review evidence',status:'verification'}]};
  snapshot.runningSubagents=2;
  snapshot.backgroundStages={review:1};
  const f=fixture({snapshot}),tree=f.render();
@@ -311,11 +330,18 @@ test('background work keeps its stage visible while the main request stays finis
  const props=f.find(tree,x=>x.type===f.api.Progress).props;
  const progress=f.api.Progress(props);
  assert(f.find(progress,x=>x.props?.['data-task-stage-active']===true&&x.props?.['data-task-stage-status']==='verification'));
- assert(f.find(progress,x=>x.props?.['data-task-background-summary']&&JSON.stringify(x).includes('Stage 1. Review evidence')));
+ assert(f.find(progress,x=>x.props?.['data-task-activity-stage']==='review'&&JSON.stringify(x).includes('Stage 1. Review evidence')));
+ assert(!JSON.stringify(progress).includes(f.api.labels.en.review));
  const table=f.api.ProgressDialog({...props,kind:'details'});
  assert(f.find(table,x=>x.children?.includes('Subagents working · 1')));
+ assert(JSON.stringify(table).includes(f.api.labels.en.review));
+ const together=f.api.Progress({...props,running:true,activeStageIds:['review'],unmarkedSubagents:1});
+ const working=f.find(together,x=>x.props?.['data-task-activity-stage']==='review');
+ assert(f.find(working,x=>x.children?.includes('Lead · Subagents · 1')));
+ assert.equal(JSON.stringify(working).match(/Stage 1\. Review evidence/g)?.length,1);
+ assert(f.find(together,x=>x.children?.includes('Subagents · 1 · Stage not marked yet')));
  const unmarked=f.api.Progress({...props,backgroundStages:{}});
- assert(f.find(unmarked,x=>x.children?.includes(' · No stages marked yet')));
+ assert(f.find(unmarked,x=>x.children?.includes('Subagents · 2 · Stage not marked yet')));
  assert(!f.find(unmarked,x=>x.props?.['data-task-stage-active']));
 });
 test('subagent list uses the latest recorded request and labels pending or missing routes',()=>{
@@ -800,7 +826,8 @@ test('a running request names the recorded active stages or explains the missing
  const rendered=(report,running,activeStageIds)=>JSON.stringify(f.api.Progress({value:report,t,running,activeStageIds}));
  const active=rendered(value,true,['1','2']);
  assert.match(active,/Сейчас в работе/);
- assert.match(active,/Этап 2\. Реализация, Этап 3\. Проверка/);
+ assert.match(active,/Этап 2\. Реализация/);
+ assert.match(active,/Этап 3\. Проверка/);
  const historical=rendered({...value,basis:'historical'},true);
  assert.match(historical,/По сводке в работе/);
  assert.doesNotMatch(historical,/Сейчас в работе/);

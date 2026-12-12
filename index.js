@@ -82,6 +82,14 @@ export function createTaskPanel(ctx, config = {}) {
   const adapterFor = id => adapters.find(adapter => adapter.id === id) ?? null;
   const serviceFor = adapter => adapter ? ctx.get?.(adapter.service, false) ?? ctx[adapter.service] : null;
   const turnFor = session => ctx.agents?.turnBoundaryOf?.(session)?.openTurnStartSeq;
+  const goalState = agent => {
+    if (!agent || typeof ctx.goals?.get !== 'function') return undefined;
+    try {
+      const goal = ctx.goals.get(agent);
+      if (!goal) return null;
+      return {id:goal.id,revision:goal.revision,phase:goal.phase,activation:goal.activation};
+    } catch { return undefined; }
+  };
   async function activeFor(id, root, turn, report, timing) {
     const active = await activity.read(id, root.cwd, turn, report);
     if (turnFor(root.session) !== turn) return {stageIds:[],stageEstimates:{}};
@@ -107,13 +115,14 @@ export function createTaskPanel(ctx, config = {}) {
       const turn = turnFor(agent.session);
       if (!Number.isSafeInteger(turn)) return [];
       const activityForTurn = await activity.read(agent.id, root.cwd, turn, report);
-      return agent.status === 'running' && turnFor(agent.session) === turn ? activityForTurn.stageIds : [];
+      return turnFor(agent.session) === turn ? activityForTurn.stageIds : [];
     }));
+    const runningMarks = marks.filter((_,index) => subagents[index].status === 'running');
     const backgroundStages = Object.fromEntries(report.available ? report.stages.flatMap(stage => {
-      const count = marks.filter(ids => ids.includes(stage.id)).length;
+      const count = runningMarks.filter(ids => ids.includes(stage.id)).length;
       return count ? [[stage.id, count]] : [];
     }) : []);
-    return {runningSubagents:subagents.filter(agent => agent.status === 'running').length, backgroundStages};
+    return {runningSubagents:runningMarks.length, unmarkedSubagents:runningMarks.filter(ids => !ids.length).length, backgroundStages};
   }
   async function snapshot(sessionId) {
     const rootId = rootOf(ctx, sessionId), root = sessionOf(ctx, rootId);
@@ -129,7 +138,7 @@ export function createTaskPanel(ctx, config = {}) {
       activeFor(rootId, root, boundary?.openTurnStartSeq, ownProgress, rootTiming),
       backgroundFor(rootId, root, ownProgress),
     ]);
-    return {sessionId, taskStarted, progress: ownProgress.available ? ownProgress : fallback ?? ownProgress, activeStages: active.stageIds, activeStageEstimates: active.stageEstimates, ...background, activeTurn: boundary?.openTurnStartSeq ?? null, budget, requestTiming, preferences: saved.preferences, settingsRevision: saved.revision, adapters: adapters.map(({id, label}) => ({id, label})), ...(fallback ? {fallbackTaskProgress: fallback} : {})};
+    return {sessionId, taskStarted, progress: ownProgress.available ? ownProgress : fallback ?? ownProgress, activeStages: active.stageIds, activeStageEstimates: active.stageEstimates, ...background, goal:sessionId===rootId?goalState(root.agent):undefined, activeTurn: boundary?.openTurnStartSeq ?? null, budget, requestTiming, preferences: saved.preferences, settingsRevision: saved.revision, adapters: adapters.map(({id, label}) => ({id, label})), ...(fallback ? {fallbackTaskProgress: fallback} : {})};
   }
   async function markStage({sessionId,stageIds,stageEstimates=[],expectedTurn,expectedRevision},fromAgentTool=false){
     if (!validId(sessionId) || !Array.isArray(stageIds) || stageIds.length > 64 ||
