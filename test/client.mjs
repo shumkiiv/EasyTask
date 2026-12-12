@@ -26,7 +26,7 @@ test('main actions keep their labels and each has a distinct decorative icon',()
  snapshot.progress={available:true,total:1,accepted:0,stages:[{id:'one',title:'Review',status:'planned'}]};
  const f=fixture({snapshot}),t=f.api.labels.en,tree=f.render();
  const icons=[];
- for(const label of [t.brief,t.sync,t.settings,t.limitsMenu,t.suggestion]){
+ for(const label of [t.brief,t.syncButton,t.settings,t.limitsMenu,t.suggestion]){
   const action=f.find(tree,x=>['a','button'].includes(x.type)&&x.children.includes(label));
   assert(action,`Missing action ${label}`);
   const icon=f.find(action,x=>x.props?.['data-task-action-icon']);
@@ -150,7 +150,7 @@ test('legend and stage details open distinct windows from their own group of but
  const f=fixture({snapshot}),t=f.api.labels.en;
  const toolbar=f.find(f.render(),x=>x.props?.className==='task-panel-actions');
  const group=id=>f.find(toolbar,x=>x.props?.['data-task-action-group']===id);
- const action=(tree,label)=>f.find(tree,x=>x.type==='button'&&x.children.includes(label));
+ const action=(tree,label)=>f.find(tree,x=>x.type==='button'&&x.props?.['aria-label']===label);
  assert(action(group('work'),t.brief));
  assert(action(group('tools'),t.settings));
  action(group('progress'),t.stageLegend).props.onClick();
@@ -162,6 +162,18 @@ test('legend and stage details open distinct windows from their own group of but
  const details=f.find(f.render(),x=>x.type===f.api.ProgressDialog);
  assert.equal(details?.props.kind,'details');
  assert.equal(f.api.ProgressDialog(details.props).props.title,t.details);
+});
+
+test('the Russian progress controls use short captions and retain full button names',()=>{
+ const snapshot=budgetSnapshot();
+ snapshot.preferences.language='ru';
+ snapshot.progress={available:true,total:1,accepted:0,stages:[{id:'one',title:'Проверка',status:'planned'}]};
+ const f=fixture({snapshot}),tree=f.render();
+ for(const [name,caption] of [['Сверить по плану','Сверить'],['Легенда статусов','Легенда'],['Этапы и основания','Этапы']]){
+  const control=f.find(tree,x=>x.type==='button'&&x.props?.['aria-label']===name);
+  assert(control?.children.includes(caption));
+  assert.equal(control.props.title,name);
+ }
 });
 
 test('notification copy follows the Russian interface ahead of an English browser default',()=>{
@@ -263,7 +275,7 @@ test('deferred add stays enabled while work is running even without direct adjus
 test('deferred add sends confirmed additions and an explicit no-resume choice',async()=>{const f=fixture({snapshot:deferredSnapshot()});openLimits(f).props.onAdd();const modal=f.find(f.render(),x=>x.type===f.api.DeferredBudget);assert(modal);assert.equal(modal.props.defaults.seconds,1800);assert.equal(modal.props.canResumeAfter,true);await modal.props.onApply({seconds:3600,cycles:0,resumeAfter:false});assert.equal(f.calls[0].payload.additions.seconds,3600);assert.equal(f.calls[0].payload.action,'defer');});
 test('deferred cancellation uses pending id and uncertain retry preserves its request id',async()=>{let n=0;const f=fixture({snapshot:deferredSnapshot(),transport:async()=>{if(n++===0)throw Error('network');return {ok:true,value:{duplicate:true}};}});const cancel=()=>openLimits(f).props.onCancelDeferred();await cancel();f.states[0]={...f.states[0],budget:{...f.states[0].budget,revision:'rev-after'}};await cancel();assert.equal(f.calls.length,2);assert.equal(f.calls[0].payload.action,'cancelDeferred');assert.equal(f.calls[0].payload.requestId,f.calls[1].payload.requestId);});
 test('deferred status is localized and its additions are compact without invoking an action',()=>{const f=fixture({snapshot:deferredSnapshot()});const text=JSON.stringify(f.render());assert(text.includes('Waiting'));assert(text.includes('+8 h'));assert(text.includes('+10 cycles'));assert(text.includes('Awaiting current step'));assert.equal(f.calls.length,0);});
-test('the progress review action sits in the toolbar and prepares a draft without sending',()=>{const f=fixture({snapshot:{...budgetSnapshot(),taskStarted:true}});let inserted='',persisted=0;const inputActions={captureInsertion:()=>({revision:2}),insertText:(text,token)=>{assert.equal(token.revision,2);inserted=text;return true;},persistDraft:()=>persisted++,submit:()=>assert.fail('never send')};const tree=f.render({inputActions});const toolbar=f.find(tree,x=>x.props?.className==='task-panel-actions');f.find(toolbar,x=>x.type==='button'&&x.children?.includes('Review plan status')).props.onClick();assert(inserted.includes('report_task_progress'));assert(inserted.includes('mark_task_stage'));assert(inserted.includes('evidence'));assert.equal(persisted,1);assert.equal(f.calls.length,0);});
+test('the progress review action sits in the toolbar and prepares a draft without sending',()=>{const f=fixture({snapshot:{...budgetSnapshot(),taskStarted:true}});let inserted='',persisted=0;const inputActions={captureInsertion:()=>({revision:2}),insertText:(text,token)=>{assert.equal(token.revision,2);inserted=text;return true;},persistDraft:()=>persisted++,submit:()=>assert.fail('never send')};const tree=f.render({inputActions});const toolbar=f.find(tree,x=>x.props?.className==='task-panel-actions');f.find(toolbar,x=>x.type==='button'&&x.props?.['aria-label']==='Review plan status').props.onClick();assert(inserted.includes('report_task_progress'));assert(inserted.includes('mark_task_stage'));assert(inserted.includes('evidence'));assert.equal(persisted,1);assert.equal(f.calls.length,0);});
 test('brief supports plan boundary without personal policies or technologies',()=>{const f=fixture();const text=f.api.formatBrief({goal:'Compare designs',context:'workspace',done:'differences identified',limits:'read only',mode:'plan'},'en');assert(text.includes('do not begin implementation'));for(const bad of ['8 hours','25 cycles','/var/lib/private-project','1C'])assert(!text.includes(bad));});
 test('readiness view never converts missing assessment to zero percent',()=>{const f=fixture();const text=JSON.stringify(f.api.Progress({value:null,t:f.api.labels.en}));assert(text.includes('does not mean zero progress'));assert(!text.includes('0%'));});
 test('appearance modes render distinct panel contracts while retaining a limits entrypoint',()=>{
@@ -518,7 +530,7 @@ test('a started task shows its progress block only after an assessment is saved'
  snapshot.budget={available:false,disabledReason:'unbound'};
  const f=fixture({snapshot}),tree=f.render();
  assert(!f.find(tree,node=>node.type===f.api.Progress));
- assert(f.find(tree,node=>node.type==='button'&&node.children?.includes('Review plan status')));
+ assert(f.find(tree,node=>node.type==='button'&&node.props?.['aria-label']==='Review plan status'));
  f.states[0]={...snapshot,progress:{available:true}};
  const progress=f.find(f.render(),node=>node.type===f.api.Progress);
  assert(progress?.props.value.available);

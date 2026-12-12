@@ -1,6 +1,6 @@
 {
   "name": "@local/task-panel",
-  "version": "0.3.28",
+  "version": "0.3.29",
   "type": "module",
   "private": true,
   "description": "EasyTask, an open task progress panel for DeepSeek Harness",
