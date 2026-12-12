@@ -102,6 +102,9 @@ test('stage percentages can be turned off without hiding stage statuses',async()
  const tree=f.api.Progress({value,t,showPercent:false});
  const segment=f.find(tree,x=>x.props?.['data-task-stage-status']==='accepted');
  assert(!JSON.stringify(segment).includes('100%'));
+ assert.equal(segment.props.style.height,8);
+ const detailed=f.api.Progress({value,t,showPercent:false,expandedDetails:true});
+ assert.equal(f.find(detailed,x=>x.props?.['data-task-stage-status']==='accepted').props.style.height,8);
  assert(JSON.stringify(tree).includes('Accepted'));
  f.states.length=0;
  const settings=f.api.Settings({t,data:{preferences:snapshot.preferences,settingsRevision:null},onSave:async()=>{},onClose:()=>{}});
@@ -131,6 +134,18 @@ test('detailed layout keeps the stage bar below the timer across the full width'
  const content=f.find(tree,x=>x.props?.className==='task-panel-stack');
  assert(content); const progress=f.find(content,x=>x.type===f.api.Progress);
  assert(progress?.props.expandedDetails); assert(!f.find(tree,x=>x.props?.className==='task-panel-columns'));
+ const detailed=f.api.Progress(progress.props);
+ assert.equal(f.find(detailed,x=>x.props?.['data-task-stage-status']==='accepted').props.style.height,24);
+ const inline=f.find(detailed,x=>x.props?.['data-task-stage-details']==='inline');
+ assert.equal(inline?.type,'section');
+ assert(f.find(inline,x=>x.type==='li'&&x.props.key==='one'));
+ assert(f.find(detailed,x=>x.props?.['data-task-stage-legend']).props.open);
+ const balanced=f.api.Progress({...progress.props,expandedDetails:false});
+ assert.equal(f.find(balanced,x=>x.props?.['data-task-stage-status']==='accepted').props.style.height,18);
+ const collapsed=f.find(balanced,x=>x.props?.['data-task-stage-details']==='disclosure');
+ assert.equal(collapsed?.type,'details');
+ assert(!collapsed.props.open);
+ assert(!f.find(balanced,x=>x.props?.['data-task-stage-legend']).props.open);
 });
 
 test('the optional simple replies instruction asks for context and consequences only when selected',()=>{
@@ -244,6 +259,7 @@ test('settings exposes localized appearance selection and saves it through its e
  const node=f.api.Settings({data,t:f.api.labels.en,onClose:()=>{},onSave:async values=>{saved=values;}});
  const select=f.find(node,x=>x.type==='select'&&x.props.value==='balanced');
  assert(select);assert(f.find(node,x=>x.type==='label'&&x.children.includes('Appearance')));
+ assert.match(f.find(node,x=>x.props?.['data-task-appearance-hint']==='balanced').children[0],/expand the details/i);
  select.props.onChange({target:{value:'compact'}});
  const save=f.find(f.api.Settings({data:{...data,preferences:{...data.preferences,appearance:'compact'}},t:f.api.labels.en,onClose:()=>{},onSave:async values=>{saved=values;}}),x=>x.type==='button'&&x.children.includes('Save'));
  await save.props.onClick();assert.equal(saved.appearance,'compact');

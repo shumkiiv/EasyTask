@@ -1,6 +1,6 @@
 window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  const React=require('react'),h=React.createElement,{useState,useEffect,useRef}=React;
- const panelVersion='0.3.26';
+ const panelVersion='0.3.27';
  const suggestionUrl='https://github.com/shumkiiv/EasyTask/issues/new?template=suggestion.yml';
  const labels={
   ru:{panelPage:'Панель',planStageName:'Этап',planStageRange:'Этапы',planStageTotal:'Всего',eventNames:{completed:'Ход завершён',waiting:'Модель ждёт ответа или подтверждения',error:'Ошибка выполнения'},eventChannels:{desktop:'Баннер в Windows',sound:'Звук'},toneNames:{'two-tone':'Короткий сигнал — две ноты','three-tone':'Звонкий сигнал — три ноты',arpeggio:'Перелив — четыре ноты',triangle:'Мягкий колокольчик','low-alert':'Низкий сигнал — две ноты вниз'},previewTone:'Прослушать',previousCustomTone:'Мой звук из настроек напоминаний',briefDeliveryHint:'«Выполнить» отправит поручение вместе с текстом и вложениями из текущего черновика.',briefSendPlan:'Отправить на планирование',briefSubmitUnavailable:'Из этого черновика нельзя отправить поручение напрямую. Можно вставить текст для проверки.',closeNotifications:'Закрыть',notificationAutosave:'Настройки сохраняются сразу',notificationPending:'Разрешение не выдано. Если запрос не появился, разрешите уведомления для этого сайта в браузере.',notificationInsecure:'Откройте Harness по HTTPS или через локальный адрес запуска.',notificationSent:'Тест передан браузеру. Если баннера нет, проверьте центр уведомлений Windows и режим «Не беспокоить».',notificationSendFailed:'Браузер не принял тестовое уведомление. Проверьте разрешение для этого сайта.',desktopOnCompletion:'Системное уведомление',soundOnCompletion:'Звуковой сигнал',inferBrief:'Необязательные детали можно оставить пустыми. Агент сверит их с контекстом перед работой.',briefLimits:'Лимиты (необязательно)',briefMinutes:'Время активной работы, мин',briefRounds:'Автоматические ходы цели',positiveLimit:'Укажите положительное целое число или оставьте поле пустым.',briefRoles:'Модели и усилия по ролям (необязательно)',inferRoles:'Укажите только нужные роли. Остальные наследуют текущую цепочку, сохранённый выбор или доступную модель по умолчанию.',plannerRole:'Планировщик',implementerRole:'Исполнитель',testerRole:'Тестировщик',reviewerRole:'Ревьюер',panel:'EasyTask — Лёгкая задача',progress:'Готовность по этапам',accepted:'Принято',verification:'Ждёт приёмки',in_progress:'В работе',partial:'Частично',planned:'Не начато',blocked:'Заблокировано',unknown:'Нет оценки',of:'из',noProgress:'Статусы этапов пока не сохранены. Это не означает нулевую готовность.',historical:'Сохранённая историческая оценка',updated:'Обновлено',review:'Источники или оценка требуют сверки.',details:'Этапы и основания',countNote:'Один сегмент соответствует этапу. Объём этапов может различаться; счётчик не заменяет итоговую приёмку.',scope:'План',proof:'Основания',settings:'Настройки',budget:'Бюджет',budgetUnknown:'Достоверный учёт пока недоступен',remaining:'Осталось времени',timeReserve:'Запас времени',cycles:'Проходы',request:'Текущий запрос',lastRequest:'Последний запрос',paused:'На паузе',running:'Работает',loading:'Загружаю…',connection:'Нет актуального ответа сервера. Сохранённые данные не изменены.',failed:'Действие не подтверждено. Состояние перечитано.',save:'Сохранить',cancel:'Отмена',language:'Язык',auto:'Автоматически',showProgress:'Показывать готовность',showBudget:'Показывать бюджет',showTiming:'Показывать время запроса',settingsHint:'Эти настройки меняют только отображение панели.',adjust:'Изменить лимиты',hours:'Лимит времени, часы',limitCycles:'Лимит проходов',adjustHint:'Фактические ограничения и разрешения проверяет подключённый адаптер.',defer:'Добавить после текущего шага',extraHours:'Добавить времени, часы',extraCycles:'Добавить проходов',resumeAfter:'Продолжить задачу после применения',deferred:'Отложенное изменение бюджета',deferredStatus:'Статус',shortHours:'ч',shortCycles:'проходов',deferredStates:{waiting:'Ожидает',queued:'В очереди',applying:'Применяется',applied:'Применено',cancelled:'Отменено',conflict:'Конфликт',suspended:'Приостановлено',failed:'Ошибка',uncertain:'Требует сверки',waitingBoundary:'Ожидает границы шага'},confirm:'Подтвердите действие с бюджетом текущей задачи.',brief:'Сформулировать задачу',goal:'Что нужно сделать?',context:'Где и с чем работать?',done:'Готово, когда…',limits:'Разрешения и ограничения',mode:'Результат',execute:'Выполнить',plan:'Только план',insert:'Вставить в сообщение',draftHint:'Текст попадёт в черновик. Отправите его сами.',draftChanged:'Черновик изменился. Откройте форму ещё раз.',sync:'Сверить по плану',draftReady:'Сообщение подготовлено в поле ввода.',stateChanged:'Настройки изменились в другой вкладке. Перечитайте состояние.',pending:'Выполняется…',unknownTime:'неизвестно'},
@@ -11,6 +11,8 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  Object.assign(labels.ru,{notifications:'Оповещения',notificationPermission:'Разрешение уведомлений',notificationUnsupported:'Этот браузер не поддерживает уведомления.',reminderMissing:'Плагин напоминаний недоступен.',testSound:'Тест звука',testNotification:'Тестовое уведомление',allowNotifications:'Разрешить уведомления',notificationDenied:'Уведомления заблокированы. Измените разрешение сайта в настройках браузера.',notificationReady:'Уведомления браузера доступны.',diagnosticFailed:'Диагностика не выполнена.'});
  Object.assign(labels.ru,{panelVersion:'Версия панели',showPercent:'Показывать проценты готовности',suggestion:'Внести предложение'});
  Object.assign(labels.en,{panelVersion:'Panel version',showPercent:'Show stage percentages',suggestion:'Suggest a change'});
+ Object.assign(labels.ru,{appearanceHints:{balanced:'Шкала и текущий этап. Раскройте список, когда нужны подробности.',compact:'Готовность свёрнута до заголовка.',detailed:'Легенда раскрыта, каждый этап показан карточкой с основанием.'}});
+ Object.assign(labels.en,{appearanceHints:{balanced:'See the stage bar and current stage. Expand the details when you need them.',compact:'Stage progress starts collapsed.',detailed:'See the full legend and stage cards with evidence.'}});
  const colors={in_progress:'#1e50d0',partial:'#985400',verification:'#793cb3',accepted:'#11723f',blocked:'#b22242',planned:'#8592a4',unknown:'#56637a'};
  const stageSigns={in_progress:'▶',partial:'◐',verification:'◷',accepted:'✓',blocked:'!',planned:'○',unknown:'?'};
  const stagePaint=status=>status==='planned'
@@ -92,8 +94,8 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   return h('span',{'aria-hidden':true,style:{display:'inline-grid',placeItems:'center',flex:'0 0 18px',width:18,height:18,
    borderRadius:5,fontSize:11,fontWeight:700,color:status==='planned'?'#324158':'#fff',background:stagePaint(status)}},stageSigns[status]);
  }
- function StageLegend({t,statusCounts}){
-  return h('details',{'data-task-stage-legend':true,style:{marginTop:8,fontSize:12}},
+ function StageLegend({t,statusCounts,initiallyOpen=false}){
+  return h('details',{'data-task-stage-legend':true,open:initiallyOpen||undefined,style:{marginTop:8,fontSize:12}},
    h('summary',{style:{cursor:'pointer',width:'fit-content',padding:'2px 0',fontWeight:600}},t.stageLegend),
    h('ul',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(158px,100%),1fr))',gap:'6px 12px',listStyle:'none',padding:0,margin:'6px 0'}},
     ...Object.keys(colors).map(status=>{const count=statusCounts[status]??0;return h('li',{key:status,'data-task-status-legend-entry':status,'data-task-status-count':count,
@@ -123,6 +125,25 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   const counts=p?.available?
     [stages.length>1?t.planStageRange+' 1–'+stages.length:null,
      t.planStageTotal+': '+p.total,t.accepted+': '+p.accepted].filter(Boolean).join(' · '):null;
+  const stageHeight=showPercent?(expandedDetails?24:18):8;
+  const detailBody=p?.available?h(React.Fragment,null,
+   h('p',null,t.countNote),p.scopeSource?h('p',{style:{overflowWrap:'anywhere'}},t.scope+': '+p.scopeSource):null,
+   h('ol',{style:expandedDetails?{listStyle:'none',padding:0,margin:0,display:'grid',gap:8,maxHeight:'min(480px,52vh)',overflowY:'auto'}:{listStyle:'none',padding:0}},rows.map(({stage,title,status,recorded})=>{
+    const assignment=stageAssignment(stage,stageText(stage,stage.title),chain,models,t);
+    const label=recorded?t.recordedStage:t[status];
+    const card={padding:'9px 10px',border:'1px solid #8884',borderRadius:8,background:'color-mix(in srgb,currentColor 3%,transparent)'};
+    const compact={padding:'6px 0',borderTop:'1px solid #8883'};
+    return h('li',{key:stage.id,style:{...(expandedDetails?card:compact),overflowWrap:'anywhere'}},
+     expandedDetails?h('div',{style:{display:'flex',alignItems:'center',flexWrap:'wrap',gap:'4px 12px'}},h('strong',null,title),
+      h('span',{style:{display:'inline-flex',alignItems:'center',gap:5,marginInlineStart:'auto'}},stageSwatch(status),label)):
+      h(React.Fragment,null,h('strong',null,title),h('span',null,' — '+label)),
+     assignment?h('div',{style:{margin:'3px 0',opacity:.85}},assignment):null,
+     stage.note?h('div',null,stageText(stage,stage.note)):null,stage.needsReview?h('div',null,t.review):null,
+     stage.evidence?.length?h('div',{style:{opacity:.72,marginTop:expandedDetails?4:0}},t.proof+': '+stage.evidence.join(', ')):null);
+   }))):null;
+  const stageDetails=expandedDetails?h('section',{'aria-label':t.details,'data-task-stage-details':'inline',style:{fontSize:12,marginTop:10,paddingTop:10,borderTop:'1px solid #8884'}},
+   h('h3',{style:{fontSize:14,margin:0}},t.details),detailBody):
+   h('details',{'data-task-stage-details':'disclosure',style:{fontSize:12,marginTop:6}},h('summary',{style:{cursor:'pointer'}},t.details),detailBody);
   return h('section',{'aria-label':t.progress,style:{marginTop:10,paddingTop:9,borderTop:'1px solid #8883'}},
    h('div',{style:{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}},h('strong',null,t.progress),counts?h('span',null,counts):null),
    !p?.available?h('p',{style:{fontSize:12,opacity:.75}},t.noProgress):h(React.Fragment,null,
@@ -133,7 +154,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
      const amount=percentage==='—'?t.unknown:percentage.startsWith('≈')?t.stageEstimate+' '+estimate+'%':percentage;
      const label=title+': '+(recorded?t.recordedStage:t[status])+(showPercent?' · '+amount:'');
      return h('div',{role:'listitem',key:stage.id,title:label,'aria-label':label,style:{minWidth:0}},
-      h('div',{'data-task-stage-active':active||undefined,'data-task-stage-status':status,style:{height:18,display:'grid',placeItems:'center',borderRadius:5,background:stagePaint(status),opacity:recorded ? .66 : undefined}},
+      h('div',{'data-task-stage-active':active||undefined,'data-task-stage-status':status,style:{height:stageHeight,display:'grid',placeItems:'center',borderRadius:5,background:stagePaint(status),opacity:recorded ? .66 : undefined}},
        showPercent?h('span',{'aria-hidden':true,style:{position:'relative',zIndex:1,
         color:activeDash?'#ffe66d':status==='planned'?'#243145':'#fff',background:badge?'#142f82':undefined,
         borderRadius:badge?3:undefined,padding:badge?'0 2px':undefined,textShadow:activeDash?'0 1px 2px #142f82':undefined,
@@ -143,13 +164,9 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
     (activeStageLabels.length||recordedStageLabels.length||(running&&p.accepted<p.total))?h('div',{role:'status','data-task-active-summary':true,style:{fontSize:12,marginTop:8,overflowWrap:'anywhere'}},
      activeStageLabels.length?h('div',{style:{display:'flex',alignItems:'center',gap:7,padding:'6px 8px',border:'1px solid #6c96fa',borderRadius:6}},
       stageSwatch('in_progress'),h('span',null,h('strong',null,t.activeStages),' · '+activeStageLabels.join(', '))):recordedStageLabels.length?h('span',null,h('strong',null,t.recordedStages),' · '+recordedStageLabels.join(', ')):t.awaitingStage):null,
-    StageLegend({t,statusCounts}),
+    StageLegend({t,statusCounts,initiallyOpen:expandedDetails}),
     p.needsReview?h('div',{role:'status',style:{fontSize:12,marginTop:4}},t.review):null,
-    h('details',{open:expandedDetails,style:{fontSize:12,marginTop:6}},h('summary',{style:{cursor:'pointer'}},t.details),h('p',null,t.countNote),h('p',{style:{overflowWrap:'anywhere'}},t.scope+': '+(p.scopeSource??'')),h('ol',{style:{listStyle:'none',padding:0}},stages.map((s,i)=>{
-     const assignment=stageAssignment(s,stageText(s,s.title),chain,models,t);
-     const status=rows[i].recorded?t.recordedStage:t[rows[i].status];
-     return h('li',{key:s.id,style:{padding:'6px 0',borderTop:'1px solid #8883',overflowWrap:'anywhere'}},h('strong',null,stageLabel(s,i)),h('span',null,' — '+status),assignment?h('div',{style:{margin:'2px 0',opacity:.85}},assignment):null,s.note?h('div',null,stageText(s,s.note)):null,s.needsReview?h('div',null,t.review):null,s.evidence?.length?h('div',{style:{opacity:.7}},t.proof+': '+s.evidence.join(', ')):null);
-    })))));
+    stageDetails));
  }
  Object.assign(labels.ru,{
   help:'Справка по панели',
@@ -246,9 +263,11 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   const {budgetAdapterId: _hostOnly,...displayPreferences}=data.preferences;
   const [values,setValues]=useState(displayPreferences),[error,setError]=useState(''),[busy,setBusy]=useState(false);
   const set=(k,v)=>setValues({...values,[k]:v});
+  const mode=appearance(values.appearance);
   return h(Modal,{title:t.settings,onClose},navigation,h('p',null,t.settingsHint),['showProgress','showPercent','showBudget','showTiming'].map(k=>h('label',{key:k,style:{display:'block',margin:'10px 0'}},h('input',{type:'checkbox',checked:values[k]!==false,onChange:e=>set(k,e.target.checked)}),' '+t[k])),
    h('label',{style:{display:'block',marginTop:10}},t.language,h('select',{style:input,value:values.language??'auto',onChange:e=>set('language',e.target.value)},h('option',{value:'auto'},t.auto),h('option',{value:'ru'},'Русский'),h('option',{value:'en'},'English'))),
-   h('label',{style:{display:'block',marginTop:10}},t.appearance,h('select',{style:input,value:appearance(values.appearance),onChange:e=>set('appearance',e.target.value)},['balanced','compact','detailed'].map(mode=>h('option',{key:mode,value:mode},t[mode])))),
+   h('label',{style:{display:'block',marginTop:10}},t.appearance,h('select',{style:input,value:mode,onChange:e=>set('appearance',e.target.value)},['balanced','compact','detailed'].map(mode=>h('option',{key:mode,value:mode},t[mode])))),
+   h('p',{'data-task-appearance-hint':mode,style:{fontSize:12,margin:'5px 0',opacity:.78}},t.appearanceHints[mode]),
    error?h('p',{role:'alert'},error):null,h('div',{style:{display:'flex',justifyContent:'flex-end',gap:8,marginTop:16}},h('button',{style:button,onClick:onClose,disabled:busy},t.cancel),h('button',{style:button,disabled:busy,onClick:async()=>{setBusy(true);try{const saved=await onSave(values,data.settingsRevision);if(saved!==false)onClose();}catch{setError(t.stateChanged);}finally{setBusy(false);}}},busy?t.pending:t.save)));
  }
  function Limits({budget,t,onClose,onApply}){
@@ -673,7 +692,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    helpButton,
    h('a',{href:suggestionUrl,target:'_blank',rel:'noopener noreferrer',style:{...toolbarButton,textDecoration:'none'}},toolbarIcon('suggestion'),t.suggestion));
   return h('section',{'data-task-panel':true,'data-appearance':mode,'data-time-tone':reserve.kind,'aria-label':t.panel,style:{boxSizing:'border-box',width:'calc(100% - 2 * var(--dsh-composer-side-clearance,16px))',maxWidth:'var(--dsh-composer-card-max-width,952px)',margin:'6px auto',border:'1px solid #8884',borderRadius:12,background:'color-mix(in srgb,currentColor 3%,transparent)',font:'inherit',color:'inherit'}},
-   h('style',null,'[data-task-panel]{--task-panel-time-color:light-dark(#475569,#cbd5e1);padding:10px 12px;font-size:13px}[data-task-panel][data-time-tone="healthy"]{--task-panel-time-color:light-dark(#15803d,#86efac)}[data-task-panel][data-time-tone="warning"]{--task-panel-time-color:light-dark(#a16207,#fde68a)}[data-task-panel][data-time-tone="critical"],[data-task-panel][data-time-tone="exhausted"]{--task-panel-time-color:light-dark(#b91c1c,#fca5a5)}[data-task-panel] .task-panel-stack{display:grid;gap:10px}[data-task-panel] .task-panel-time-block{min-width:0}[data-task-panel] .task-panel-resources{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}[data-task-panel] .task-panel-time-value{font-size:18px;font-variant-numeric:tabular-nums}[data-task-panel] .task-panel-actions{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}[data-task-panel] .task-panel-readiness{min-width:0}[data-task-panel] .task-panel-meter{height:8px;border-radius:4px;margin-top:3px;background:#8883}[data-task-panel][data-appearance="compact"]{padding:6px 8px;font-size:12px}[data-task-panel][data-appearance="compact"] .task-panel-resources{gap:7px}[data-task-panel][data-appearance="compact"] .task-panel-meter{height:6px}[data-task-panel][data-appearance="detailed"] .task-panel-readiness ol{max-height:280px;overflow:auto;padding-right:6px}@media(max-width:320px){[data-task-panel]{width:calc(100% - 12px);padding:6px}[data-task-panel] .task-panel-resources{display:grid;grid-template-columns:1fr}[data-task-panel] .task-panel-time-value{font-size:17px}}'),
+   h('style',null,'[data-task-panel]{--task-panel-time-color:light-dark(#475569,#cbd5e1);padding:10px 12px;font-size:13px}[data-task-panel][data-time-tone="healthy"]{--task-panel-time-color:light-dark(#15803d,#86efac)}[data-task-panel][data-time-tone="warning"]{--task-panel-time-color:light-dark(#a16207,#fde68a)}[data-task-panel][data-time-tone="critical"],[data-task-panel][data-time-tone="exhausted"]{--task-panel-time-color:light-dark(#b91c1c,#fca5a5)}[data-task-panel] .task-panel-stack{display:grid;gap:10px}[data-task-panel] .task-panel-time-block{min-width:0}[data-task-panel] .task-panel-resources{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}[data-task-panel] .task-panel-time-value{font-size:18px;font-variant-numeric:tabular-nums}[data-task-panel] .task-panel-actions{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}[data-task-panel] .task-panel-readiness{min-width:0}[data-task-panel] .task-panel-meter{height:8px;border-radius:4px;margin-top:3px;background:#8883}[data-task-panel][data-appearance="compact"]{padding:6px 8px;font-size:12px}[data-task-panel][data-appearance="compact"] .task-panel-resources{gap:7px}[data-task-panel][data-appearance="compact"] .task-panel-meter{height:6px}@media(max-width:320px){[data-task-panel]{width:calc(100% - 12px);padding:6px}[data-task-panel] .task-panel-resources{display:grid;grid-template-columns:1fr}[data-task-panel] .task-panel-time-value{font-size:17px}}'),
    h('style',null,stageShineCss),
    main,taskActions,
    stageNotices&&stageNotice?.sessionId===sessionId?h(StageNotice,{t,notice:stageNotice,onClose:()=>setStageNotice(null)}):null,
