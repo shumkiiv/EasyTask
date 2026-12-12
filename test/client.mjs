@@ -299,6 +299,25 @@ test('stage table uses the same estimates as the bar and keeps row evidence avai
  assert(f.find(details,node=>node.children?.includes('Проверяем результат')));
  assert(f.find(details,node=>node.children?.includes(t.proof+': docs/result.md')));
 });
+test('background work keeps its stage visible while the main request stays finished',()=>{
+ const snapshot=budgetSnapshot();
+ snapshot.budget={disabledReason:'unbound'};
+ snapshot.requestTiming={elapsedSeconds:635,state:'finished',running:false};
+ snapshot.progress={available:true,total:1,accepted:0,stages:[{id:'review',title:'Review evidence',status:'verification'}]};
+ snapshot.runningSubagents=2;
+ snapshot.backgroundStages={review:1};
+ const f=fixture({snapshot}),tree=f.render();
+ assert(f.find(tree,x=>x.children?.includes('Last request · 00:10:35')));
+ const props=f.find(tree,x=>x.type===f.api.Progress).props;
+ const progress=f.api.Progress(props);
+ assert(f.find(progress,x=>x.props?.['data-task-stage-active']===true&&x.props?.['data-task-stage-status']==='verification'));
+ assert(f.find(progress,x=>x.props?.['data-task-background-summary']&&JSON.stringify(x).includes('Stage 1. Review evidence')));
+ const table=f.api.ProgressDialog({...props,kind:'details'});
+ assert(f.find(table,x=>x.children?.includes('Subagents working · 1')));
+ const unmarked=f.api.Progress({...props,backgroundStages:{}});
+ assert(f.find(unmarked,x=>x.children?.includes(' · No stages marked yet')));
+ assert(!f.find(unmarked,x=>x.props?.['data-task-stage-active']));
+});
 test('subagent list uses the latest recorded request and labels pending or missing routes',()=>{
  const f=fixture();
  const snapshot={projectionsBySession:{

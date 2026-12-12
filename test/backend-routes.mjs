@@ -102,6 +102,48 @@ test('agent tools bind cwd/session and reject subagent reporting', async () => {
   await assert.rejects(() => reportTool.execute({title: 'x', scopeSource: 'x', stages: [], expectedRevision: null}, {agent: {id: 'child', session: {header: {origin: 'subagent', cwd}}}}), /root-session-only/);
 });
 
+test('a running subagent marks its own turn without changing the root report or the root timer',async()=>{
+ const cwd=await mkdtemp(join(tmpdir(),'panel-background-project-'));
+ const stateDir=await mkdtemp(join(tmpdir(),'panel-background-store-'));
+ await writeFile(join(cwd,'PLAN.md'),'# Plan');
+ const agent=(id,status,origin,parentSession)=>({id,status,session:{id,header:{cwd,origin,parentSession}}});
+ const root=agent('root','idle','root'), other=agent('other','idle','root');
+ const child=agent('child','running','subagent',root.id), unmarked=agent('unmarked','running','subagent',root.id);
+ const unrelated=agent('unrelated','running','subagent',other.id);
+ const agents=new Map([root,other,child,unmarked,unrelated].map(a=>[a.id,a]));
+ const turns=new Map([[child.id,10],[unmarked.id,11],[unrelated.id,12]]), tools=[];
+ const ctx={agents:{get:id=>agents.get(id),list:()=>[...agents.values()],turnBoundaryOf:s=>({openTurnStartSeq:turns.get(s.id)})},tools:{register:tool=>tools.push(tool)},get:()=>undefined};
+ const panel=createTaskPanel(ctx,{stateDir});
+ const input={title:'Plan',scopeSource:'PLAN.md',expectedRevision:null,stages:[{id:'review',title:'Review',status:'verification',evidence:['PLAN.md']}]};
+ await panel.progress.report({taskId:root.id,cwd,input});
+ await panel.progress.report({taskId:other.id,cwd,input});
+ const before=await panel.snapshot(root.id);
+ assert.equal(before.runningSubagents,2);
+ assert.deepEqual(before.backgroundStages,{});
+ await panel.registerTools();
+ const mark=tools.find(tool=>tool.name==='mark_task_stage');
+ await assert.rejects(()=>mark.execute({stageIds:['unlisted']},{agent:child}),/unknown-stage/);
+ await assert.rejects(()=>panel.markStage({sessionId:child.id,stageIds:['review']}),/root-session-only/);
+ await mark.execute({stageIds:['review'],sessionId:other.id},{agent:child});
+ await mark.execute({stageIds:['review']},{agent:unrelated});
+ const current=await panel.snapshot(root.id);
+ assert.deepEqual(current.backgroundStages,{review:1});
+ assert.equal(current.progress.revision,before.progress.revision);
+ assert.equal(current.progress.stages[0].status,'verification');
+ assert.equal(current.requestTiming.running,false);
+ assert.deepEqual(current.activeStages,[]);
+ turns.set(child.id,13);
+ assert.deepEqual((await panel.snapshot(root.id)).backgroundStages,{});
+ await mark.execute({stageIds:['review']},{agent:child});
+ await panel.progress.report({taskId:root.id,cwd,input:{...input,expectedRevision:current.progress.revision,title:'Updated plan'}});
+ assert.deepEqual((await panel.snapshot(root.id)).backgroundStages,{});
+ await mark.execute({stageIds:['review']},{agent:child});
+ child.status='idle';
+ const finished=await panel.snapshot(root.id);
+ assert.equal(finished.runningSubagents,1);
+ assert.deepEqual(finished.backgroundStages,{});
+});
+
 test('read tool resolves nested child sessions to the current root', async () => {
   const registered = []; const cwd = process.cwd(), stateDir = await mkdtemp(join(tmpdir(), 'panel-root-'));
   const root = {id: 'root-1', session: {id: 'root-1', header: {cwd, origin: 'root'}}};
