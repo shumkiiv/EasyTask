@@ -1,0 +1,26 @@
+name: Внести предложение
+description: Предложить улучшение EasyTask для Harness
+body:
+  - type: textarea
+    id: situation
+    attributes:
+      label: В какой ситуации нужно улучшение?
+      placeholder: Опишите задачу и где в панели возникло неудобство.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: Что должно измениться?
+      placeholder: Опишите ожидаемый результат и приведите пример, если он поможет.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Версия панели
+      description: Видна в правом верхнем углу панели.
+      placeholder: v0.3.23
+  - type: markdown
+    attributes:
+      value: Предложение будет публичным. Проверьте вложения и уберите из них личные данные и реквизиты доступа.

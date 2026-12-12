@@ -1,0 +1,67 @@
+{
+  "name": "@local/task-panel",
+  "version": "0.3.23",
+  "type": "module",
+  "private": true,
+  "description": "EasyTask, an open task progress panel for DeepSeek Harness",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20",
+    "dsh": "0.2.2-rc.5"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "docs",
+    "README.md",
+    "cordis.patch.yml",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-renderer"
+      ]
+    },
+    "index": {
+      "title": {
+        "en": "EasyTask",
+        "ru": "EasyTask — Лёгкая задача"
+      },
+      "description": {
+        "en": "Stage progress, request timing and optional budget adapters",
+        "ru": "Готовность по этапам, время запроса и необязательные адаптеры бюджета"
+      },
+      "category": "panels",
+      "labels": [
+        "ui",
+        "agent",
+        "host"
+      ]
+    }
+  },
+  "homepage": "https://github.com/shumkiiv/EasyTask",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shumkiiv/EasyTask.git"
+  },
+  "bugs": {
+    "url": "https://github.com/shumkiiv/EasyTask/issues"
+  }
+}

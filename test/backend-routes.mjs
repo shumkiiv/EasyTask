@@ -1,0 +1,290 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createTaskPanel, handleRpc, registerTaskPanelRoutes} from '../index.js';
+
+test('a blank chat can read and persist the simple replies preference', async () => {
+  const stateDir = await mkdtemp(join(tmpdir(), 'panel-brief-style-'));
+  const owner = {principal: {kind: 'owner'}};
+  const panel = createTaskPanel({}, {stateDir});
+  const first = await handleRpc(panel, 'preferences', {}, owner);
+  assert.equal(first.ok, true);
+  assert.equal(first.value.preferences.simpleReplies, false);
+  assert.equal(first.value.preferences.showPercent, true);
+  const saved = await handleRpc(panel, 'settings', {expectedRevision:first.value.revision, changes:{simpleReplies:true,showPercent:false}}, owner);
+  assert.equal(saved.ok, true);
+  const restarted = createTaskPanel({}, {stateDir});
+  assert.equal((await handleRpc(restarted, 'preferences', {}, owner)).value.preferences.simpleReplies, true);
+  assert.equal((await handleRpc(restarted, 'preferences', {}, owner)).value.preferences.showPercent, false);
+  assert.equal((await handleRpc(restarted, 'preferences', {}, {principal:{kind:'agent'}})).ok, false);
+  assert.equal((await handleRpc(restarted, 'settings', {expectedRevision:saved.value.revision,changes:{simpleReplies:'true'}}, owner)).ok, false);
+});
+import {mkdtemp, mkdir, readFile, writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+
+function context() {
+  const session = {id: 'root-1', header: {cwd: process.cwd(), origin: 'root'}};
+  const agent = {id: 'root-1', session, status: 'idle'};
+  return {agents: {get: id => id === 'root-1' ? agent : undefined}, get: () => undefined,
+    connection: {fetch: {register: route => { context.routes.set(route.path, route); return () => context.routes.delete(route.path); }}}, effect: fn => fn()};
+}
+test('owner routes reject agents while a panel without adapters remains usable', async () => {
+  const ctx = context(); context.routes = new Map();
+  const panel = createTaskPanel(ctx, {stateDir: await import('node:os').then(x => x.tmpdir()), adapters: []});
+  const denied = await handleRpc(panel, 'snapshot', {sessionId: 'root-1'}, {principal: {kind: 'agent'}});
+  assert.equal(denied.ok, false); assert.equal(denied.error.code, 'forbidden');
+  const value = await panel.snapshot('root-1'); assert.equal(value.adapters.length, 0); assert.equal(value.budget, null);
+  registerTaskPanelRoutes(ctx, panel); assert.equal(context.routes.size, 5);
+  const route = context.routes.get('/api/task-panel-v1/snapshot');
+  const request = new Request('http://localhost/', {method: 'POST', body: JSON.stringify({type: 'client-request', rpcId: 'x', method: 'task-panel-v1/snapshot', payload: {sessionId: 'root-1'}})});
+  assert.equal((await route.fetch(request)).status, 200);
+});
+
+test('active stages are stored separately and expire when the active turn changes',async()=>{
+ const cwd=await mkdtemp(join(tmpdir(),'panel-activity-project-'));
+ const stateDir=await mkdtemp(join(tmpdir(),'panel-activity-store-'));
+ await writeFile(join(cwd,'PLAN.md'),'# Plan');
+ const session={id:'root-activity',header:{cwd,origin:'root'}}, agent={id:session.id,session,status:'running'};
+ let turn=10;
+ const tools=[];
+ const ctx={agents:{get:id=>id===session.id?agent:undefined,turnBoundaryOf:()=>({openTurnStartSeq:turn,lastTurn:1})},get:()=>undefined,tools:{register:tool=>tools.push(tool)},effect:fn=>fn()};
+ const panel=createTaskPanel(ctx,{stateDir});
+ await panel.progress.report({taskId:session.id,cwd,input:{title:'Plan',scopeSource:'PLAN.md',basis:'historical',expectedRevision:null,stages:[{id:'three',title:'Repair',status:'blocked',evidence:[]}]}});
+ const before=await panel.snapshot(session.id);
+ assert.equal(before.progress.basis,'historical');
+ assert.deepEqual(before.activeStages,[]);
+ await panel.registerTools();
+ const tool=tools.find(item=>item.name==='mark_task_stage');
+ await assert.rejects(()=>tool.execute({stageIds:['unlisted']},{agent}),/unknown-stage/);
+ await assert.rejects(()=>tool.execute({stageIds:['three'],stageEstimates:[{stageId:'other',percent:42}]},{agent}),/invalid-stage-estimates/);
+ await assert.rejects(()=>tool.execute({stageIds:['three'],stageEstimates:[{stageId:'three',percent:100}]},{agent}),/invalid-stage-estimates/);
+ await tool.execute({stageIds:['three'],stageEstimates:[{stageId:'three',percent:42}]},{agent});
+ const active=await panel.snapshot(session.id);
+ assert.deepEqual(active.activeStages,['three']);
+ assert.deepEqual(active.activeStageEstimates,{three:42});
+ assert.equal(active.progress.revision,before.progress.revision);
+ assert.equal(active.progress.stages[0].status,'blocked');
+ turn++;
+ const expired=await panel.snapshot(session.id);
+ assert.deepEqual(expired.activeStages,[]);
+ assert.deepEqual(expired.activeStageEstimates,{});
+});
+
+test('agent tools bind cwd/session and reject subagent reporting', async () => {
+  const registered = []; const cwd = process.cwd();
+  const ctx = {tools: {register: value => { registered.push(value); return () => {}; }}, effect: fn => fn(), agents: {get: () => undefined}, get: () => undefined};
+  const panel = createTaskPanel(ctx, {stateDir: await mkdtemp(join(tmpdir(), 'panel-tool-')), adapters: []});
+  await panel.registerTools();
+  const reportTool = registered.find(x => x.name === 'report_task_progress');
+  await assert.rejects(() => reportTool.execute({title: 'x', scopeSource: 'x', stages: [], expectedRevision: null}, {agent: {id: 'child', session: {header: {origin: 'subagent', cwd}}}}), /root-session-only/);
+});
+
+test('read tool resolves nested child sessions to the current root', async () => {
+  const registered = []; const cwd = process.cwd(), stateDir = await mkdtemp(join(tmpdir(), 'panel-root-'));
+  const root = {id: 'root-1', session: {id: 'root-1', header: {cwd, origin: 'root'}}};
+  const parent = {id: 'parent', session: {id: 'parent', header: {cwd, origin: 'subagent', parentSession: 'root-1'}}};
+  const child = {id: 'child', session: {id: 'child', header: {cwd, origin: 'subagent', parentSession: 'parent'}}};
+  const agents = new Map([[root.id, root], [parent.id, parent], [child.id, child]]);
+  const ctx = {tools: {register: value => { registered.push(value); return () => {}; }}, effect: fn => fn(), agents: {get: id => agents.get(id)}, get: () => undefined};
+  const panel = createTaskPanel(ctx, {stateDir, adapters: []});
+  await panel.progress.report({taskId: 'root-1', cwd, input: {title: 'root', scopeSource: 'package.json', expectedRevision: null, stages: [{id: 's', title: 'S', status: 'planned', evidence: []}]}});
+  await panel.registerTools();
+  const getTool = registered.find(x => x.name === 'get_task_progress');
+  const value = JSON.parse((await getTool.execute({}, {agent: child})).text);
+  assert.equal(value.available, true); assert.equal(value.taskId, 'root-1');
+});
+
+test('settings use revision CAS and configured adapters own confirmed budget operations', async () => {
+  const ctx = context(), stateDir = await mkdtemp(join(tmpdir(), 'panel-settings-')); let received;
+  const service = {snapshot: async () => ({available: true, revision: 'a'.repeat(64), canReset: true, actions: {reset: {label: 'Reset'}}}), reset: async payload => { received = payload; return {applied: true, duplicate: false}; }};
+  ctx.get = key => key === 'taskPanelBudget' ? service : undefined;
+  const panel = createTaskPanel(ctx, {stateDir, adapters: [{id: 'legacy', service: 'taskPanelBudget', label: 'Legacy'}], budgetAdapterId: 'legacy'});
+  const first = await panel.snapshot('root-1'); assert.equal(first.preferences.budgetAdapterId, 'legacy'); assert.equal(first.budget.revision, 'a'.repeat(64));
+  const saved = await panel.saveSettings({expectedRevision: first.settingsRevision, changes: {language: 'en'}}); assert.equal(saved.preferences.language, 'en');
+  await assert.rejects(() => panel.saveSettings({expectedRevision: first.settingsRevision, changes: {language: 'ru'}}), /stale-settings/);
+  await panel.budget({sessionId: 'root-1', adapterId: 'legacy', action: 'reset', confirmed: true, requestId: '123e4567-e89b-12d3-a456-426614174000', revision: 'opaque/revision:1'});
+  assert.deepEqual(received, {sessionId: 'root-1', requestId: '123e4567-e89b-12d3-a456-426614174000', revision: 'opaque/revision:1', confirmed: true});
+});
+
+test('rejects bad saved preferences, missing root parents, and non-exact limits', async () => {
+  const ctx = context(), stateDir = await mkdtemp(join(tmpdir(), 'panel-validation-'));
+  const service = {snapshot: async () => ({available: true}), adjust: async () => ({applied: true})};
+  ctx.get = key => key === 'service' ? service : undefined;
+  const panel = createTaskPanel(ctx, {stateDir, adapters: [{id: 'adapter', service: 'service', label: 'Adapter'}], budgetAdapterId: 'adapter'});
+  const first = await panel.snapshot('root-1');
+  await assert.rejects(() => panel.saveSettings({expectedRevision: first.settingsRevision, changes: {language: 'xx'}}), /invalid-settings/);
+  await assert.rejects(() => panel.budget({sessionId: 'root-1', adapterId: 'adapter', action: 'adjust', confirmed: true, requestId: '123e4567-e89b-12d3-a456-426614174000', revision: 'r', limits: {budgetSeconds: 1, maxCycles: 2, extra: 3}}), /invalid-limits/);
+  ctx.agents.get = id => id === 'child' ? {id: 'child', session: {id: 'child', header: {cwd: process.cwd(), origin: 'subagent', parentSession: 'gone'}}} : undefined;
+  await assert.rejects(() => panel.snapshot('child'), /unknown-parent/);
+});
+
+test('forwards strictly validated deferred actions without controller semantics', async () => {
+  const ctx = context(), stateDir = await mkdtemp(join(tmpdir(), 'panel-defer-')); const calls = [];
+  const service = {
+    snapshot: async () => ({available: true, pending: {id: '123e4567-e89b-12d3-a456-426614174000'}, canDefer: true, actions: {defer: {label: 'Defer'}}}),
+    defer: async payload => { calls.push(['defer', payload]); return {queued: true, duplicate: false}; },
+    cancelDeferred: async payload => { calls.push(['cancel', payload]); return {cancelled: true, duplicate: false}; },
+  };
+  ctx.get = key => key === 'service' ? service : undefined;
+  const panel = createTaskPanel(ctx, {stateDir, adapters: [{id: 'adapter', service: 'service', label: 'Adapter'}], budgetAdapterId: 'adapter'});
+  const requestId = '123e4567-e89b-12d3-a456-426614174001';
+  await panel.budget({sessionId: 'root-1', adapterId: 'adapter', action: 'defer', confirmed: true, requestId, revision: 'v1', additions: {seconds: 60, cycles: 0}, resumeAfter: false});
+  await panel.budget({sessionId: 'root-1', adapterId: 'adapter', action: 'cancelDeferred', confirmed: true, requestId, revision: 'v2', pendingId: '123e4567-e89b-12d3-a456-426614174000'});
+  assert.deepEqual(calls, [
+    ['defer', {sessionId: 'root-1', requestId, revision: 'v1', confirmed: true, additions: {seconds: 60, cycles: 0}, resumeAfter: false}],
+    ['cancel', {sessionId: 'root-1', requestId, revision: 'v2', confirmed: true, pendingId: '123e4567-e89b-12d3-a456-426614174000'}],
+  ]);
+  await assert.rejects(() => panel.budget({sessionId: 'root-1', adapterId: 'adapter', action: 'defer', confirmed: true, requestId, revision: 'v1', additions: {seconds: 0, cycles: 0}, resumeAfter: false}), /invalid-limits/);
+});
+
+test('budget rejects a child found only through the session registry', async () => {
+  const stateDir = await mkdtemp(join(tmpdir(), 'panel-cold-child-')); let called = false;
+  const sessions = new Map([['child', {id: 'child', header: {cwd: process.cwd(), origin: 'subagent', parentSession: 'root-1'}}]]);
+  const ctx = {agents: {get: () => undefined}, get: key => key === 'sessions' ? sessions : key === 'service' ? {reset: async () => { called = true; return {applied: true, duplicate: false}; }} : undefined};
+  const panel = createTaskPanel(ctx, {stateDir, adapters: [{id: 'adapter', service: 'service', label: 'Adapter'}], budgetAdapterId: 'adapter'});
+  await assert.rejects(() => panel.budget({sessionId: 'child', adapterId: 'adapter', action: 'reset', confirmed: true, requestId: '123e4567-e89b-12d3-a456-426614174000', revision: 'v1'}), /child-session/);
+  assert.equal(called, false);
+});
+
+test('cold session ancestry reads the persisted root report', async () => {
+  const stateDir = await mkdtemp(join(tmpdir(), 'panel-cold-root-')), cwd = process.cwd();
+  const sessions = new Map([
+    ['root-1', {id: 'root-1', header: {cwd, origin: 'root'}}],
+    ['child', {id: 'child', header: {cwd, origin: 'subagent', parentSession: 'root-1'}}],
+  ]);
+  const ctx = {agents: {get: () => undefined}, get: key => key === 'sessions' ? sessions : undefined};
+  const panel = createTaskPanel(ctx, {stateDir, adapters: []});
+  await panel.progress.report({taskId: 'root-1', cwd, input: {title: 'root', scopeSource: 'package.json', expectedRevision: null, stages: [{id: 's', title: 'S', status: 'planned', evidence: []}]}});
+  assert.equal((await panel.snapshot('child')).progress.taskId, 'root-1');
+});
+
+test('normalizes an adapter removed after preferences were saved', async () => {
+  const ctx = context(), stateDir = await mkdtemp(join(tmpdir(), 'panel-stale-adapter-'));
+  await mkdir(stateDir, {recursive: true}); await writeFile(join(stateDir, 'settings.json'), JSON.stringify({preferences: {showProgress: false, showBudget: true, showTiming: false, budgetAdapterId: 'removed', language: 'ru'}}));
+  const panel = createTaskPanel(ctx, {stateDir, adapters: []}); const snapshot = await panel.snapshot('root-1');
+  assert.equal(snapshot.preferences.budgetAdapterId, ''); assert.equal(snapshot.preferences.showProgress, false); assert.equal(snapshot.preferences.language, 'ru');
+  await assert.rejects(() => panel.saveSettings({expectedRevision: snapshot.settingsRevision, changes: {budgetAdapterId: 'removed'}}), /invalid-settings/);
+});
+
+test('appearance defaults legacy preferences, persists round trips, and rejects invalid enum values', async () => {
+  const ctx = context(), stateDir = await mkdtemp(join(tmpdir(), 'panel-appearance-'));
+  await mkdir(stateDir, {recursive: true});
+  const legacy = JSON.stringify({preferences: {showProgress: false, showBudget: true, showTiming: false, budgetAdapterId: '', language: 'ru'}});
+  const settingsPath = join(stateDir, 'settings.json');
+  await writeFile(settingsPath, legacy);
+  const panel = createTaskPanel(ctx, {stateDir, adapters: []});
+  const first = await panel.snapshot('root-1');
+  assert.equal(first.preferences.appearance, 'balanced');
+  assert.equal(await readFile(settingsPath, 'utf8'), legacy);
+  const saved = await panel.saveSettings({expectedRevision: first.settingsRevision, changes: {appearance: 'detailed'}});
+  assert.equal(saved.preferences.appearance, 'detailed');
+  const reloaded = createTaskPanel(ctx, {stateDir, adapters: []});
+  assert.equal((await reloaded.snapshot('root-1')).preferences.appearance, 'detailed');
+  await assert.rejects(() => panel.saveSettings({expectedRevision: saved.revision, changes: {appearance: 'verbose'}}), /invalid-settings/);
+  assert.throws(() => createTaskPanel(ctx, {stateDir, adapters: [], appearance: 'verbose'}), /invalid-settings/);
+  const compact = createTaskPanel(ctx, {stateDir: await mkdtemp(join(tmpdir(), 'panel-compact-')), adapters: [], appearance: 'compact'});
+  assert.equal((await compact.snapshot('root-1')).preferences.appearance, 'compact');
+});
+
+test('RPC preserves request identity after an adapter outcome becomes unknown', async () => {
+  const ctx = context(), stateDir = await mkdtemp(join(tmpdir(), 'panel-unknown-'));
+  ctx.get = key => key === 'service' ? {reset: async () => { throw Object.assign(new Error('transport'), {code: 'adapter-transport'}); }} : undefined;
+  const panel = createTaskPanel(ctx, {stateDir, adapters: [{id: 'adapter', service: 'service', label: 'Adapter'}], budgetAdapterId: 'adapter'});
+  const result = await handleRpc(panel, 'budget', {sessionId: 'root-1', adapterId: 'adapter', action: 'reset', confirmed: true, requestId: '123e4567-e89b-12d3-a456-426614174000', revision: 'v1'}, {principal: {kind: 'owner'}});
+  assert.equal(result.ok, false); assert.equal(result.error.details.outcome, 'unknown'); assert.equal(result.error.details.preserveRequestId, true);
+});
+
+test('malformed adapter results are unknown while explicit definitive failures are retry-clear', async () => {
+  const input = {sessionId: 'root-1', adapterId: 'adapter', action: 'reset', confirmed: true, requestId: '123e4567-e89b-12d3-a456-426614174000', revision: 'v1'};
+  const malformedCtx = context(), malformedState = await mkdtemp(join(tmpdir(), 'panel-malformed-'));
+  malformedCtx.get = key => key === 'service' ? {reset: async () => ({applied: true})} : undefined;
+  const malformed = createTaskPanel(malformedCtx, {stateDir: malformedState, adapters: [{id: 'adapter', service: 'service', label: 'Adapter'}], budgetAdapterId: 'adapter'});
+  const unknown = await handleRpc(malformed, 'budget', input, {principal: {kind: 'owner'}});
+  assert.equal(unknown.error.details.outcome, 'unknown');
+  const deniedCtx = context(), deniedState = await mkdtemp(join(tmpdir(), 'panel-definitive-'));
+  deniedCtx.get = key => key === 'service' ? {reset: async () => { throw Object.assign(new Error('denied'), {code: 'denied', definitive: true}); }} : undefined;
+  const denied = createTaskPanel(deniedCtx, {stateDir: deniedState, adapters: [{id: 'adapter', service: 'service', label: 'Adapter'}], budgetAdapterId: 'adapter'});
+  assert.deepEqual((await handleRpc(denied, 'budget', input, {principal: {kind: 'owner'}})).error.details, {});
+});
+
+test('rejects an invalid default adapter configuration at construction', () => {
+  assert.throws(() => createTaskPanel(context(), {adapters: [], budgetAdapterId: 'missing'}), /invalid-settings/);
+});
+
+test('snapshot uses the native root turn boundary even without request timing', async () => {
+  const ctx = context(), root = ctx.agents.get('root-1').session;
+  let boundary = {openTurnStartSeq: null, lastTurn: 0};
+  ctx.agents.turnBoundaryOf = session => { assert.equal(session, root); return boundary; };
+  const panel = createTaskPanel(ctx, {stateDir: await mkdtemp(join(tmpdir(), 'panel-first-turn-')), adapters: []});
+  assert.equal((await panel.snapshot('root-1')).taskStarted, false);
+  boundary = {openTurnStartSeq: 5, lastTurn: 0};
+  assert.equal((await panel.snapshot('root-1')).taskStarted, true);
+  boundary = {openTurnStartSeq: null, lastTurn: 1};
+  assert.equal((await panel.snapshot('root-1')).taskStarted, true);
+});
+
+test('budget selection belongs to the host and overrides a legacy user preference', async () => {
+  const ctx = context(), stateDir = await mkdtemp(join(tmpdir(), 'panel-host-budget-'));
+  const services = {
+    hostBudget: {snapshot: async () => ({available:true, revision:'host'})},
+    previousBudget: {snapshot: async () => ({available:true, revision:'previous'})},
+  };
+  ctx.get = name => services[name];
+  await writeFile(join(stateDir,'settings.json'),JSON.stringify({preferences:{budgetAdapterId:'old',language:'ru'}}));
+  const adapters = [{id:'current',service:'hostBudget',label:'Current'},{id:'old',service:'previousBudget',label:'Old'}];
+  const panel = createTaskPanel(ctx,{stateDir,adapters,budgetAdapterId:'current'});
+  const data = await panel.snapshot('root-1');
+  assert.equal(data.budget.revision,'host');
+  assert.equal(data.preferences.language,'ru');
+  await assert.rejects(() => panel.saveSettings({expectedRevision:data.settingsRevision,changes:{budgetAdapterId:'old'}}),/invalid-settings/);
+  const automatic = createTaskPanel(ctx,{stateDir,adapters:[adapters[0]]});
+  assert.equal((await automatic.snapshot('root-1')).budget.revision,'host');
+  const ambiguous = createTaskPanel(ctx,{stateDir,adapters});
+  assert.equal((await ambiguous.snapshot('root-1')).budget,null);
+});
+
+test('the progress tool accepts a provider-encoded null only for the initial report', async () => {
+  const cwd = await mkdtemp(join(tmpdir(), 'panel-first-report-source-'));
+  await writeFile(join(cwd, 'PLAN.md'), '# Plan');
+  const stateDir = await mkdtemp(join(tmpdir(), 'panel-first-report-store-'));
+  const registered = [];
+  const ctx = {tools: {register: tool => registered.push(tool)}, effect: fn => fn()};
+  const panel = createTaskPanel(ctx, {stateDir, adapters: []});
+  await panel.registerTools();
+  const report = registered.find(tool => tool.name === 'report_task_progress');
+  const exec = {agent: {id: 'root-1', session: {header: {cwd}}}};
+  const input = {
+    title: 'Plan', scopeSource: 'PLAN.md', expectedRevision: 'null',
+    stages: [{id:'s', title:'Stage', status:'planned', role:'review', evidence:[]}],
+  };
+  const created = JSON.parse((await report.execute(input, exec)).text);
+  assert.match(created.revision,/^r-[a-f0-9]{24}$/);
+  await assert.rejects(() => report.execute(input,exec), /already-exists/);
+  const updated = JSON.parse((await report.execute({...input, title:'Updated', expectedRevision:created.revision},exec)).text);
+  assert.notEqual(updated.revision,created.revision);
+  const saved = await panel.progress.read({taskId:'root-1',cwd});
+  assert.equal(saved.stages[0].role,'review');
+  await assert.rejects(() => report.execute({...input,expectedRevision:updated.revision,stages:[{...input.stages[0],role:'unsupported'}]},exec),/invalid-stage/);
+});
+
+test('agent tools expose a short revision and reject mangled or stale updates without overwriting progress', async () => {
+  const cwd = await mkdtemp(join(tmpdir(), 'panel-agent-revision-'));
+  await writeFile(join(cwd, 'PLAN.md'), '# Plan');
+  const registered = [];
+  const agent = {id: 'root-1', session: {header: {cwd, origin: 'root'}}};
+  const ctx = {agents: {get: () => agent}, tools: {register: tool => registered.push(tool)}, effect: fn => fn()};
+  const panel = createTaskPanel(ctx, {stateDir: await mkdtemp(join(tmpdir(), 'panel-agent-revision-state-'))});
+  await panel.registerTools();
+  const read = registered.find(tool => tool.name === 'get_task_progress');
+  const report = registered.find(tool => tool.name === 'report_task_progress');
+  const exec = {agent};
+  const input = {title: 'Plan', scopeSource: 'PLAN.md', expectedRevision: null, stages: [{id:'s', title:'Stage', status:'planned', evidence:[]}]};
+  await report.execute(input, exec);
+  const snapshot = JSON.parse((await read.execute({}, exec)).text);
+  assert.match(snapshot.revision, /^r-[a-f0-9]{24}$/);
+  await assert.rejects(() => report.execute({...input, expectedRevision:'a'.repeat(47)}, exec), /invalid-revision-format.*get_task_progress/);
+  const update = JSON.parse((await report.execute({...input, expectedRevision:snapshot.revision, stages:[{...input.stages[0],status:'in_progress'}]}, exec)).text);
+  assert.match(update.revision, /^r-[a-f0-9]{24}$/);
+  await assert.rejects(() => report.execute({...input, expectedRevision:snapshot.revision}, exec), /stale-revision/);
+  assert.equal((await panel.progress.read({taskId:agent.id,cwd})).stages[0].status,'in_progress');
+});

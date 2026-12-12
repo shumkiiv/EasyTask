@@ -1,0 +1,11 @@
+- insert:
+    - id: portable-task-panel
+      name: '@local/task-panel'
+      config:
+        showProgress: true
+        showBudget: true
+        showTiming: true
+        language: auto
+        appearance: balanced
+        budgetAdapterId: ''
+        adapters: []

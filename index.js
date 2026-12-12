@@ -1,0 +1,163 @@
+import {createHash} from 'node:crypto';
+import {mkdir, open, rename, unlink} from 'node:fs/promises';
+import {dirname, join} from 'node:path';
+import {boundedRead, createProgressStore, reportRevision, stateDirectory, STAGE_ROLES} from './lib/progress.js';
+import {timingReader} from './lib/request-timing.js';
+import {createActivityStore, validStagePercent} from './lib/activity.js';
+
+export const name = 'task-panel';
+export const inject = ['agents', 'connection', 'webServer', 'sessionQuery', 'systemPrompt', 'tools'];
+const validId = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value);
+const validUUID = value => typeof value === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value);
+const hash = value => createHash('sha256').update(value).digest('hex');
+const error = code => Object.assign(new Error(code), {code});
+const prefFields = ['showProgress', 'showBudget', 'showTiming', 'budgetAdapterId', 'language', 'appearance', 'simpleReplies', 'showPercent'];
+const defaultPreferences = {showProgress: true, showBudget: true, showTiming: true, budgetAdapterId: '', language: 'auto', appearance: 'balanced', simpleReplies: false, showPercent: true};
+const budgetFields = ['available', 'revision', 'remainingSeconds', 'budgetSeconds', 'cyclesUsed', 'maxCycles', 'paused', 'phase', 'epoch', 'roundRemainingSeconds', 'canReset', 'canGrant', 'canAdjust', 'canDefer', 'canCancelDeferred', 'canResumeAfter', 'disabledReason', 'serverTime', 'actions', 'deferred'];
+const toolOutput = {schema: {type: 'object', additionalProperties: false, properties: {text: {type: 'string'}}}, render: (_args, value) => [{type: 'text', text: value?.text ?? ''}]};
+const text = value => ({text: JSON.stringify(value)});
+function progressToolText(value) {
+  if (typeof value.revision !== 'string') return text(value);
+  const {revision, ...report} = value;
+  return text({revision: reportRevision(revision), ...report});
+}
+
+function adaptersOf(config) { const records = Array.isArray(config.adapters) ? config.adapters : []; const ids = new Set(); return records.map(record => { if (!record || !validId(record.id) || typeof record.service !== 'string' || !record.service || !record.label || ids.has(record.id)) throw error('invalid-adapters'); ids.add(record.id); return record; }); }
+function budgetView(value) { if (!value || typeof value !== 'object') return null; return Object.fromEntries(budgetFields.filter(key => key in value).map(key => [key, value[key]])); }
+function sessionOf(ctx, id) { const agent = ctx.agents?.get(id), session = agent?.session ?? ctx.get?.('sessions')?.get(id); if (!session?.header?.cwd) throw error('unknown-session'); return {agent, session, cwd: session.header.cwd}; }
+function rootOf(ctx, id) { let currentId = id, current = sessionOf(ctx, id), seen = new Set(); while (current.session.header.origin === 'subagent') { const parentId = current.session.header.parentSession; if (seen.has(currentId) || seen.size > 16 || !validId(parentId)) throw error('unknown-parent'); seen.add(currentId); currentId = parentId; try { current = sessionOf(ctx, currentId); } catch { throw error('unknown-parent'); } } return currentId; }
+function execScope(ctx, exec, write = false) { const agent = exec?.agent, session = agent?.session; if (!agent || !session?.header) throw error('unknown-session'); if (write && session.header.origin === 'subagent') throw error('root-session-only'); const taskId = write ? agent.id : rootOf(ctx, agent.id); const root = write ? session : sessionOf(ctx, taskId).session; if (!validId(taskId) || typeof root?.header?.cwd !== 'string') throw error('unknown-session'); return {taskId, cwd: root.header.cwd}; }
+
+function createSettingsStore(config, initialPreferences) {
+  const path = join(stateDirectory(config), 'settings.json');
+  const validPreferences = (preferences, adapterIds, allowPartial = false, allowStaleAdapter = false) => preferences && typeof preferences === 'object' && !Array.isArray(preferences) && Object.keys(preferences).every(key => prefFields.includes(key)) && (allowPartial || prefFields.every(key => Object.hasOwn(preferences, key))) && ['showProgress','showBudget','showTiming','simpleReplies','showPercent'].every(key => !Object.hasOwn(preferences, key) || typeof preferences[key] === 'boolean') && (!Object.hasOwn(preferences, 'language') || ['auto', 'ru', 'en'].includes(preferences.language)) && (!Object.hasOwn(preferences, 'appearance') || ['balanced', 'compact', 'detailed'].includes(preferences.appearance)) && (!Object.hasOwn(preferences, 'budgetAdapterId') || (typeof preferences.budgetAdapterId === 'string' && (!preferences.budgetAdapterId || allowStaleAdapter || adapterIds.has(preferences.budgetAdapterId))));
+  const read = async adapterIds => { try { const raw = await boundedRead(path, 65536); const value = JSON.parse(raw); if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length !== 1 || !Object.hasOwn(value, 'preferences') || !validPreferences(value.preferences, adapterIds, true, true)) throw error('invalid-settings'); return {value, revision: hash(raw)}; } catch (cause) { if (cause.code === 'ENOENT') return {value: {preferences: {}}, revision: null}; throw cause; } };
+  let queued = Promise.resolve();
+  const defaults = {...defaultPreferences, ...initialPreferences};
+  const normalize = preferences => ({...preferences, budgetAdapterId: defaults.budgetAdapterId});
+  return {
+    async get(adapterIds) {
+      const current = await read(adapterIds);
+      const preferences = {...defaults, ...normalize(current.value.preferences)};
+      if (!validPreferences(preferences, adapterIds)) throw error('invalid-settings');
+      return {preferences, revision: current.revision};
+    },
+    async update(expectedRevision, changes, adapterIds) {
+      const previous = queued;
+      let release;
+      queued = new Promise(resolve => { release = resolve; });
+      await previous;
+      let lock;
+      try {
+        await mkdir(dirname(path), {recursive: true, mode: 0o700});
+        try { lock = await open(`${path}.lock`, 'wx', 0o600); }
+        catch (cause) { if (cause.code === 'EEXIST') throw error('settings-busy'); throw cause; }
+        const current = await read(adapterIds);
+        if (expectedRevision !== current.revision) throw error('stale-settings');
+        if (!validPreferences(changes, adapterIds, true) ||
+            (Object.hasOwn(changes, 'budgetAdapterId') && changes.budgetAdapterId !== defaults.budgetAdapterId)) throw error('invalid-settings');
+        const next = {...defaults, ...normalize({...current.value.preferences, ...changes})};
+        const {budgetAdapterId: _hostOnly, ...displayPreferences} = next;
+        const raw = Buffer.from(JSON.stringify({preferences: displayPreferences}));
+        const temp = `${path}.${process.pid}.${Date.now()}.tmp`;
+        const handle = await open(temp, 'wx', 0o600);
+        try { await handle.writeFile(raw); await handle.sync(); } finally { await handle.close(); }
+        await rename(temp, path);
+        return {preferences: next, revision: hash(raw)};
+      } finally {
+        try { if (lock) await lock.close(); }
+        finally { try { if (lock) await unlink(`${path}.lock`); } finally { release(); } }
+      }
+    },
+  };
+}
+
+export function createTaskPanel(ctx, config = {}) {
+  const adapters = adaptersOf(config), adapterIds = new Set(adapters.map(adapter => adapter.id));
+  if ((config.budgetAdapterId && (!validId(config.budgetAdapterId) || !adapterIds.has(config.budgetAdapterId))) || (config.language !== undefined && !['auto', 'ru', 'en'].includes(config.language)) || (config.appearance !== undefined && !['balanced', 'compact', 'detailed'].includes(config.appearance)) || ['showProgress', 'showBudget', 'showTiming'].some(key => config[key] !== undefined && typeof config[key] !== 'boolean')) throw error('invalid-settings');
+  const hostAdapterId = config.budgetAdapterId ?? (adapters.length === 1 ? adapters[0].id : '');
+  const progress = createProgressStore(config), settings = createSettingsStore(config, {showProgress: config.showProgress ?? true, showBudget: config.showBudget ?? true, showTiming: config.showTiming ?? true, budgetAdapterId: hostAdapterId, language: config.language ?? 'auto', appearance: config.appearance ?? 'balanced'}), readTiming = timingReader(ctx);
+  const activity = createActivityStore(stateDirectory(config));
+  const adapterFor = id => adapters.find(adapter => adapter.id === id) ?? null;
+  const serviceFor = adapter => adapter ? ctx.get?.(adapter.service, false) ?? ctx[adapter.service] : null;
+  async function snapshot(sessionId) {
+    const rootId = rootOf(ctx, sessionId), root = sessionOf(ctx, rootId);
+    const boundary = ctx.agents?.turnBoundaryOf?.(root.session);
+    const taskStarted = boundary ? Number.isSafeInteger(boundary.openTurnStartSeq) || boundary.lastTurn > 0 : undefined;
+    const [ownProgress, requestTiming, saved] = await Promise.all([progress.read({taskId: rootId, cwd: root.cwd}), readTiming(sessionId), settings.get(adapterIds)]);
+    const adapter = serviceFor(adapterFor(hostAdapterId));
+    let budget = null, fallbackTaskProgress = null;
+    if (adapter?.snapshot) { try { const raw = await adapter.snapshot(sessionId); budget = budgetView(raw); fallbackTaskProgress = raw?.taskProgress ?? null; } catch { budget = {available: false, disabledReason: 'adapter-error'}; } }
+    const fallback = fallbackTaskProgress && typeof fallbackTaskProgress === 'object' && fallbackTaskProgress.available === true ? {...fallbackTaskProgress, source: 'adapter-legacy'} : null;
+    const active = await activity.read(rootId, root.cwd, boundary?.openTurnStartSeq, ownProgress);
+    return {sessionId, taskStarted, progress: ownProgress.available ? ownProgress : fallback ?? ownProgress, activeStages: active.stageIds, activeStageEstimates: active.stageEstimates, activeTurn: boundary?.openTurnStartSeq ?? null, budget, requestTiming, preferences: saved.preferences, settingsRevision: saved.revision, adapters: adapters.map(({id, label}) => ({id, label})), ...(fallback ? {fallbackTaskProgress: fallback} : {})};
+  }
+  async function markStage({sessionId,stageIds,stageEstimates=[],expectedTurn,expectedRevision}){
+    if (!validId(sessionId) || !Array.isArray(stageIds) || stageIds.length > 64 ||
+        stageIds.some(id=>typeof id!=='string') || new Set(stageIds).size !== stageIds.length) throw error('invalid-stage-list');
+    if (!Array.isArray(stageEstimates) || stageEstimates.length > stageIds.length ||
+        stageEstimates.some(item=>!stageIds.includes(item?.stageId)||!validStagePercent(item?.percent)) ||
+        new Set(stageEstimates.map(item=>item.stageId)).size!==stageEstimates.length) throw error('invalid-stage-estimates');
+    const estimates=Object.fromEntries(stageEstimates.map(({stageId,percent})=>[stageId,percent]));
+    const {session,cwd} = sessionOf(ctx,sessionId);
+    if (session.header.origin === 'subagent') throw error('root-session-only');
+    const currentTurn = () => ctx.agents?.turnBoundaryOf?.(session)?.openTurnStartSeq;
+    const turn = currentTurn();
+    if (!Number.isSafeInteger(turn) || (expectedTurn !== undefined && expectedTurn !== turn)) throw error('no-active-turn');
+    const report = await progress.read({taskId:sessionId,cwd});
+    if (!report.available || (expectedRevision !== undefined && expectedRevision !== report.revision)) throw error('no-current-stage-list');
+    const known = new Set(report.stages.map(stage=>stage.id));
+    if (stageIds.some(id=>!known.has(id))) throw error('unknown-stage');
+    if (currentTurn() !== turn) throw error('no-active-turn');
+    await activity.save(sessionId,cwd,turn,report.revision,stageIds,estimates);
+    return {stageIds,stageEstimates:estimates,turn};
+  }
+  async function saveSettings(payload) { if (!payload || !Object.hasOwn(payload, 'expectedRevision')) throw error('invalid-settings'); return settings.update(payload.expectedRevision, payload.changes, adapterIds); }
+  async function budget(payload) {
+    if (!payload || !validId(payload.sessionId) || !adapterIds.has(payload.adapterId) || !['reset', 'adjust', 'defer', 'cancelDeferred'].includes(payload.action) || payload.confirmed !== true || !validUUID(payload.requestId) || typeof payload.revision !== 'string' || !payload.revision || payload.revision.length > 512) throw error('invalid-request');
+    if (payload.action === 'adjust' && (!payload.limits || typeof payload.limits !== 'object' || Array.isArray(payload.limits) || Object.keys(payload.limits).length !== 2 || !Object.hasOwn(payload.limits, 'budgetSeconds') || !Object.hasOwn(payload.limits, 'maxCycles') || !Object.values(payload.limits).every(value => Number.isSafeInteger(value) && value > 0))) throw error('invalid-limits');
+    if (payload.action === 'defer' && (!payload.additions || typeof payload.additions !== 'object' || Array.isArray(payload.additions) || Object.keys(payload.additions).length !== 2 || !Object.hasOwn(payload.additions, 'seconds') || !Object.hasOwn(payload.additions, 'cycles') || !Object.values(payload.additions).every(value => Number.isSafeInteger(value) && value >= 0) || (payload.additions.seconds === 0 && payload.additions.cycles === 0) || typeof payload.resumeAfter !== 'boolean')) throw error('invalid-limits');
+    if (payload.action === 'cancelDeferred' && !validUUID(payload.pendingId)) throw error('invalid-request');
+    if (hostAdapterId !== payload.adapterId) throw error('adapter-not-selected');
+    const selected = sessionOf(ctx, payload.sessionId); if (selected.session.header.origin === 'subagent') throw error('child-session');
+    const adapter = serviceFor(adapterFor(payload.adapterId)); if (!adapter || typeof adapter[payload.action] !== 'function') throw error('unsupported-action');
+    try { const result = await adapter[payload.action]({sessionId: payload.sessionId, requestId: payload.requestId, revision: payload.revision, confirmed: true, ...(payload.action === 'adjust' ? {limits: payload.limits} : {}), ...(payload.action === 'defer' ? {additions: payload.additions, resumeAfter: payload.resumeAfter} : {}), ...(payload.action === 'cancelDeferred' ? {pendingId: payload.pendingId} : {})}); const outcome = payload.action === 'defer' ? 'queued' : payload.action === 'cancelDeferred' ? 'cancelled' : 'applied'; if (!result || typeof result !== 'object' || !Object.hasOwn(result, outcome) || !Object.hasOwn(result, 'duplicate') || typeof result[outcome] !== 'boolean' || typeof result.duplicate !== 'boolean') throw error('invalid-action-result'); return {[outcome]: result[outcome], duplicate: result.duplicate}; } catch (cause) { if (cause?.definitive === true) throw cause; const unknown = error(cause?.code ?? 'adapter-outcome-unknown'); unknown.details = {outcome: 'unknown', preserveRequestId: true}; throw unknown; }
+  }
+  async function registerTools() {
+    const registration = tool => ctx.effect ? ctx.effect(() => ctx.tools.register(tool), `task panel ${tool.name}`) : ctx.tools.register(tool);
+    registration({name: 'get_task_progress', description: 'Read stage progress and the exact revision to use for the next update in the current root task.', parameters: {type: 'object', additionalProperties: false, properties: {}}, output: toolOutput, async execute(args, exec) { const {taskId, cwd} = execScope(ctx, exec); return progressToolText(await progress.read({taskId, cwd})); }});
+    registration({name:'mark_task_stage',description:'Mark work underway in this root turn. Read get_task_progress for the IDs. Optional percentages are estimates based on concrete results. Omit an estimate when there is no evidence for it. Use [] to clear the focus.',
+      parameters:{type:'object',additionalProperties:false,properties:{stageIds:{type:'array',maxItems:64,items:{type:'string'}},stageEstimates:{type:'array',maxItems:64,items:{type:'object',additionalProperties:false,properties:{stageId:{type:'string'},percent:{type:'integer',minimum:0,maximum:99}},required:['stageId','percent']}}},required:['stageIds']},output:toolOutput,
+      async execute(args,exec){const {taskId}=execScope(ctx,exec,true);return text(await markStage({sessionId:taskId,stageIds:args?.stageIds,stageEstimates:args?.stageEstimates}));}});
+    registration({name: 'report_task_progress', description: 'Save the full agreed stage list with project-relative evidence. Use mark_task_stage for current focus without rewriting progress.', parameters: {type: 'object', additionalProperties: false, properties: {title: {type: 'string'}, scopeSource: {type: 'string'}, basis: {type: 'string', enum: ['current', 'historical']}, expectedRevision: {type: ['string', 'null'], description: 'Use null for the first report. For updates, copy the exact r- revision returned by get_task_progress, including the prefix.'}, replaceStages: {type: 'boolean', description: 'Set only when the owner agreed to remove stages from the plan.'}, stages: {type: 'array', description: 'Complete list. Keep the saved status and evidence for unchanged stages.', minItems: 1, maxItems: 64, items: {type: 'object', additionalProperties: false, properties: {id: {type: 'string'}, title: {type: 'string'}, status: {type: 'string', enum: ['accepted', 'verification', 'in_progress', 'partial', 'planned', 'blocked', 'unknown']}, role: {type: 'string', enum: STAGE_ROLES, description: 'Responsible role in the active execution chain, when known.'}, note: {type: 'string', description: 'Short note, at most 800 UTF-8 bytes.'}, estimatePercent: {type: ['integer', 'null'], minimum: 0, maximum: 99, description: 'Optional estimate supported by verifiable completed substeps. Explain the basis in note. Use null to remove an estimate.'}, evidence: {type: 'array', description: 'Required array, use [] when there is no evidence.', maxItems: 3, items: {type: 'string'}}}, required: ['id', 'title', 'status', 'evidence']}}}, required: ['title', 'scopeSource', 'stages', 'expectedRevision']}, output: toolOutput, async execute(args, exec) { const {taskId, cwd} = execScope(ctx, exec, true); const input = args?.expectedRevision === 'null' ? {...args, expectedRevision: null} : args; return progressToolText(await progress.report({taskId, cwd, input})); }});
+  }
+  return {snapshot, preferences: () => settings.get(adapterIds), saveSettings, budget, markStage, registerTools, progress};
+}
+
+export function registerTaskPanelRoutes(ctx, panel) {
+  for (const endpoint of ['snapshot', 'settings', 'preferences', 'budget','activity']) ctx.effect(() => ctx.connection.fetch.register({path: `/api/task-panel-v1/${endpoint}`, methods: ['POST'], requestBody: 'buffered', fetch: async request => {
+    const raw = await request.text(); if (Buffer.byteLength(raw) > 16384) return new Response('Request too large', {status: 413}); let packet; try { packet = JSON.parse(raw); } catch { return new Response('Invalid JSON', {status: 400}); }
+    if (packet.type !== 'client-request' || packet.method !== `task-panel-v1/${endpoint}` || typeof packet.rpcId !== 'string' || packet.rpcId.length > 128) return new Response('Invalid request', {status: 400});
+    return Response.json({type: 'server-response', rpcId: packet.rpcId, result: await handleRpc(panel, endpoint, packet.payload, {principal: {kind: 'owner'}})}, {headers: {'cache-control': 'no-store'}});
+  }}), `task panel ${endpoint}`);
+}
+
+export async function handleRpc(panel, endpoint, payload, peer) {
+  if (peer?.principal?.kind !== 'owner') return {ok: false, error: {code: 'forbidden', message: 'Owner access required.', details: {}}};
+  if (endpoint === 'preferences') {
+    try { return {ok: true, value: await panel.preferences()}; }
+    catch (cause) { return {ok: false, error: {code: cause.code ?? 'task-panel-error', message: 'Could not load preferences.', details: {}}}; }
+  }
+  try { if (endpoint === 'snapshot' && validId(payload?.sessionId)) return {ok: true, value: await panel.snapshot(payload.sessionId)}; if (endpoint === 'settings') return {ok: true, value: await panel.saveSettings(payload)}; if (endpoint === 'budget') return {ok: true, value: await panel.budget(payload)}; if(endpoint==='activity'&&Number.isSafeInteger(payload?.expectedTurn)&&typeof payload?.expectedRevision==='string')return {ok:true,value:await panel.markStage(payload)}; throw error('invalid-request'); } catch (cause) { return {ok: false, error: {code: cause.code ?? 'task-panel-error', message: 'The panel action was not completed.', details: cause.details ?? {}}}; }
+}
+
+export async function apply(ctx, config) {
+  const panel = createTaskPanel(ctx, config);
+  ctx.effect?.(() => ctx.systemPrompt.section({
+    name: 'task-panel-progress',
+    order: 10360,
+    text: 'В каждом рабочем запросе по согласованному плану сначала прочитай get_task_progress и сверь следующий шаг с планом. До начала работы вызови mark_task_stage с подтверждёнными ID текущих этапов. Когда меняешь план или переходишь к другому пункту, сначала отметь новый пункт, даже если его статус «Ждёт приёмки» и ты сейчас проводишь ревью. Поле stageEstimates необязательно: передай [{stageId, percent}] (целое 0–99) только если можешь объяснить оценку по выполненным проверяемым подпунктам. Иначе оставь только ID. В ходе работы и перед ответом при изменении статусов или оснований вызови report_task_progress с точной ревизией и полным списком этапов; сохрани остальные статусы и укажи evidence для каждого этапа ([] при отсутствии). После записи отметь этап заново, если работа продолжается. В report_task_progress передавай estimatePercent (0–99) для этапа, только если можешь объяснить оценку по проверяемым подпунктам. Приёмку подтверждай по её критериям. Для обычного вопроса без работы по плану пропусти эти действия. Не меняй план без согласования, не меняй бюджет и не запускай проверки только ради панели.',
+  }), 'task panel guidance');
+  await panel.registerTools();
+  registerTaskPanelRoutes(ctx, panel);
+}

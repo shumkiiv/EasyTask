@@ -1,0 +1,699 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFile} from 'node:fs/promises';
+import {randomUUID} from 'node:crypto';
+const code=await readFile(new URL('../client.js',import.meta.url),'utf8');
+const installedVersion=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8')).version;
+function fixture({confirm=true,transport=async()=>({ok:true,value:{applied:true}}),snapshot,cryptoValue={randomUUID},reminder,notification,secureContext=true}={}){
+ let exported,si=0,ri=0,confirms=0;const states=[],refs=[],calls=[];
+ const defaults={sessionId:'s1',progress:{available:false},budget:null,preferences:{showProgress:true,showBudget:true,showTiming:true,budgetAdapterId:'',language:'en'},adapters:[],settingsRevision:null};
+ states[0]=snapshot??defaults;
+ const React={Fragment:'fragment',createElement:(type,props,...children)=>({type,props:props??{},children}),useState:initial=>{const i=si++;if(!(i in states))states[i]=typeof initial==='function'?initial():initial;return [states[i],v=>states[i]=typeof v==='function'?v(states[i]):v];},useRef:initial=>{const i=ri++;return refs[i]??(refs[i]={current:initial});},useEffect:()=>{}};
+ const context={Notification:notification,window:{isSecureContext:secureContext,__dshTaskReminder:reminder,confirm:()=>{confirms++;return confirm;},__ModuleLoader__:{load:entry=>{assert.equal(entry.id,'@local/task-panel');exported=entry.factory(()=>React);}}},navigator:{language:'en'},performance:{now:()=>1000},crypto:cryptoValue,AbortController,setTimeout,clearTimeout,setInterval,clearInterval};
+ vm.runInNewContext(code,context);
+ const api=async(endpoint,payload)=>{calls.push({endpoint,payload});return transport(endpoint,payload);};
+ const render=(props={})=>{si=0;ri=0;return exported.TaskPanel({sessionId:'s1',api,...props});};
+ function find(n,p){if(!n||typeof n!=='object')return null;if(p(n))return n;for(const c of (Array.isArray(n)?n:n.children??[])){const r=find(c,p);if(r)return r;}return null;}
+ return {api:exported,states,calls,render,find,get confirms(){return confirms;}};
+}
+function budgetSnapshot(){return {sessionId:'s1',progress:{available:false},preferences:{showProgress:true,showBudget:true,showTiming:true,budgetAdapterId:'test-adapter',language:'en'},adapters:[],settingsRevision:null,budget:{available:true,budgetSeconds:1200,remainingSeconds:900,maxCycles:9,cyclesUsed:2,paused:true,revision:'rev-a',canReset:true,canAdjust:true,actions:{reset:{label:'Begin period',confirmation:'Confirm test period'},adjust:{label:'Adjust'}}}};}
+function deferredSnapshot(){const s=budgetSnapshot();s.requestTiming={running:true,elapsedSeconds:4};s.budget={...s.budget,paused:false,canAdjust:false,canDefer:true,canCancelDeferred:true,canResumeAfter:true,actions:{...s.budget.actions,defer:{label:'Add after current step',confirmation:'Confirm deferred budget',defaults:{seconds:1800,cycles:0}},cancelDeferred:{label:'Cancel deferred budget',confirmation:'Confirm cancellation'}},deferred:{pendingId:'pending-a',status:'waiting',additions:{seconds:28800,cycles:10},resumeAfter:false,message:'Awaiting current step'}};return s;}
+function openLimits(f){f.find(f.render(),x=>x.type==='button'&&x.children.includes('Limits')).props.onClick();return f.find(f.render(),x=>x.type===f.api.LimitsMenu);}
+
+test('the progress timestamp sits in the panel header, even when the timer is hidden',()=>{
+ const snapshot=budgetSnapshot();
+ snapshot.budget={disabledReason:'unbound'};
+ snapshot.requestTiming={elapsedSeconds:9,running:true};
+ snapshot.progress={available:true,updatedAt:'2026-12-12T06:00:00Z',basis:'current',total:1,accepted:1,stages:[{id:'one',title:'Plan',status:'accepted'}]};
+ const f=fixture({snapshot});
+ const header=tree=>f.find(tree,x=>x.props?.className==='task-panel-header');
+ const timestamp=tree=>f.find(tree,x=>x.type==='time');
+ const top=header(f.render());
+ assert(top); assert(timestamp(top));
+ assert.equal(timestamp(top).props.dateTime,'2026-12-12T06:00:00.000Z');
+ assert.equal(f.find(top,x=>x.props?.className==='task-panel-release-meta').props.style.marginInlineStart,'auto');
+ assert.match(JSON.stringify(top),/Current request/);
+ const bar=f.api.Progress({value:snapshot.progress,t:f.api.labels.en});
+ assert(!JSON.stringify(bar).includes('Updated'));
+ f.states[0]={...snapshot,preferences:{...snapshot.preferences,showTiming:false},progress:{...snapshot.progress,basis:'historical'}};
+ const history=header(f.render());
+ assert.match(JSON.stringify(history),/Saved historical assessment/);
+ assert.doesNotMatch(JSON.stringify(history),/Current request/);
+ f.states[0]={...snapshot,progress:{...snapshot.progress,updatedAt:null}};
+ assert(!timestamp(header(f.render())));
+});
+
+test('the installed version and a GitHub suggestion form are available before the first turn',()=>{
+ const f=fixture(),tree=f.render();
+ const version=f.find(tree,x=>x.props?.['data-task-panel-version']);
+ assert.equal(version?.children[0],`v${installedVersion}`);
+ const link=f.find(tree,x=>x.type==='a'&&x.children.includes('Suggest a change'));
+ assert(link);
+ const url=new URL(link.props.href);
+ assert.equal(url.origin,'https://github.com');
+ assert.equal(url.pathname,'/shumkiiv/EasyTask/issues/new');
+ assert.equal(url.searchParams.get('template'),'suggestion.yml');
+ assert.equal(link.props.rel,'noopener noreferrer');
+});
+
+test('each stage bar shows its evidence-based percentage, fixed status percentage, or unknown',()=>{
+ const f=fixture(),t=f.api.labels.ru;
+ const stages=[['a','accepted'],['p','planned'],['b','partial',40],['c','blocked'],['d','in_progress',35]].map(([id,status,estimatePercent])=>({id,title:id,status,estimatePercent}));
+ const view=f.api.Progress({value:{available:true,total:5,accepted:1,stages},t,running:true,activeStageIds:['d'],activeStageEstimates:{d:50}});
+ const segments=[];
+ f.find(view,node=>{if(node.props?.['data-task-stage-status'])segments.push(node.children[0]?.children[0]);return false;});
+ assert.deepEqual(segments,['100%','0%','≈40%','—','≈50%']);
+ const planned=f.find(view,node=>node.props?.role==='listitem'&&node.props?.key==='p');
+ assert(JSON.stringify(planned).includes('○'));
+ assert(!JSON.stringify(planned).includes('"–"'));
+});
+
+test('stage percentages can be turned off without hiding stage statuses',async()=>{
+ const f=fixture(),t=f.api.labels.en,snapshot=budgetSnapshot();
+ const value={available:true,total:1,accepted:1,stages:[{id:'one',title:'Review',status:'accepted'}]};
+ const tree=f.api.Progress({value,t,showPercent:false});
+ const segment=f.find(tree,x=>x.props?.['data-task-stage-status']==='accepted');
+ assert(!JSON.stringify(segment).includes('100%'));
+ assert(JSON.stringify(tree).includes('Accepted'));
+ f.states.length=0;
+ const settings=f.api.Settings({t,data:{preferences:snapshot.preferences,settingsRevision:null},onSave:async()=>{},onClose:()=>{}});
+ const label=f.find(settings,x=>x.type==='label'&&x.children.includes(' Show stage percentages'));
+ assert(label);
+ f.find(label,x=>x.props.type==='checkbox').props.onChange({target:{checked:false}});
+ assert.equal(f.states[0].showPercent,false);
+});
+
+test('a saved active stage stays visible as a saved status across turns without a live highlight',()=>{
+ const f=fixture(),t=f.api.labels.ru;
+ const value={available:true,basis:'current',total:1,accepted:0,updatedAt:0,stages:[{id:'one',title:'Проверка',status:'in_progress'}]};
+ const view=(running,activeStageIds)=>JSON.stringify(f.api.Progress({value,t,running,activeStageIds}));
+ for(const html of [view(false,[]),view(true,[]),view(true,undefined)]){
+  assert(!html.includes('"data-task-stage-active":true'));
+  assert.match(html,/По сводке в работе/);
+  assert.match(html,/Этап 1\. Проверка/);
+ }
+ assert.match(view(true,['one']),/Сейчас в работе/);
+ assert.match(view(true,['one']),/"data-task-stage-active":true/);
+});
+
+test('detailed layout keeps the stage bar below the timer across the full width',()=>{
+ const s=budgetSnapshot(); s.preferences.appearance='detailed'; s.requestTiming={elapsedSeconds:9,running:true};
+ s.progress={available:true,total:1,accepted:1,stages:[{id:'one',title:'Plan',status:'accepted'}]};
+ const f=fixture({snapshot:s}); const tree=f.render();
+ const content=f.find(tree,x=>x.props?.className==='task-panel-stack');
+ assert(content); const progress=f.find(content,x=>x.type===f.api.Progress);
+ assert(progress?.props.expandedDetails); assert(!f.find(tree,x=>x.props?.className==='task-panel-columns'));
+});
+
+test('the optional simple replies instruction asks for context and consequences only when selected',()=>{
+ const f=fixture();
+ const ru=f.api.formatBrief({goal:'Подготовить отчёт',simpleReplies:true},'ru');
+ assert.match(ru,/простым языком/); assert.match(ru,/что проверено/); assert.match(ru,/зачем нужен ответ/); assert.match(ru,/последстви/);
+ const en=f.api.formatBrief({goal:'Prepare a report',simpleReplies:true},'en');
+ assert.match(en,/plain language/); assert.match(en,/why you need the answer/);
+ assert.doesNotMatch(f.api.formatBrief({goal:'Подготовить отчёт',simpleReplies:false},'ru'),/простым языком/);
+});
+
+test('quick question answers use only a live exact choice and preserve the native reply shape',async()=>{
+ const f=fixture(), replies=[];
+ const pending={kind:'question',key:'call-a',questions:[{id:'decision',question:'Which plan?',options:[{label:'Keep plan'},{label:'Review first'}]}],answer:async reply=>{replies.push(reply);}};
+ const store={getSnapshot:()=>new Map([['s1',{pendingInteraction:pending}]])};
+ assert.equal(await f.api.answerQuickQuestion(store,'s1','call-a','decision','Review first'),true);
+ assert.deepEqual(JSON.parse(JSON.stringify(replies)),[{answers:[{id:'decision',selected:['Review first']}]}]);
+ for(const [key,question,choice] of [['old','decision','Keep plan'],['call-a','another','Keep plan'],['call-a','decision','Unlisted']])
+  assert.equal(await f.api.answerQuickQuestion(store,'s1',key,question,choice),false);
+ pending.questions[0].multiSelect=true;
+ assert.equal(await f.api.answerQuickQuestion(store,'s1','call-a','decision','Keep plan'),false);
+ assert.equal(replies.length,1);
+});
+
+test('an in-app question notice shows its context and sends a selected option immediately',async()=>{
+ const f=fixture(), replies=[];
+ const q={id:'q',question:'Deploy the sandbox build?',detail:'The sandbox holds the approved test data.',options:[{label:'Deploy'},{label:'Wait'}]};
+ const pending={kind:'question',key:'call',questions:[q],answer:async reply=>{replies.push(reply);}};
+ const props={statusStore:{getSnapshot:()=>new Map([['s1',{pendingInteraction:pending}]])},titleOf:()=> 'Harness test',openQuestion:()=>{},t:f.api.labels.en};
+ const popup=f.api.QuickQuestionNotice(props);
+ assert.match(JSON.stringify(popup),/Harness test.*Deploy the sandbox build.*approved test data/);
+ const action=f.find(popup,node=>node.type==='button'&&node.children?.includes('Wait'));
+ assert(action); await action.props.onClick();
+ assert.deepEqual(JSON.parse(JSON.stringify(replies)),[{answers:[{id:'q',selected:['Wait']}]}]);
+});
+test('standalone view has no budget block or reset action',()=>{const f=fixture(),tree=f.render();assert(!f.find(tree,node=>node.props?.className==='task-panel-time-block'));assert(!f.find(tree,node=>node.type==='button'&&node.children?.includes('Limits')));});
+test('stage details distinguish planned role routes and leave ambiguous stages unassigned',()=>{
+ const f=fixture(),t=f.api.labels.ru;
+ const route={provider:'test-provider',model:'test-model',reasoningEffort:'high'};
+ const catalog=[{id:'test-provider',models:[{id:'test-model',name:'Test Model',reasoning:{efforts:[{id:'high',name:'High'}]}}]}];
+ const stages=[
+  {id:'one',title:'Произвольный заголовок',role:'implement'},
+  {id:'two',title:'Финальная сверка приёмки'},
+  {id:'three',title:'Проверка и ревью'},
+ ].map(stage=>({...stage,status:'planned',evidence:[]}));
+ const value={available:true,stages,total:3,counts:{planned:3},accepted:0,updatedAt:0};
+ const chain={current:{selection:{mode:'chain',lead:route,roles:{implement:route,check:{...route,reasoningEffort:undefined}}}},catalog};
+ const ui=f.api.Progress({value,t,chain});
+ const row=(id,tree=ui)=>f.find(tree,node=>node.type==='li'&&node.props.key===id);
+ assert(JSON.stringify(row('one')).includes('Назначено по цепочке: Test Model · High'));
+ assert(JSON.stringify(row('two')).includes('Test Model · По умолчанию'));
+ assert(JSON.stringify(row('three')).includes('Роль этапа не указана'));
+ const single=f.api.Progress({value,t,chain:{current:{selection:{mode:'single',single:route}},catalog}});
+ assert(JSON.stringify(row('three',single)).includes('Test Model · High'));
+ const old=f.api.Progress({value,t,chain:{current:{selection:null},defaults:{mode:'single',single:route},catalog}});
+ assert(!JSON.stringify(old).includes('Test Model'));
+});
+test('subagent list uses the latest recorded request and labels pending or missing routes',()=>{
+ const f=fixture();
+ const snapshot={projectionsBySession:{
+  parent:{values:{subagentCatalog:[{id:'one',label:'План',mode:'continuable'},{id:'two',name:'test'},{id:'three',label:'Ревью'},{id:'external',name:'remote',mode:'external'}]}},
+  one:{values:{modelSelection:{lastUsed:{provider:'fallback',model:'actual-model',reasoningEffort:'high'},next:{provider:'native',model:'pending-model',reasoningEffort:'low'}}}},
+  two:{values:{modelSelection:{lastUsed:null,next:{provider:'native',model:'pending-model'}}}},
+ },byId:{three:{title:'Ревью'}}};
+ const footer=f.api.SubagentRoutes({sessionId:'parent',useSessions:select=>select(snapshot),lang:'ru'});
+ const rendered=JSON.stringify(footer);
+ assert(rendered.includes('Последний запрос: actual-model · high'));
+ assert(rendered.includes('Выбрано для запуска: pending-model · По умолчанию'));
+ assert(rendered.includes('Сведения о модели недоступны'));
+ assert(rendered.includes('Ревью'));
+ assert(!rendered.includes('Последний запрос: pending-model'));
+ assert.equal(f.api.SubagentRoutes({sessionId:'other',useSessions:select=>select(snapshot),lang:'ru'}),null);
+});
+test('old session data does not leak into current view',()=>{const s=budgetSnapshot();s.sessionId='other';s.progress={available:true,title:'FOREIGN_REPORT'};const f=fixture({snapshot:s});assert(!JSON.stringify(f.render()).includes('FOREIGN_REPORT'));assert(!f.find(f.render(),x=>x.type==='button'&&x.children.includes('Begin period')));});
+test('cancelled budget confirmation sends no request',async()=>{const f=fixture({confirm:false,snapshot:budgetSnapshot()});await openLimits(f).props.onReset();assert.equal(f.confirms,1);assert.equal(f.calls.length,0);});
+test('uncertain budget outcome reuses id despite refreshed adapter revision',async()=>{let n=0;const f=fixture({snapshot:budgetSnapshot(),transport:async()=>{if(n++===0)throw Error('network');return {ok:true,value:{duplicate:true}};}});
+ await openLimits(f).props.onReset();
+ f.states[0]={...f.states[0],budget:{...f.states[0].budget,revision:'rev-after'}};
+ await openLimits(f).props.onReset();
+ assert.equal(f.calls.length,2);assert.equal(f.calls[0].payload.requestId,f.calls[1].payload.requestId);assert.equal(f.calls[1].payload.revision,'rev-a');
+});
+test('unknown backend outcome preserves request id for a safe retry',async()=>{let n=0;const f=fixture({snapshot:budgetSnapshot(),transport:async()=>n++===0?{ok:false,error:{details:{outcome:'unknown',preserveRequestId:true}}}:{ok:true,value:{duplicate:true}}});
+ await openLimits(f).props.onReset();
+ f.states[0]={...f.states[0],budget:{...f.states[0].budget,revision:'rev-after'}};
+ await openLimits(f).props.onReset();
+ assert.equal(f.calls[0].payload.requestId,f.calls[1].payload.requestId);assert.equal(f.calls[1].payload.revision,'rev-a');
+});
+test('same-render double click is suppressed',async()=>{let release;const held=new Promise(r=>release=r);const f=fixture({snapshot:budgetSnapshot(),transport:async()=>{await held;return {ok:true,value:{applied:true}};}});const click=openLimits(f).props.onReset;const first=click();await click();assert.equal(f.calls.length,1);release();await first;});
+test('missing random source does not send an action or stick the busy flag',async()=>{const f=fixture({snapshot:budgetSnapshot(),cryptoValue:null});await openLimits(f).props.onReset();assert.equal(f.calls.length,0);assert.equal(typeof openLimits(f).props.onReset,'function'); });
+test('deferred add stays enabled while work is running even without direct adjustment',()=>{const f=fixture({snapshot:deferredSnapshot()});const add=openLimits(f).props;assert.equal(typeof add.onAdd,'function');});
+test('deferred add sends confirmed additions and an explicit no-resume choice',async()=>{const f=fixture({snapshot:deferredSnapshot()});openLimits(f).props.onAdd();const modal=f.find(f.render(),x=>x.type===f.api.DeferredBudget);assert(modal);assert.equal(modal.props.defaults.seconds,1800);assert.equal(modal.props.canResumeAfter,true);await modal.props.onApply({seconds:3600,cycles:0,resumeAfter:false});assert.equal(f.calls[0].payload.additions.seconds,3600);assert.equal(f.calls[0].payload.action,'defer');});
+test('deferred cancellation uses pending id and uncertain retry preserves its request id',async()=>{let n=0;const f=fixture({snapshot:deferredSnapshot(),transport:async()=>{if(n++===0)throw Error('network');return {ok:true,value:{duplicate:true}};}});const cancel=()=>openLimits(f).props.onCancelDeferred();await cancel();f.states[0]={...f.states[0],budget:{...f.states[0].budget,revision:'rev-after'}};await cancel();assert.equal(f.calls.length,2);assert.equal(f.calls[0].payload.action,'cancelDeferred');assert.equal(f.calls[0].payload.requestId,f.calls[1].payload.requestId);});
+test('deferred status is localized and its additions are compact without invoking an action',()=>{const f=fixture({snapshot:deferredSnapshot()});const text=JSON.stringify(f.render());assert(text.includes('Waiting'));assert(text.includes('+8 h'));assert(text.includes('+10 cycles'));assert(text.includes('Awaiting current step'));assert.equal(f.calls.length,0);});
+test('the progress review action sits in the toolbar and prepares a draft without sending',()=>{const f=fixture({snapshot:{...budgetSnapshot(),taskStarted:true}});let inserted='',persisted=0;const inputActions={captureInsertion:()=>({revision:2}),insertText:(text,token)=>{assert.equal(token.revision,2);inserted=text;return true;},persistDraft:()=>persisted++,submit:()=>assert.fail('never send')};const tree=f.render({inputActions});const toolbar=f.find(tree,x=>x.props?.className==='task-panel-actions');f.find(toolbar,x=>x.type==='button'&&x.children?.includes('Review plan status')).props.onClick();assert(inserted.includes('report_task_progress'));assert(inserted.includes('mark_task_stage'));assert(inserted.includes('evidence'));assert.equal(persisted,1);assert.equal(f.calls.length,0);});
+test('brief supports plan boundary without personal policies or technologies',()=>{const f=fixture();const text=f.api.formatBrief({goal:'Compare designs',context:'workspace',done:'differences identified',limits:'read only',mode:'plan'},'en');assert(text.includes('do not begin implementation'));for(const bad of ['8 hours','25 cycles','/var/lib/private-project','1C'])assert(!text.includes(bad));});
+test('readiness view never converts missing assessment to zero percent',()=>{const f=fixture();const text=JSON.stringify(f.api.Progress({value:null,t:f.api.labels.en}));assert(text.includes('does not mean zero progress'));assert(!text.includes('0%'));});
+test('appearance modes render distinct panel contracts while retaining a limits entrypoint',()=>{
+ const actionNames=['Limits'];
+ for(const appearance of ['balanced','compact','detailed']){
+  const s=budgetSnapshot();s.preferences.appearance=appearance;s.progress={available:true};
+  const f=fixture({snapshot:s}),tree=f.render(),text=JSON.stringify(tree);
+  assert.equal(tree.props['data-appearance'],appearance);
+  for(const name of actionNames)assert(f.find(tree,x=>x.type==='button'&&x.children.includes(name)),appearance+' retains '+name);
+  if(appearance==='compact')assert(text.includes('task-panel-readiness'));
+  if(appearance==='detailed')assert(f.find(tree,x=>x.type===f.api.Progress)?.props.expandedDetails);
+ }
+});
+test('settings exposes localized appearance selection and saves it through its existing callback',async()=>{
+ const f=fixture();let saved;
+ const data={preferences:{language:'en',appearance:'balanced'},adapters:[],settingsRevision:'rev'};
+ const node=f.api.Settings({data,t:f.api.labels.en,onClose:()=>{},onSave:async values=>{saved=values;}});
+ const select=f.find(node,x=>x.type==='select'&&x.props.value==='balanced');
+ assert(select);assert(f.find(node,x=>x.type==='label'&&x.children.includes('Appearance')));
+ select.props.onChange({target:{value:'compact'}});
+ const save=f.find(f.api.Settings({data:{...data,preferences:{...data.preferences,appearance:'compact'}},t:f.api.labels.en,onClose:()=>{},onSave:async values=>{saved=values;}}),x=>x.type==='button'&&x.children.includes('Save'));
+ await save.props.onClick();assert.equal(saved.appearance,'compact');
+});
+test('time reserve supplies textual state, threshold color, and leaves unknown distinct from zero',()=>{
+ const f=fixture(),reserve=f.api.timeReserve;
+ for(const [seconds,paused,kind,label] of [[3601,false,'healthy','Time remaining'],[900,false,'warning','Time remaining'],[899,false,'critical','Time remaining'],[0,false,'exhausted','Time limit exhausted'],[null,false,'unknown','Time remaining unknown'],[1200,true,'paused','Paused']]){
+  const value=reserve(seconds,paused,f.api.labels.en);assert.equal(value.kind,kind);assert.equal(value.label,label);
+ }
+});
+test('hiding the budget hides budget values and the removed request-time caption',()=>{
+ const s=budgetSnapshot();s.preferences.showBudget=false;s.requestTiming={running:false,elapsedSeconds:12};
+ const f=fixture({snapshot:s}),tree=f.render();
+ assert(!f.find(tree,x=>x.children.includes('Used this period')));assert(!f.find(tree,x=>x.children.includes('Time remaining')));
+ assert(!f.find(tree,x=>x.children.includes('Current request')));assert(!f.find(tree,x=>x.children.includes('00:00:12')));
+});
+test('paused accounting retains one remaining-time value without period-use repetition',()=>{
+ const f=fixture({snapshot:budgetSnapshot()}),tree=f.render();
+ assert(f.find(tree,x=>x.children.includes('00:15:00')));assert(!f.find(tree,x=>x.children.includes('Accounting paused')));
+});
+test('unknown remaining time does not invent a zero used value',()=>{
+ const s=budgetSnapshot();s.budget.remainingSeconds=null;
+ const f=fixture({snapshot:s}),tree=f.render();
+ assert(!f.find(tree,x=>typeof x.children[0]==='string'&&x.children[0].includes('Used this period:')));
+ assert(!f.find(tree,x=>x.children.includes('00:00:00 / 00:20:00')));
+});
+test('time reserve is shown once with equally prominent cycles and a percentage-only meter caption',()=>{
+ const f=fixture({snapshot:budgetSnapshot()}),text=JSON.stringify(f.render());
+ assert.equal((text.match(/00:15:00/g)??[]).length,1);
+ assert(text.includes('Cycles: 2 / 9'));
+ assert(!f.find(f.render(),x=>x.children.includes('Current request')));
+ assert(!f.find(f.render(),x=>x.children.includes('00:05:00')));
+ assert(text.includes('75%'));
+ assert(!text.includes('00:15:00 / 00:20:00'));
+});
+test('chain editor renders one route in single mode and the six fixed roles in chain mode',()=>{
+ const f=fixture();
+ const state={revision:'r1',defaults:null,configured:false,current:{selection:null,editable:true,locked:false,managed:false},catalog:[{provider:'native',models:[{id:'model-a',label:'Model A',reasoning:{efforts:['low','high'],default:'high'}}]}]};
+ const single=JSON.stringify(f.api.ChainEditor({state,t:f.api.labels.en,onClose:()=>{},onSave:async()=>{}}));
+ assert(single.includes('Single route'));
+ assert(single.includes('Model A'));
+ const chainState={...state,current:{...state.current,selection:{mode:'chain',lead:{provider:'native',model:'model-a'},roles:{plan:{provider:'native',model:'model-a'},implement:{provider:'native',model:'model-a'},test:{provider:'native',model:'model-a'},review:{provider:'native',model:'model-a'},check:{provider:'native',model:'model-a'}}}}};
+ const chain=JSON.stringify(f.api.ChainEditor({state:chainState,t:f.api.labels.en,onClose:()=>{},onSave:async()=>{}}));
+ for(const label of ['Lead','Plan','Implementation','Testing','Review','Acceptance'])assert(chain.includes(label));
+});
+test('chain suggestions use the catalog, with light execution and stronger planning and review',()=>{
+ const f=fixture();
+ const model=(id,name,ids)=>({id,name,reasoning:{efforts:ids.map(effort=>({id:effort,name:effort}))}});
+ const groups=[
+  {id:'codex',models:[model('gpt-6.2-luna','GPT-6.2 Luna',['high','max']),model('gpt-6.2-sol','GPT-6.2 Sol',['high']),model('gpt-6.1-terra','GPT-6.1 Terra',['medium','high'])]},
+  {id:'deepseek',models:[model('deepseek-flash','DeepSeek-V4.1-Flash',['high'])]},
+  {id:'zai',models:[model('glm-5.3-flash','GLM-5.3-Flash',['medium','high'])]},
+ ];
+ const recommendations=f.api.chainRecommendations(f.api.catalogModels({groups}));
+ const top=key=>[recommendations[key][0].route.model,recommendations[key][0].route.reasoningEffort];
+ assert.deepEqual(top('lead'),['gpt-6.2-luna','max']);
+ assert.deepEqual(top('implement'),['deepseek-flash','high']);
+ assert.deepEqual(top('plan'),['gpt-6.2-sol','high']);
+ assert.deepEqual(top('test'),['gpt-6.1-terra','medium']);
+ assert.deepEqual(top('review'),['gpt-6.1-terra','high']);
+ assert.deepEqual(top('check'),['gpt-6.1-terra','high']);
+ const thin=f.api.chainRecommendations(f.api.catalogModels({groups:[{id:'gateway',models:[model('deepseek-flash','DeepSeek Flash',['max']),model('gpt-6.2-sol','GPT Sol',['high'])]}]}));
+ assert.equal(thin.implement[0].route.reasoningEffort,'max');
+ assert(Array.from(thin.implement).every(item=>item.route.model==='deepseek-flash'));
+ assert.equal(f.api.chainRecommendations(f.api.catalogModels({groups:[{id:'gateway',models:[model('gpt-6.2-sol','GPT Sol',['high'])]}]})).implement.length,0);
+});
+
+test('filling recommendations preserves existing role assignments and does not save automatically',()=>{
+ const f=fixture(),t=f.api.labels.en,saves=[];
+ const chosen={provider:'openai-codex',model:'gpt-6.2-sol',reasoningEffort:'low'};
+ const catalog={groups:[{id:chosen.provider,models:[{id:chosen.model,reasoning:{efforts:['low','high']}}]}]};
+ const state={configured:true,revision:'r1',current:{editable:true,selection:{mode:'chain',lead:chosen,roles:{plan:chosen}}},catalog};
+ const props={state,t,onSave:async payload=>saves.push(payload),onClose:()=>{}};
+ f.states.length=0;
+ const tree=f.api.ChainEditor(props);
+ const fill=f.find(tree,x=>x.type==='button'&&x.children.includes('Fill empty roles'));
+ assert(fill);
+ fill.props.onClick();
+ const draft=JSON.parse(JSON.stringify(f.states[0]));
+ assert.deepEqual(draft.lead,chosen);
+ assert.deepEqual(draft.roles.plan,chosen);
+ assert.equal(draft.roles.review?.model,'gpt-6.2-sol');
+ assert.equal(draft.roles.implement,undefined);
+ assert.deepEqual(saves,[]);
+});
+test('notification modal reports unavailable browser APIs without pretending diagnostics ran',()=>{
+ const f=fixture();const text=JSON.stringify(f.api.Alerts({t:f.api.labels.en,onClose:()=>{}}));
+ assert(text.includes('Notifications'));
+ assert.equal(typeof f.api.Alerts,'function');
+});
+
+test('unbound tasks show request time without rendering a budget block',()=>{
+ const snapshot=budgetSnapshot();
+ snapshot.requestTiming={elapsedSeconds:9,running:false,state:'finished'};
+ snapshot.budget={available:false,disabledReason:'unbound'};
+ const f=fixture({snapshot}),tree=f.render();
+ assert(!f.find(tree,node=>node.props?.className==='task-panel-time-block'));
+ assert(f.find(tree,node=>node.children?.includes('Last request · 00:00:09')));
+});
+
+test('the draft carries only explicitly requested limits',()=>{
+ const f=fixture();
+ const draft=f.api.formatBrief({mode:'execute',goal:'',minutes:'90',rounds:'4'},'en');
+ assert(draft.includes('current conversation')&&draft.includes('90 minutes')&&draft.includes('max_goal_rounds=4'));
+ const skipped=f.api.formatBrief({mode:'execute',goal:'Check draft'},'en');
+ assert(!skipped.includes('max_goal_rounds')&&!skipped.includes('minutes'));
+});
+
+test('notification and sound settings and test buttons are independent',async()=>{
+ const actions=[],channels={desktop:true,sound:false};
+ const reminder={
+  completionChannels:()=>channels,
+  setCompletionChannel:(key,value)=>{actions.push([key,value]);channels[key]=value;},
+  testDesktop:()=>{actions.push('desktop-test');return true;},
+  sound:()=>{actions.push('sound-test');return {scheduled:true};},
+ };
+ const f=fixture({reminder,notification:{permission:'granted'}});
+ f.states.length=0;
+ const t=f.api.labels.en,tree=f.api.Alerts({t,onClose:()=>actions.push('close')});
+ const checkbox=label=>f.find(f.find(tree,node=>node.type==='label'&&node.children?.includes(' '+label)),node=>node.props?.type==='checkbox');
+ await checkbox(t.desktopOnCompletion).props.onChange({target:{checked:false}});
+ await checkbox(t.soundOnCompletion).props.onChange({target:{checked:true}});
+ await f.find(tree,node=>node.type==='button'&&node.children?.includes(t.testNotification)).props.onClick();
+ await f.find(tree,node=>node.type==='button'&&node.children?.includes(t.testSound)).props.onClick();
+ const close=f.find(tree,node=>node.type==='button'&&node.children?.includes('Close'));
+ assert(close);
+ close.props.onClick();
+ assert.deepEqual(actions,[['desktop',false],['sound',true],'desktop-test','sound-test','close']);
+});
+
+test('test notification requests permission in the click and sends after approval',async()=>{
+ const order=[];
+ const notification={permission:'default',requestPermission(){order.push('ask');this.permission='granted';return Promise.resolve('granted');}};
+ const f=fixture({notification,reminder:{testDesktop(){order.push('send');return true;}}});
+ const t=f.api.labels.en,tree=f.api.Alerts({t,onClose:()=>{}});
+ const clicked=f.find(tree,node=>node.type==='button'&&node.children?.includes(t.testNotification)).props.onClick();
+ assert.deepEqual(order,['ask']);
+ await clicked;
+ assert.deepEqual(order,['ask','send']);
+});
+
+test('test notification preserves browser refusal and skips an unsupported address',async()=>{
+ for(const [permission,secure,expected] of [['default',true,['ask']],['denied',true,[]],['default',false,[]]]){
+  const order=[];
+  const notification={permission,requestPermission(){order.push('ask');return Promise.resolve('default');}};
+  const f=fixture({notification,secureContext:secure,reminder:{testDesktop(){order.push('send');return true;}}});
+  const t=f.api.labels.en,tree=f.api.Alerts({t,onClose:()=>{}});
+  await f.find(tree,node=>node.type==='button'&&node.children?.includes(t.testNotification)).props.onClick();
+  assert.deepEqual(order,expected);
+ }
+});
+
+test('a blank chat shows the release and preparation controls before the first turn',()=>{
+ const snapshot=budgetSnapshot();
+ snapshot.taskStarted=false;
+ snapshot.budget={available:false,disabledReason:'unbound'};
+ snapshot.requestTiming={elapsedSeconds:null,state:'unknown',running:false};
+ for(const appearance of ['balanced','compact','detailed']){
+  snapshot.preferences.appearance=appearance;
+  const f=fixture({snapshot}),tree=f.render();
+  assert(!f.find(tree,node=>node.type===f.api.Progress));
+  assert(f.find(tree,node=>node.props?.['data-task-panel-version']));
+  assert(!f.find(tree,node=>node.type==='time'));
+  assert(f.find(tree,node=>node.type==='button'&&node.children?.includes('Settings')));
+  assert(!f.find(tree,node=>node.type==='button'&&node.children?.includes('Agents')));
+  assert(!f.find(tree,node=>node.type==='button'&&node.children?.includes('Notifications')));
+  assert(f.find(tree,node=>node.type==='button'&&node.children?.includes('Prepare task request')));
+ }
+});
+
+test('help opens from a blank chat, explains every stage status and closes without an RPC',()=>{
+ const f=fixture(),t=f.api.labels.en;
+ const trigger=f.find(f.render(),x=>x.type==='button'&&x.props['aria-label']==='Task panel help');
+ assert(trigger?.children.includes('?'));
+ trigger.props.onClick();
+ const opened=f.find(f.render(),x=>x.type===f.api.PanelHelp);
+ assert(opened);
+ const help=JSON.stringify(f.api.PanelHelp(opened.props));
+ for(const field of ['brief','progress','accepted','in_progress','verification','partial','planned','blocked','unknown','agents','notifications','limitsMenu'])assert(help.includes(t[field]),field);
+ opened.props.onClose();
+ assert.equal(f.find(f.render(),x=>x.type===f.api.PanelHelp),null);
+ assert.equal(f.calls.length,0);
+});
+
+test('stage notices require fresh acceptance and the next stage actually starting',()=>{
+ const f=fixture(),notices=[];
+ const observe=f.api.observeStageTransitions((from,to)=>notices.push([from.title,to.title]));
+ const change=(a,b,basis='current',needsReview=false)=>observe({
+  available:true,basis,scopeSource:'PLAN.md',
+  stages:[{id:'one',title:'Implement',status:a,needsReview},{id:'two',title:'Verify',status:b}],
+ });
+ change('in_progress','planned');
+ change('accepted','planned');
+ assert.deepEqual(notices,[]);
+ change('accepted','in_progress');
+ change('accepted','in_progress');
+ assert.deepEqual(notices,[['Implement','Verify']]);
+ change('in_progress','planned','historical');
+ change('accepted','in_progress','historical');
+ change('accepted','in_progress');
+ assert.equal(notices.length,1);
+ const separate=f.api.observeStageTransitions(()=>assert.fail('an already-running or unverified transition must stay silent'));
+ separate({available:true,basis:'current',scopeSource:'PLAN.md',stages:[{id:'one',status:'in_progress'},{id:'two',status:'in_progress'}]});
+ separate({available:true,basis:'current',scopeSource:'PLAN.md',stages:[{id:'one',status:'accepted'},{id:'two',status:'in_progress'}]});
+ separate({available:true,basis:'current',scopeSource:'PLAN.md',stages:[{id:'one',status:'in_progress'},{id:'two',status:'planned'}]});
+ separate({available:true,basis:'current',scopeSource:'PLAN.md',stages:[{id:'one',status:'accepted',needsReview:true},{id:'two',status:'in_progress'}]});
+});
+
+test('settings navigates between panel, agent and notification pages',async()=>{
+ const f=fixture(),calls=[];
+ const chainApi=async (action,payload)=>{calls.push({action,payload});return {ok:true,value:{configured:false,catalog:[]}};};
+ const render=()=>f.render({chainApi});
+ f.find(render(),x=>x.type==='button'&&x.children.includes('Settings')).props.onClick();
+ const pages=type=>f.api.SettingsPages(f.find(render(),x=>x.type===type).props.navigation.props);
+ const navButton=(tree,name)=>f.find(tree,x=>x.type==='button'&&x.children.includes(name));
+ assert.equal(navButton(pages(f.api.Settings),'Panel').props['aria-current'],'page');
+ await navButton(pages(f.api.Settings),'Agents').props.onClick();
+ assert.equal(navButton(pages(f.api.ChainEditor),'Agents').props['aria-current'],'page');
+ assert.equal(calls.length,1);
+ assert.equal(calls[0].action,'state');
+ assert.equal(calls[0].payload.sessionId,'s1');
+ await navButton(pages(f.api.ChainEditor),'Notifications').props.onClick();
+ assert.equal(navButton(pages(f.api.Alerts),'Notifications').props['aria-current'],'page');
+ assert.equal(f.find(render(),x=>x.type===f.api.Alerts).props.sessionId,'s1');
+ await navButton(pages(f.api.Alerts),'Panel').props.onClick();
+ assert.equal(navButton(pages(f.api.Settings),'Panel').props['aria-current'],'page');
+});
+
+test('a started task shows its progress block only after an assessment is saved',()=>{
+ const snapshot=budgetSnapshot();
+ snapshot.taskStarted=true;
+ snapshot.budget={available:false,disabledReason:'unbound'};
+ const f=fixture({snapshot}),tree=f.render();
+ assert(!f.find(tree,node=>node.type===f.api.Progress));
+ assert(f.find(tree,node=>node.type==='button'&&node.children?.includes('Review plan status')));
+ f.states[0]={...snapshot,progress:{available:true}};
+ const progress=f.find(f.render(),node=>node.type===f.api.Progress);
+ assert(progress?.props.value.available);
+ assert.equal(progress.props.onReview,undefined);
+});
+
+test('panel settings omit the source selector and submit only display preferences', async () => {
+ const f=fixture(), t=f.api.labels.en;
+ const data={preferences:{language:'en',appearance:'balanced',budgetAdapterId:'server'},adapters:[{id:'server',label:'Controller'}],settingsRevision:null};
+ let saved;
+ const settings=f.api.Settings({data,t,onClose:()=>{},onSave:async changes=>{saved=changes;}});
+ assert(!f.find(settings,node=>node.type==='option'&&node.props.value==='server'));
+ await f.find(settings,node=>node.type==='button'&&node.children?.includes('Save')).props.onClick();
+ assert(!Object.hasOwn(saved,'budgetAdapterId'));
+});
+
+test('explicit execution saves roles, inserts the draft and submits exactly once through the input', async ()=>{
+ const f=fixture(), events=[];
+ const inputActions={
+  captureInsertion:()=>({start:0,end:0,draftRev:1}),
+  insertText:()=>{events.push('insert');return true;},
+  persistDraft:()=>events.push('persist'),
+  submit:()=>events.push('submit'),
+ };
+ const chainApi=async method=>{
+  if(method==='state')return {ok:true,value:{revision:'r1',current:{editable:true}}};
+  events.push('roles');return {ok:true};
+ };
+ const props={inputActions,input:{draft:'',phase:'plain'},chainApi};
+ await f.find(f.render(props),node=>node.type==='button'&&node.children?.includes('Prepare task request')).props.onClick();
+ const brief=f.find(f.render(props),node=>node.type===f.api.Brief);
+ await brief.props.onInsert('Run the approved task',{mode:'single'},true);
+ assert.deepEqual(events,['roles','insert','persist','submit']);
+ await brief.props.onInsert('Review this first',null,false);
+ assert.deepEqual(events,['roles','insert','persist','submit','insert','persist']);
+});
+
+test('brief exposes separate execute and draft actions', async()=>{
+ const f=fixture(), t=f.api.labels.en, actions=[];
+ f.states.length=0;
+ const form=f.api.Brief({t,lang:'en',canSubmit:true,hasContext:true,onClose:()=>{},onInsert:async(_text,_selection,submit)=>actions.push(submit)});
+ const execute=f.find(form,node=>node.type==='button'&&node.children?.includes('Execute'));
+ assert(execute);
+ await execute.props.onClick();
+ assert.deepEqual(actions,[true]);
+});
+
+test('brief offers an optional checkbox for recording plan stages',()=>{
+ const f=fixture(),t=f.api.labels.ru;
+ f.states.length=0;
+ const form=f.api.Brief({t,lang:'ru',hasContext:true,canSubmit:true,onClose:()=>{},onInsert:()=>{}});
+ const label=f.find(form,node=>node.type==='label'&&node.children?.includes('Составить план и показать этапы'));
+ assert(label);
+ const checkbox=f.find(label,node=>node.props?.type==='checkbox');
+ assert.equal(checkbox.props.checked,false);
+ checkbox.props.onChange({target:{checked:true}});
+ assert.equal(f.states[0].publishPlan,true);
+});
+
+test('planning checkbox requests persisted stages before work in both modes and locales',()=>{
+ const f=fixture();
+ const task={goal:'Example task',mode:'execute'};
+ for(const lang of ['ru','en']){
+  const without=f.api.formatBrief(task,lang);
+  assert.equal(f.api.formatBrief({...task,publishPlan:false},lang),without);
+  assert(!without.includes('report_task_progress'));
+  for(const mode of ['execute','plan']){
+   const text=f.api.formatBrief({...task,mode,publishPlan:true},lang);
+   assert.match(text,/get_task_progress/);
+   assert.match(text,/report_task_progress/);
+   assert.match(text,/scopeSource/);
+   assert.match(text,/expectedRevision/);
+   assert.match(text,/planned/);
+   assert.match(text,/\bnull\b/);
+   if(lang==='ru'){
+    assert(text.includes('до реализации'));
+    assert.equal(text.includes('реализацию пока не начинай'),mode==='plan');
+    assert.equal(text.includes('Самостоятельно выполни'),mode==='execute');
+   }else{
+    assert(text.includes('before implementation'));
+    assert.equal(text.includes('do not begin implementation'),mode==='plan');
+    assert.equal(text.includes('Complete the necessary actions'),mode==='execute');
+   }
+  }
+ }
+});
+
+test('direct execution does not submit an existing slash command or a locked composer',async()=>{
+ for(const input of [{draft:'/some-command',phase:'plain'},{draft:'Other draft',phase:'sending'}]){
+  const f=fixture();
+  const inputActions={captureInsertion:()=>({start:0,end:0,draftRev:1}),insertText:()=>assert.fail('never insert'),submit:()=>assert.fail('never submit')};
+  const props={inputActions,input};
+  await f.find(f.render(props),node=>node.type==='button'&&node.children?.includes('Prepare task request')).props.onClick();
+  const brief=f.find(f.render(props),node=>node.type===f.api.Brief);
+  assert.equal(brief.props.canSubmit,false);
+  await assert.rejects(brief.props.onInsert('Run the approved task',null,true),{code:'submit-unavailable'});
+ }
+});
+
+test('each notification event exposes five named tones, its own channels and a preview',async()=>{
+ const saved=[];
+ const settings={completed:{desktop:true,sound:true,tone:'two-tone'},waiting:{desktop:false,sound:true,tone:'triangle'},error:{desktop:true,sound:false,tone:'low-alert'}};
+ const reminder={
+  notificationEvents:()=>settings,
+  setNotificationEvent:(kind,key,value)=>{saved.push([kind,key,value]);settings[kind][key]=value;},
+  previewNotificationSound:kind=>{saved.push(['preview',kind]);return {scheduled:true};},
+  testDesktop:kind=>{saved.push(['test',kind]);return true;},
+ };
+ const f=fixture({reminder,notification:{permission:'granted'}});
+ f.states.length=0;
+ const t=f.api.labels.en,tree=f.api.Alerts({t,onClose:()=>{}});
+ const rows=[];
+ f.find(tree,node=>{if(node.type==='fieldset')rows.push(node);return false;});
+ assert.equal(rows.length,3);
+ for(const row of rows){
+  const tone=f.find(row,node=>node.type==='select');
+  assert.equal(tone.children.flat().filter(x=>x?.type==='option').length,5);
+  assert(tone.children.flat().filter(x=>x?.type==='option').every(x=>x.children?.[0]?.length>8));
+ }
+ const waiting=rows[1],error=rows[2];
+ await f.find(waiting,node=>node.props?.type==='checkbox').props.onChange({target:{checked:true}});
+ await f.find(error,node=>node.type==='select').props.onChange({target:{value:'arpeggio'}});
+ await f.find(waiting,node=>node.type==='button'&&node.children?.includes(t.previewTone)).props.onClick();
+ await f.find(error,node=>node.type==='button'&&node.children?.includes(t.testNotification)).props.onClick();
+ assert.deepEqual(saved,[['waiting','desktop',true],['error','tone','arpeggio'],['preview','waiting'],['test','error']]);
+});
+
+test('progress numbering starts at one in the summary, bars, tooltips and details',()=>{
+ const f=fixture(),t=f.api.labels.en;
+ const sample=ids=>({available:true,total:ids.length,accepted:0,counts:{partial:ids.length},updatedAt:'2026-12-10T12:00:00Z',stages:ids.map((id,i)=>({id,title:i===8?'Stage 8. Rollout':'Task',note:i===8?'Stage 8: Outside scope':'',status:'partial'}))});
+ const core=f.api.Progress({value:sample(Array.from({length:9},(_,i)=>String(i))),t});
+ assert(JSON.stringify(core).includes('Stages 1–9 · Total: 9 · Accepted: 0'));
+ const bars=[];
+ f.find(core,x=>{if(x.props?.role==='listitem')bars.push(x);return false;});
+ assert.equal(bars.length,9);
+ assert(bars.every((bar,i)=>bar.children[1].children.includes(i+1)));
+ assert.match(bars[8].props.title,/^Stage 9\. Rollout/);
+ assert(f.find(core,x=>x.type==='strong'&&x.children.includes('Stage 9. Rollout')));
+ assert(f.find(core,x=>x.type==='div'&&x.children.includes('Outside scope')));
+ const named=JSON.stringify(f.api.Progress({value:sample(['prepare','release']),t}));
+ assert(named.includes('Stages 1–2 · Total: 2 · Accepted: 0'));
+});
+
+test('only current in-progress stages pulse during a running request',()=>{
+ const f=fixture(),t=f.api.labels.en;
+ const value={available:true,basis:'current',total:6,accepted:1,updatedAt:0,
+  counts:{in_progress:3,partial:1,accepted:1,blocked:1},
+  stages:[
+   ['plan','accepted'],['code','in_progress'],['test','in_progress'],['review','partial'],
+   ['stale','in_progress',true],['release','blocked'],
+  ].map(([id,status,needsReview])=>({id,title:id,status,needsReview}))};
+ const activeRows=props=>{
+  const rows=[];
+  f.find(f.api.Progress({value,t,running:true,...props}),node=>{
+   if(node.props?.role==='listitem'&&f.find(node,item=>item.props?.['data-task-stage-active']===true))rows.push(node.props.key);
+   return false;
+  });
+  return rows;
+ };
+ assert.deepEqual(activeRows({}),[]);
+ assert.deepEqual(activeRows({activeStageIds:['code','test']}),['code','test']);
+ assert.deepEqual(activeRows({running:false}),[]);
+ assert.deepEqual(activeRows({value:{...value,basis:'historical'}}),[]);
+});
+
+test('stage animation follows the running request even when its timer is hidden',()=>{
+ const snapshot=budgetSnapshot();
+ snapshot.progress={available:true};
+ snapshot.preferences.showTiming=false;
+ snapshot.requestTiming={running:true,state:'running',elapsedSeconds:30};
+ const f=fixture({snapshot});
+ const progress=()=>f.find(f.render(),node=>node.type===f.api.Progress);
+ assert.equal(progress().props.running,true);
+ f.states[0]={...snapshot,requestTiming:{running:false,state:'finished',elapsedSeconds:30}};
+ assert.equal(progress().props.running,false);
+});
+
+test('a running request names the recorded active stages or explains the missing update',()=>{
+ const f=fixture(),t=f.api.labels.ru;
+ const value={available:true,basis:'current',total:3,accepted:1,updatedAt:0,
+  counts:{in_progress:2,accepted:1},
+  stages:[
+   {id:'0',title:'Этап 0. План',status:'accepted'},
+   {id:'1',title:'Этап 1. Реализация',status:'in_progress'},
+   {id:'2',title:'Этап 2. Проверка',status:'in_progress'},
+  ]};
+ const rendered=(report,running,activeStageIds)=>JSON.stringify(f.api.Progress({value:report,t,running,activeStageIds}));
+ const active=rendered(value,true,['1','2']);
+ assert.match(active,/Сейчас в работе/);
+ assert.match(active,/Этап 2\. Реализация, Этап 3\. Проверка/);
+ const historical=rendered({...value,basis:'historical'},true);
+ assert.match(historical,/По сводке в работе/);
+ assert.doesNotMatch(historical,/Сейчас в работе/);
+ assert.doesNotMatch(rendered(value,false),/Текущий этап не указан|Сейчас в работе/);
+});
+
+test('a current turn mark highlights the right stage in a historical report',()=>{
+ const f=fixture(),t=f.api.labels.ru;
+ const value={available:true,basis:'historical',total:4,accepted:0,updatedAt:0,counts:{blocked:1,partial:3},
+  stages:[0,1,2,3].map(id=>({id:String(id),title:id===3?'Состояние и свежесть':'План',status:id===3?'blocked':'partial',needsReview:true}))};
+ const view=f.api.Progress({value,t,running:true,activeStageIds:['3']});
+ const bar=f.find(view,node=>node.props?.role==='listitem'&&node.props.key==='3');
+ assert(bar.props['aria-label'].includes('Этап 4. Состояние и свежесть: В работе'));
+ assert(f.find(bar,node=>node.props?.['data-task-stage-active']===true));
+ assert(JSON.stringify(view).includes('Этап 4. Состояние и свежесть'));
+ assert(!JSON.stringify(view).includes(t.historical));
+ assert.equal(value.stages[3].status,'blocked');
+});
+
+test('the collapsed status legend matches the displayed bars and keeps active stage visible',()=>{
+ const f=fixture(),t=f.api.labels.ru;
+ const value={available:true,basis:'historical',total:3,accepted:0,updatedAt:0,counts:{blocked:2,partial:1},
+  stages:[{id:'one',title:'План',status:'partial'},{id:'two',title:'Проверка',status:'blocked'},{id:'three',title:'Данные',status:'blocked'}]};
+ const view=f.api.Progress({value,t,running:true,activeStageIds:['two']});
+ const legend=f.find(view,node=>node.type==='details'&&node.props?.['data-task-stage-legend']);
+ assert(legend);
+ assert(!legend.props.open);
+ assert(legend.children[0].children.includes('Легенда статусов'));
+ const active=f.find(view,node=>node.props?.['data-task-active-summary']);
+ assert(active&&!f.find(legend,node=>node===active));
+ assert(JSON.stringify(active).includes('Этап 2. Проверка'));
+ assert(JSON.stringify(active).includes('▶'));
+ const entry=(id)=>f.find(legend,node=>node.props?.['data-task-status-legend-entry']===id);
+ assert.equal(entry('in_progress').props['data-task-status-count'],1);
+ assert.equal(entry('blocked').props['data-task-status-count'],1);
+ assert.equal(entry('accepted').props['data-task-status-count'],0);
+ assert.match(JSON.stringify(entry('planned')),/repeating-linear-gradient/);
+ assert.notEqual(entry('partial').children[0].props.style.background,entry('in_progress').children[0].props.style.background);
+ assert.equal(value.stages[1].status,'blocked');
+});
+
+test('only an estimate for a marked stage in the current request appears inside its bar',()=>{
+ const f=fixture(),t=f.api.labels.ru;
+ const value={available:true,basis:'current',total:1,accepted:0,updatedAt:0,counts:{in_progress:1},
+  stages:[{id:'one',title:'Проверка',status:'in_progress'}]};
+ const view=(activeStageIds,activeStageEstimates)=>f.api.Progress({value,t,running:true,activeStageIds,activeStageEstimates});
+ const active=view(['one'],{one:42});
+ const bar=f.find(active,node=>node.props?.['data-task-stage-active']===true);
+ assert.match(JSON.stringify(bar),/≈42%/);
+ assert.match(JSON.stringify(active),/оценка готовности 42%/i);
+ assert(!JSON.stringify(view(['one'],{})).includes('≈'));
+ const newTurn=view([],{one:42});
+ assert(!f.find(newTurn,node=>node.props?.['data-task-stage-active']===true));
+ assert(!JSON.stringify(newTurn).includes('≈42%'));
+});
