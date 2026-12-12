@@ -116,7 +116,7 @@ export function createTaskPanel(ctx, config = {}) {
     const marks = await Promise.all(subagents.map(async agent => {
       const turn = turnFor(agent.session);
       if (!Number.isSafeInteger(turn)) return [];
-      const activityForTurn = await activity.read(agent.id, root.cwd, turn, report);
+      const activityForTurn = await activity.read(agent.id, root.cwd, turn, report, true);
       return turnFor(agent.session) === turn ? activityForTurn.stageIds : [];
     }));
     const runningMarks = marks.filter((_,index) => subagents[index].status === 'running');
@@ -160,7 +160,7 @@ export function createTaskPanel(ctx, config = {}) {
     const known = new Set(report.stages.map(stage=>stage.id));
     if (stageIds.some(id=>!known.has(id))) throw error('unknown-stage');
     if (currentTurn() !== turn) throw error('no-active-turn');
-    await activity.save(sessionId,cwd,turn,report.revision,stageIds,estimates);
+    await activity.save(sessionId,cwd,turn,report.revision,stageIds,estimates,session.header.origin==='subagent'?report:undefined);
     return {stageIds,stageEstimates:estimates,turn};
   }
   async function saveSettings(payload) { if (!payload || !Object.hasOwn(payload, 'expectedRevision')) throw error('invalid-settings'); return settings.update(payload.expectedRevision, payload.changes, adapterIds); }

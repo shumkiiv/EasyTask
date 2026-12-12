@@ -144,7 +144,10 @@ test('a running subagent marks its own turn without changing the root report or 
  turns.set(child.id,13);
  assert.deepEqual((await panel.snapshot(root.id)).backgroundStages,{});
  await mark.execute({stageIds:['review']},{agent:child});
- await panel.progress.report({taskId:root.id,cwd,input:{...input,expectedRevision:current.progress.revision,title:'Updated plan'}});
+ await panel.progress.report({taskId:root.id,cwd,input:{...input,expectedRevision:current.progress.revision,stages:[{...input.stages[0],note:'New evidence reviewed'}]}});
+ const updated=await panel.snapshot(root.id);
+ assert.deepEqual(updated.backgroundStages,{review:1});
+ await panel.progress.report({taskId:root.id,cwd,input:{...input,expectedRevision:updated.progress.revision,stages:[{...input.stages[0],title:'New scope for follow-up'}]}});
  assert.deepEqual((await panel.snapshot(root.id)).backgroundStages,{});
  await mark.execute({stageIds:['review']},{agent:child});
  child.status='idle';
