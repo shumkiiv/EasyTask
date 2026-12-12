@@ -1,6 +1,6 @@
 window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  const React=require('react'),h=React.createElement,{useState,useEffect,useRef}=React;
- const panelVersion='0.3.29';
+ const panelVersion='0.3.30';
  const suggestionUrl='https://github.com/shumkiiv/EasyTask/issues/new?template=suggestion.yml';
  const labels={
   ru:{panelPage:'Панель',planStageName:'Этап',planStageRange:'Этапы',planStageTotal:'Всего',eventNames:{completed:'Ход завершён',waiting:'Модель ждёт ответа или подтверждения',error:'Ошибка выполнения'},eventChannels:{desktop:'Баннер в Windows',sound:'Звук'},toneNames:{'two-tone':'Короткий сигнал — две ноты','three-tone':'Звонкий сигнал — три ноты',arpeggio:'Перелив — четыре ноты',triangle:'Мягкий колокольчик','low-alert':'Низкий сигнал — две ноты вниз'},previewTone:'Прослушать',previousCustomTone:'Мой звук из настроек напоминаний',briefDeliveryHint:'«Выполнить» отправит поручение вместе с текстом и вложениями из текущего черновика.',briefSendPlan:'Отправить на планирование',briefSubmitUnavailable:'Из этого черновика нельзя отправить поручение напрямую. Можно вставить текст для проверки.',closeNotifications:'Закрыть',notificationAutosave:'Настройки сохраняются сразу',notificationPending:'Разрешение не выдано. Если запрос не появился, разрешите уведомления для этого сайта в браузере.',notificationInsecure:'Откройте Harness по HTTPS или через локальный адрес запуска.',notificationSent:'Тест передан браузеру. Если баннера нет, проверьте центр уведомлений Windows и режим «Не беспокоить».',notificationSendFailed:'Браузер не принял тестовое уведомление. Проверьте разрешение для этого сайта.',desktopOnCompletion:'Системное уведомление',soundOnCompletion:'Звуковой сигнал',inferBrief:'Необязательные детали можно оставить пустыми. Агент сверит их с контекстом перед работой.',briefLimits:'Лимиты (необязательно)',briefMinutes:'Время активной работы, мин',briefRounds:'Автоматические ходы цели',positiveLimit:'Укажите положительное целое число или оставьте поле пустым.',briefRoles:'Модели и усилия по ролям (необязательно)',inferRoles:'Укажите только нужные роли. Остальные наследуют текущую цепочку, сохранённый выбор или доступную модель по умолчанию.',plannerRole:'Планировщик',implementerRole:'Исполнитель',testerRole:'Тестировщик',reviewerRole:'Ревьюер',panel:'EasyTask — Лёгкая задача',progress:'Готовность по этапам',accepted:'Принято',verification:'Ждёт приёмки',in_progress:'В работе',partial:'Частично',planned:'Не начато',blocked:'Заблокировано',unknown:'Нет оценки',of:'из',noProgress:'Статусы этапов пока не сохранены. Это не означает нулевую готовность.',historical:'Сохранённая историческая оценка',updated:'Обновлено',review:'Источники или оценка требуют сверки.',details:'Этапы и основания',countNote:'Один сегмент соответствует этапу. Объём этапов может различаться; счётчик не заменяет итоговую приёмку.',scope:'План',proof:'Основания',settings:'Настройки',budget:'Бюджет',budgetUnknown:'Достоверный учёт пока недоступен',remaining:'Осталось времени',timeReserve:'Запас времени',cycles:'Проходы',request:'Текущий запрос',lastRequest:'Последний запрос',paused:'На паузе',running:'Работает',loading:'Загружаю…',connection:'Нет актуального ответа сервера. Сохранённые данные не изменены.',failed:'Действие не подтверждено. Состояние перечитано.',save:'Сохранить',cancel:'Отмена',language:'Язык',auto:'Автоматически',showProgress:'Показывать готовность',showBudget:'Показывать бюджет',showTiming:'Показывать время запроса',settingsHint:'Эти настройки меняют только отображение панели.',adjust:'Изменить лимиты',hours:'Лимит времени, часы',limitCycles:'Лимит проходов',adjustHint:'Фактические ограничения и разрешения проверяет подключённый адаптер.',defer:'Добавить после текущего шага',extraHours:'Добавить времени, часы',extraCycles:'Добавить проходов',resumeAfter:'Продолжить задачу после применения',deferred:'Отложенное изменение бюджета',deferredStatus:'Статус',shortHours:'ч',shortCycles:'проходов',deferredStates:{waiting:'Ожидает',queued:'В очереди',applying:'Применяется',applied:'Применено',cancelled:'Отменено',conflict:'Конфликт',suspended:'Приостановлено',failed:'Ошибка',uncertain:'Требует сверки',waitingBoundary:'Ожидает границы шага'},confirm:'Подтвердите действие с бюджетом текущей задачи.',brief:'Сформулировать задачу',goal:'Что нужно сделать?',context:'Где и с чем работать?',done:'Готово, когда…',limits:'Разрешения и ограничения',mode:'Результат',execute:'Выполнить',plan:'Только план',insert:'Вставить в сообщение',draftHint:'Текст попадёт в черновик. Отправите его сами.',draftChanged:'Черновик изменился. Откройте форму ещё раз.',sync:'Сверить по плану',draftReady:'Сообщение подготовлено в поле ввода.',stateChanged:'Настройки изменились в другой вкладке. Перечитайте состояние.',pending:'Выполняется…',unknownTime:'неизвестно'},
@@ -9,10 +9,10 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  Object.assign(labels.ru,{appearance:'Внешний вид',balanced:'Сбалансированный',compact:'Компактный',detailed:'Подробный',remainingUnknown:'Остаток времени неизвестен',timeExhausted:'Лимит исчерпан',usedThisPeriod:'Использовано в этом периоде',limitUsed:'Лимит использован',accountingRunning:'Учёт идёт',accountingPaused:'Учёт на паузе',actions:'Действия',budgetActions:'Действия с бюджетом',limitsMenu:'Лимиты',newPeriod:'Новый период',add:'Добавить',agents:'Агенты',agentSetup:'Настройка агентов',single:'Один маршрут',chain:'Цепочка',lead:'Ведущий',implement:'Реализация',test:'Тестирование',check:'Приёмка',provider:'Провайдер',model:'Модель',reasoning:'Рассуждение',defaultEffort:'По умолчанию',saveDefault:'Сохранить как настройку будущих задач',applyCurrent:'Применить к текущей задаче',lockedCurrent:'Текущая задача уже начата, её конфигурация агентов заблокирована. Можно изменить только настройку будущих задач.',capabilityMissing:'Настройка агентов недоступна в этом хосте.',agentLoadFailed:'Не удалось получить или сохранить настройку агентов.',invalidAgentChoice:'Выберите доступный провайдер и модель для каждого маршрута.'});
  Object.assign(labels.en,{appearance:'Appearance',balanced:'Balanced',compact:'Compact',detailed:'Detailed',remainingUnknown:'Time remaining unknown',timeExhausted:'Time limit exhausted',usedThisPeriod:'Used this period',limitUsed:'Time limit used',accountingRunning:'Accounting active',accountingPaused:'Accounting paused',actions:'Actions',budgetActions:'Budget actions',notifications:'Notifications',notificationPermission:'Notification permission',notificationUnsupported:'Notifications are not supported by this browser.',reminderMissing:'No reminder plugin is available.',testSound:'Test sound',testNotification:'Test notification',allowNotifications:'Allow notifications',notificationDenied:'Notifications are blocked. Change this site permission in your browser settings.',notificationReady:'Browser notifications are available.',diagnosticFailed:'The diagnostic did not complete.'});
  Object.assign(labels.ru,{notifications:'Оповещения',notificationPermission:'Разрешение уведомлений',notificationUnsupported:'Этот браузер не поддерживает уведомления.',reminderMissing:'Плагин напоминаний недоступен.',testSound:'Тест звука',testNotification:'Тестовое уведомление',allowNotifications:'Разрешить уведомления',notificationDenied:'Уведомления заблокированы. Измените разрешение сайта в настройках браузера.',notificationReady:'Уведомления браузера доступны.',diagnosticFailed:'Диагностика не выполнена.'});
- Object.assign(labels.ru,{panelVersion:'Версия панели',showPercent:'Показывать проценты готовности',suggestion:'Внести предложение'});
- Object.assign(labels.en,{panelVersion:'Panel version',showPercent:'Show stage percentages',suggestion:'Suggest a change'});
- Object.assign(labels.ru,{actionGroups:{work:'Работа с задачей',progress:'Просмотр прогресса',tools:'Настройки и справка'},appearanceHints:{balanced:'Шкала и текущий этап. Подробности открываются кнопкой.',compact:'Шкала свёрнута до заголовка, кнопки доступны сразу.',detailed:'Числа по статусам на панели. В отдельном окне этапы показаны карточками.'}});
- Object.assign(labels.en,{actionGroups:{work:'Task actions',progress:'Progress views',tools:'Settings and help'},appearanceHints:{balanced:'See the stage bar and current stage. Open the details when you need them.',compact:'Stage progress starts collapsed, with its actions available.',detailed:'See counts for each status and open stages as cards.'}});
+ Object.assign(labels.ru,{panelVersion:'Версия панели',showPercent:'Показывать проценты на шкале',suggestion:'Внести предложение'});
+ Object.assign(labels.en,{panelVersion:'Panel version',showPercent:'Show percentages on the stage bar',suggestion:'Suggest a change'});
+ Object.assign(labels.ru,{actionGroups:{work:'Работа с задачей',progress:'Просмотр прогресса',tools:'Настройки и справка'},appearanceHints:{balanced:'Шкала и текущий этап. Подробности открываются кнопкой.',compact:'Шкала свёрнута до заголовка, кнопки доступны сразу.',detailed:'Более высокая шкала с процентами и счётчики по каждому статусу.'}});
+ Object.assign(labels.en,{actionGroups:{work:'Task actions',progress:'Progress views',tools:'Settings and help'},appearanceHints:{balanced:'See the stage bar and current stage. Open the details when you need them.',compact:'Stage progress starts collapsed, with its actions available.',detailed:'A taller bar with percentages and a count for each status.'}});
  Object.assign(labels.ru,{syncButton:'Сверить',legendButton:'Легенда',detailsButton:'Этапы'});
  Object.assign(labels.en,{syncButton:'Review',legendButton:'Legend',detailsButton:'Stages'});
  const colors={in_progress:'#1e50d0',partial:'#985400',verification:'#793cb3',accepted:'#11723f',blocked:'#b22242',planned:'#8592a4',unknown:'#56637a'};
@@ -62,9 +62,9 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   const b=crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;
   const x=Array.from(b,v=>v.toString(16).padStart(2,'0')).join('');return x.slice(0,8)+'-'+x.slice(8,12)+'-'+x.slice(12,16)+'-'+x.slice(16,20)+'-'+x.slice(20);
  }
- function Modal({title,onClose,children}){
+ function Modal({title,onClose,children,maxWidth=620}){
   const ref=useRef(null);useEffect(()=>{const d=ref.current;d?.showModal();return()=>d?.close();},[]);
-  return h('dialog',{ref,'aria-label':title,onCancel:e=>{e.preventDefault();onClose();},style:{width:'min(620px, calc(100vw - 32px))',boxSizing:'border-box',maxHeight:'85vh',overflowY:'auto',border:'1px solid #8886',borderRadius:14,padding:20,color:'var(--dsw-alias-label-primary, #222)',background:'var(--dsw-specific-input-major, white)'}},h('h3',{style:{marginTop:0}},title),children);
+  return h('dialog',{ref,'aria-label':title,onCancel:e=>{e.preventDefault();onClose();},style:{width:`min(${maxWidth}px, calc(100vw - 32px))`,boxSizing:'border-box',maxHeight:'85vh',overflowY:'auto',border:'1px solid #8886',borderRadius:14,padding:20,color:'var(--dsw-alias-label-primary, #222)',background:'var(--dsw-specific-input-major, white)'}},h('h3',{style:{marginTop:0}},title),children);
  }
  const stageRoleWords={
   plan:/^(?:план(?:$|\s)|планирован|планировщик|planning\b|plan\b)/iu,
@@ -73,24 +73,26 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   review:/(?:^|[\s(])(?:ревью|рецензи|review\b)/iu,
   check:/(?:^|[\s(])(?:при[её]мк|acceptance\b)/iu,
  };
- Object.assign(labels.ru,{plannedStageRoute:'Назначено по цепочке',stageRoleUnknown:'Роль этапа не указана',stageRouteUnknown:'Модель для роли не назначена',defaultStageEffort:'По умолчанию',activeStages:'Сейчас в работе',activeStageUnknown:'Текущий этап не указан. Агент ещё не записал актуальный статус «В работе».'});
- Object.assign(labels.en,{plannedStageRoute:'Assigned in chain',stageRoleUnknown:'Stage role not specified',stageRouteUnknown:'No model assigned to the role',defaultStageEffort:'Default',activeStages:'In progress now',activeStageUnknown:'Current stage not recorded. The agent has yet to report an up-to-date in-progress status.'});
+ Object.assign(labels.ru,{stageRoleUnknown:'Роль этапа не указана',stageRouteUnknown:'Модель для роли не назначена',defaultStageEffort:'По умолчанию',activeStages:'Сейчас в работе',activeStageUnknown:'Текущий этап не указан. Агент ещё не записал актуальный статус «В работе».'});
+ Object.assign(labels.en,{stageRoleUnknown:'Stage role not specified',stageRouteUnknown:'No model assigned to the role',defaultStageEffort:'Default',activeStages:'In progress now',activeStageUnknown:'Current stage not recorded. The agent has yet to report an up-to-date in-progress status.'});
  Object.assign(labels.ru,{stageLegend:'Легенда статусов',stageEstimate:'Оценка готовности',recordedStages:'По сводке в работе',recordedStage:'В работе по сводке',awaitingStage:'Текущий этап уточняется',simpleReplies:'Простые ответы по пунктам',simpleRepliesHint:'Короткий результат, проверка и нужные решения. Выбор сохраняется для следующих задач.',simpleRepliesFailed:'Не удалось сохранить настройку ответов.'});
  Object.assign(labels.en,{stageLegend:'Stage status legend',stageEstimate:'Estimated progress',recordedStages:'In progress in the saved plan',recordedStage:'In progress in the saved plan',awaitingStage:'Current stage is awaiting an update',simpleReplies:'Simple answers in bullet points',simpleRepliesHint:'A short result, checks and decisions needed. This choice is saved for future tasks.',simpleRepliesFailed:'Could not save your reply preference.'});
+ Object.assign(labels.ru,{stageStatusColumn:'Статус',stagePercentColumn:'Готовность',stageModelColumn:'Модель по цепочке',stageEffortColumn:'Усилие',stageRowDetails:'Подробности'});
+ Object.assign(labels.en,{stageStatusColumn:'Status',stagePercentColumn:'Progress',stageModelColumn:'Assigned model',stageEffortColumn:'Effort',stageRowDetails:'Details'});
  function stageAssignment(stage,title,chain,models,t){
   const selection=chain?.current?.selection;
-  if(selection?.mode!=='single'&&selection?.mode!=='chain')return '';
+  if(selection?.mode!=='single'&&selection?.mode!=='chain')return {};
   let route=selection.single;
   if(selection.mode==='chain'){
    const matches=Object.keys(stageRoleWords).filter(role=>stageRoleWords[role].test(title));
    const role=stage.role??(matches.length===1?matches[0]:null);
-   if(!role)return t.stageRoleUnknown;
+   if(!role)return {note:t.stageRoleUnknown};
    route=role==='lead'?selection.lead:selection.roles?.[role];
   }
-  if(typeof route?.model!=='string'||!route.model)return t.stageRouteUnknown;
+  if(typeof route?.model!=='string'||!route.model)return {note:t.stageRouteUnknown};
   const model=models.find(item=>item.provider===route.provider&&item.id===route.model);
   const effort=model?.reasoning?.efforts.find(item=>item.id===route.reasoningEffort)?.name??route.reasoningEffort??t.defaultStageEffort;
-  return t.plannedStageRoute+': '+(model?.name??route.model)+' · '+effort;
+  return {model:model?.name??route.model,effort};
  }
  const stageShineCss=`
   [data-task-panel] [data-task-stage-active] {
@@ -147,27 +149,43 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   });
   return {rows,statusCounts};
  }
- function ProgressDialog(props){
-  const {kind,value:p,t,chain,expandedDetails=false,onClose}=props;
-  const {rows,statusCounts}=progressRows(props);
+ function stagePercentage(status,estimate,t){
+  if(status==='accepted')return {text:'100%',label:'100%'};
+  if(status==='planned')return {text:'0%',label:'0%'};
+  if(estimate===null)return {text:'—',label:t.unknown};
+  return {text:'≈'+estimate+'%',label:t.stageEstimate+' '+estimate+'%'};
+ }
+ function StageTable({rows,chain,t}){
   const models=catalogModels(chain?.catalog);
+  const columns=[t.planStageName,t.stageStatusColumn,t.stagePercentColumn,t.stageModelColumn,t.stageEffortColumn];
+  const cell={textAlign:'start',verticalAlign:'top',padding:'8px 10px',borderBottom:'1px solid #8884',overflowWrap:'anywhere'};
+  const heading={...cell,background:'color-mix(in srgb,currentColor 7%,transparent)'};
+  return h('div',{role:'region','aria-label':t.details,tabIndex:0,style:{maxWidth:'100%',overflowX:'auto',border:'1px solid #8884',borderRadius:8}},
+   h('table',{'aria-label':t.details,style:{width:'100%',minWidth:570,borderCollapse:'collapse',lineHeight:1.4}},
+    h('thead',null,h('tr',null,columns.map((label,index)=>h('th',{key:label,scope:'col',style:{...heading,width:[null,'19%','13%','22%','12%'][index]}},label)))),
+    h('tbody',null,rows.map(({stage,title,status,active,recorded,estimate})=>{
+     const {model,effort,note}=stageAssignment(stage,stageText(stage,stage.title),chain,models,t);
+     const percent=stagePercentage(status,estimate,t);
+     const details=stage.note||stage.needsReview||stage.evidence?.length?h('details',{style:{marginTop:4,fontSize:12,fontWeight:400}},
+      h('summary',{style:{cursor:'pointer',opacity:.8}},t.stageRowDetails),
+      stage.note?h('div',null,stageText(stage,stage.note)):null,
+      stage.needsReview?h('div',null,t.review):null,
+      stage.evidence?.length?h('div',{style:{marginTop:3}},t.proof+': '+stage.evidence.join(', ')):null):null;
+     return h('tr',{key:stage.id,'data-task-stage-row':stage.id,style:{background:active?'color-mix(in srgb,#1e50d0 9%,transparent)':undefined}},
+      h('th',{scope:'row',style:cell},h('strong',null,title),details),
+      h('td',{style:cell},h('span',{style:{display:'inline-flex',gap:6,alignItems:'flex-start'}},stageSwatch(status),recorded?t.recordedStage:t[status])),
+      h('td',{style:{...cell,fontVariantNumeric:'tabular-nums',whiteSpace:'nowrap'}},h('span',{title:percent.label,'aria-label':percent.label},percent.text)),
+      h('td',{style:cell},model??note??'—'),h('td',{style:cell},effort??'—'));
+    }))));
+ }
+ function ProgressDialog(props){
+  const {kind,value:p,t,chain,onClose}=props;
+  const {rows,statusCounts}=progressRows(props);
   const legend=kind==='legend';
   const detailBody=!legend&&p?.available?h(React.Fragment,null,
    h('p',null,t.countNote),p.scopeSource?h('p',{style:{overflowWrap:'anywhere'}},t.scope+': '+p.scopeSource):null,
-   h('ol',{style:expandedDetails?{listStyle:'none',padding:0,margin:0,display:'grid',gap:8,maxHeight:'min(480px,52vh)',overflowY:'auto'}:{listStyle:'none',padding:0}},rows.map(({stage,title,status,recorded})=>{
-    const assignment=stageAssignment(stage,stageText(stage,stage.title),chain,models,t);
-    const label=recorded?t.recordedStage:t[status];
-    const card={padding:'9px 10px',border:'1px solid #8884',borderRadius:8,background:'color-mix(in srgb,currentColor 3%,transparent)'};
-    const compact={padding:'6px 0',borderTop:'1px solid #8883'};
-    return h('li',{key:stage.id,style:{...(expandedDetails?card:compact),overflowWrap:'anywhere'}},
-     expandedDetails?h('div',{style:{display:'flex',alignItems:'center',flexWrap:'wrap',gap:'4px 12px'}},h('strong',null,title),
-      h('span',{style:{display:'inline-flex',alignItems:'center',gap:5,marginInlineStart:'auto'}},stageSwatch(status),label)):
-      h(React.Fragment,null,h('strong',null,title),h('span',null,' — '+label)),
-     assignment?h('div',{style:{margin:'3px 0',opacity:.85}},assignment):null,
-     stage.note?h('div',null,stageText(stage,stage.note)):null,stage.needsReview?h('div',null,t.review):null,
-     stage.evidence?.length?h('div',{style:{opacity:.72,marginTop:expandedDetails?4:0}},t.proof+': '+stage.evidence.join(', ')):null);
-   }))):null;
-  return h(Modal,{title:legend?t.stageLegend:t.details,onClose},
+   StageTable({rows,chain,t})):null;
+  return h(Modal,{title:legend?t.stageLegend:t.details,onClose,maxWidth:legend?undefined:940},
    legend?StageStatuses({t,statusCounts}):h('section',{'data-task-stage-details':true,style:{fontSize:13}},detailBody),
    h('div',{style:{display:'flex',justifyContent:'flex-end',marginTop:14}},h('button',{type:'button',style:button,onClick:onClose},t.closeNotifications)));
  }
@@ -184,10 +202,9 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    h('div',{style:{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}},h('strong',null,t.progress),counts?h('span',null,counts):null),
    !p?.available?h('p',{style:{fontSize:12,opacity:.75}},t.noProgress):h(React.Fragment,null,
     h('div',{role:'list','aria-label':t.progress,style:{display:'grid',gridTemplateColumns:'repeat('+Math.max(1,Math.min(p.total,12))+',minmax(0,1fr))',gap:5,marginTop:9}},rows.map(({stage,index,active,status,recorded,title,estimate})=>{
-     const percentage=status==='accepted'?'100%':status==='planned'?'0%':estimate===null?'—':'≈'+estimate+'%';
+     const {text:percentage,label:amount}=stagePercentage(status,estimate,t);
      const activeDash=active&&percentage==='—';
      const badge=active&&!activeDash;
-     const amount=percentage==='—'?t.unknown:percentage.startsWith('≈')?t.stageEstimate+' '+estimate+'%':percentage;
      const label=title+': '+(recorded?t.recordedStage:t[status])+(showPercent?' · '+amount:'');
      return h('div',{role:'listitem',key:stage.id,title:label,'aria-label':label,style:{minWidth:0}},
       h('div',{'data-task-stage-active':active||undefined,'data-task-stage-status':status,style:{height:stageHeight,display:'grid',placeItems:'center',borderRadius:5,background:stagePaint(status),opacity:recorded ? .66 : undefined}},
@@ -206,7 +223,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  Object.assign(labels.ru,{
   help:'Справка по панели',
   helpBrief:'Укажите результат, ограничения и критерии приёмки. «Вставить в сообщение» создаёт черновик. «Выполнить» отправляет задачу, а «Только план» просит остановиться после подготовки плана.',
-  helpProgress:'Включите «Составить план и показать этапы», чтобы агент сохранил сводку. Блик и ▶ показывают этап, отмеченный в текущем запросе. Строка «По сводке в работе» сохраняет последнее подтверждённое название этапа. Внутри сегмента видна готовность. Принято — 100%, не начато — 0%, ≈42% — обоснованная оценка. «—» означает, что данных для оценки пока нет. Кнопка «Легенда статусов» открывает окно с цветами и значками. Зелёный этап «Принято» соответствует выполненным критериям. Кнопка «Этапы и основания» открывает список этапов в отдельном окне. «Сверить по плану» готовит запрос на обновление, который нужно отправить.',
+  helpProgress:'Включите «Составить план и показать этапы», чтобы агент сохранил сводку. Блик и ▶ показывают этап, отмеченный в текущем запросе. Строка «По сводке в работе» сохраняет последнее подтверждённое название этапа. «Этапы» открывают таблицу со статусами, готовностью, назначенными моделями и усилиями. Комментарии и основания раскрываются в строке этапа. Принято — 100%, не начато — 0%, ≈42% — обоснованная оценка. «—» означает, что оценки пока нет. «Легенда» объясняет цвета и значки. «Сверить» готовит запрос на обновление, который нужно отправить.',
   helpAgents:'В «Настройки → Агенты» можно выбрать одну модель или цепочку по ролям. В деталях этапа видно назначение по цепочке, а в меню субагентов — модель их последнего запроса. Для редактирования нужен подключённый модуль цепочек.',
   helpAlerts:'В «Настройки → Оповещения» есть тест баннера и настройки доступных событий. Системные баннеры зависят от разрешения браузера. Звук и дополнительные настройки зависят от плагина напоминаний.',
   helpInApp:'«Тест в Harness» проверяет всплывающее сообщение внутри приложения без разрешения браузера.',
@@ -219,7 +236,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  Object.assign(labels.en,{
   help:'Task panel help',
   helpBrief:'Add the intended result, constraints and acceptance criteria. Insert into draft lets you review the message. Execute sends it, while Plan only stops after preparing the plan.',
-  helpProgress:'Enable Create a plan and show stages to ask the agent to save a report. A highlight and ▶ mark a stage confirmed in the current request. The saved plan still names the previous stage between requests. Every segment shows its progress. Accepted is 100%, not started is 0%, and ≈42% is a supported estimate. A dash means no estimate is available. Use Stage status legend to open the colors and symbols in a separate window. Green Accepted means the stage met its criteria. Open Stages and evidence for details. Review plan status prepares a message to send.',
+  helpProgress:'Enable Create a plan and show stages to ask the agent to save a report. A highlight and ▶ mark a stage confirmed in the current request. The saved report keeps the last confirmed stage between requests. Stages opens a table with status, progress, assigned model and effort. Expand a row to read its notes and evidence. Accepted is 100%, not started is 0%, and ≈42% is a supported estimate. A dash means no estimate is available. Legend explains the colors and symbols. Review prepares a message to send.',
   helpAgents:'Use Settings → Agents to choose a single model or a chain with separate roles. Stage details show the assigned model. The subagent menu shows the model of its last request. Editing requires the execution chain service.',
   helpAlerts:'Use Settings → Notifications to test banners and configure supported events. System banners require browser permission. Sounds and additional options depend on the reminder plugin.',
   helpInApp:'Test in Harness previews an in-app notification without browser permission.',
@@ -739,7 +756,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    prefs.showBudget&&b?.deferred?h('div',{role:'status',style:{fontSize:12,marginTop:8,paddingTop:8,borderTop:'1px solid #8883',overflowWrap:'anywhere'}},h('strong',null,t.deferred+': '),t.deferredStatus+': '+deferredStatus(b.deferred.status,t)+' · '+deferredAdditions(b.deferred.additions,t)+(b.deferred.resumeAfter?' · '+t.resumeAfter:'')+(b.deferred.message?' · '+b.deferred.message:'')):null,
    error?h('div',{role:'status',style:{fontSize:12,marginTop:6}},t.connection):null,sessionId&&!data&&!error?h('div',{style:{fontSize:12,marginTop:6}},t.loading):null,notice?h('div',{role:'status',style:{fontSize:12,marginTop:6}},notice):null,
    dialog==='help'?h(PanelHelp,{t,onClose:()=>setDialog('')}):null,
-   hasProgress&&(dialog==='legend'||dialog==='details')?h(ProgressDialog,{...progressProps,kind:dialog,expandedDetails:mode==='detailed',onClose:()=>setDialog('')}):null,
+   hasProgress&&(dialog==='legend'||dialog==='details')?h(ProgressDialog,{...progressProps,kind:dialog,onClose:()=>setDialog('')}):null,
    dialog==='settings'?(fresh?h(Settings,{data,t,navigation:settingsNavigation,onClose:()=>setDialog(''),onSave:async(changes,expectedRevision)=>{const gen=generation.current;const r=await api('settings',{changes,expectedRevision});if(gen!==generation.current)return false;if(!r.ok)throw Error();await refresh.current?.();return true;}}):h(Modal,{title:t.settings,onClose:()=>setDialog('')},settingsNavigation,h('p',{role:'status'},error?t.connection:t.loading))):null,
    dialog==='budget-menu'&&fresh?h(LimitsMenu,{budget:b,t,onClose:()=>setDialog(''),onAdd:()=>setDialog('defer'),onAdjust:()=>setDialog('limits'),onReset:()=>budgetAction('reset'),onCancelDeferred:()=>budgetAction('cancelDeferred',{pendingId:b?.deferred?.pendingId})}):null,
    dialog==='limits'&&fresh?h(Limits,{budget:b,t,onClose:()=>setDialog(''),onApply:limits=>budgetAction('adjust',limits)}):null,

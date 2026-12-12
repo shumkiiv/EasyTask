@@ -108,7 +108,7 @@ test('stage percentages can be turned off without hiding stage statuses',async()
  assert(JSON.stringify(tree).includes('Accepted'));
  f.states.length=0;
  const settings=f.api.Settings({t,data:{preferences:snapshot.preferences,settingsRevision:null},onSave:async()=>{},onClose:()=>{}});
- const label=f.find(settings,x=>x.type==='label'&&x.children.includes(' Show stage percentages'));
+ const label=f.find(settings,x=>x.type==='label'&&x.children.includes(' '+t.showPercent));
  assert(label);
  f.find(label,x=>x.props.type==='checkbox').props.onChange({target:{checked:false}});
  assert.equal(f.states[0].showPercent,false);
@@ -218,7 +218,7 @@ test('an in-app question notice shows its context and sends a selected option im
  assert.deepEqual(JSON.parse(JSON.stringify(replies)),[{answers:[{id:'q',selected:['Wait']}]}]);
 });
 test('standalone view has no budget block or reset action',()=>{const f=fixture(),tree=f.render();assert(!f.find(tree,node=>node.props?.className==='task-panel-time-block'));assert(!f.find(tree,node=>node.type==='button'&&node.children?.includes('Limits')));});
-test('stage details distinguish planned role routes and leave ambiguous stages unassigned',()=>{
+test('stage table separates model and effort and leaves ambiguous stages unassigned',()=>{
  const f=fixture(),t=f.api.labels.ru;
  const route={provider:'test-provider',model:'test-model',reasoningEffort:'high'};
  const catalog=[{id:'test-provider',models:[{id:'test-model',name:'Test Model',reasoning:{efforts:[{id:'high',name:'High'}]}}]}];
@@ -230,14 +230,36 @@ test('stage details distinguish planned role routes and leave ambiguous stages u
  const value={available:true,stages,total:3,counts:{planned:3},accepted:0,updatedAt:0};
  const chain={current:{selection:{mode:'chain',lead:route,roles:{implement:route,check:{...route,reasoningEffort:undefined}}}},catalog};
  const ui=f.api.ProgressDialog({kind:'details',value,t,chain});
- const row=(id,tree=ui)=>f.find(tree,node=>node.type==='li'&&node.props.key===id);
- assert(JSON.stringify(row('one')).includes('Назначено по цепочке: Test Model · High'));
- assert(JSON.stringify(row('two')).includes('Test Model · По умолчанию'));
- assert(JSON.stringify(row('three')).includes('Роль этапа не указана'));
+ const table=f.find(ui,node=>node.type==='table');
+ assert.deepEqual(Array.from(table.children[0].children[0].children[0],x=>x.children[0]),['Этап','Статус','Готовность','Модель по цепочке','Усилие']);
+ const row=(id,tree=ui)=>f.find(tree,node=>node.type==='tr'&&node.props.key===id);
+ const routeCells=(id,tree)=>row(id,tree).children.slice(3).map(cell=>cell.children[0]);
+ assert.deepEqual(routeCells('one'),['Test Model','High']);
+ assert.deepEqual(routeCells('two'),['Test Model','По умолчанию']);
+ assert.deepEqual(routeCells('three'),['Роль этапа не указана','—']);
  const single=f.api.ProgressDialog({kind:'details',value,t,chain:{current:{selection:{mode:'single',single:route}},catalog}});
- assert(JSON.stringify(row('three',single)).includes('Test Model · High'));
+ assert.deepEqual(routeCells('three',single),['Test Model','High']);
  const old=f.api.ProgressDialog({kind:'details',value,t,chain:{current:{selection:null},defaults:{mode:'single',single:route},catalog}});
  assert(!JSON.stringify(old).includes('Test Model'));
+});
+test('stage table uses the same estimates as the bar and keeps row evidence available',()=>{
+ const f=fixture(),t=f.api.labels.ru;
+ const value={available:true,accepted:1,total:5,stages:[
+  {id:'accepted',title:'Принятый этап',status:'accepted'},
+  {id:'planned',title:'Будущий этап',status:'planned'},
+  {id:'active',title:'Текущий этап',status:'partial',estimatePercent:24,note:'Проверяем результат',evidence:['docs/result.md']},
+  {id:'partial',title:'Частичный этап',status:'partial',estimatePercent:36},
+  {id:'stale',title:'Требует сверки',status:'partial',estimatePercent:80,needsReview:true},
+ ]};
+ const ui=f.api.ProgressDialog({kind:'details',value,t,showPercent:false,running:true,activeStageIds:['active'],activeStageEstimates:{active:42}});
+ const row=id=>f.find(ui,node=>node.type==='tr'&&node.props.key===id);
+ const percent=id=>row(id).children[2].children[0];
+ assert.deepEqual(['accepted','planned','active','partial','stale'].map(id=>percent(id).children[0]),['100%','0%','≈42%','≈36%','—']);
+ assert.equal(percent('active').props.title,'Оценка готовности 42%');
+ assert(f.find(row('active'),node=>node.children?.includes(t.in_progress)));
+ const details=f.find(row('active'),node=>node.type==='details');
+ assert(f.find(details,node=>node.children?.includes('Проверяем результат')));
+ assert(f.find(details,node=>node.children?.includes(t.proof+': docs/result.md')));
 });
 test('subagent list uses the latest recorded request and labels pending or missing routes',()=>{
  const f=fixture();
