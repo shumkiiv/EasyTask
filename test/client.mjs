@@ -5,12 +5,12 @@ import {readFile} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
 const code=await readFile(new URL('../client.js',import.meta.url),'utf8');
 const installedVersion=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8')).version;
-function fixture({confirm=true,transport=async()=>({ok:true,value:{applied:true}}),snapshot,cryptoValue={randomUUID},reminder,notification,secureContext=true}={}){
+function fixture({confirm=true,transport=async()=>({ok:true,value:{applied:true}}),snapshot,cryptoValue={randomUUID},reminder,notification,secureContext=true,documentLanguage}={}){
  let exported,si=0,ri=0,confirms=0;const states=[],refs=[],calls=[];
  const defaults={sessionId:'s1',progress:{available:false},budget:null,preferences:{showProgress:true,showBudget:true,showTiming:true,budgetAdapterId:'',language:'en'},adapters:[],settingsRevision:null};
  states[0]=snapshot??defaults;
  const React={Fragment:'fragment',createElement:(type,props,...children)=>({type,props:props??{},children}),useState:initial=>{const i=si++;if(!(i in states))states[i]=typeof initial==='function'?initial():initial;return [states[i],v=>states[i]=typeof v==='function'?v(states[i]):v];},useRef:initial=>{const i=ri++;return refs[i]??(refs[i]={current:initial});},useEffect:()=>{}};
- const context={Notification:notification,window:{isSecureContext:secureContext,__dshTaskReminder:reminder,confirm:()=>{confirms++;return confirm;},__ModuleLoader__:{load:entry=>{assert.equal(entry.id,'@local/task-panel');exported=entry.factory(()=>React);}}},navigator:{language:'en'},performance:{now:()=>1000},crypto:cryptoValue,AbortController,setTimeout,clearTimeout,setInterval,clearInterval};
+ const context={Notification:notification,document:documentLanguage?{documentElement:{lang:documentLanguage}}:undefined,window:{isSecureContext:secureContext,__dshTaskReminder:reminder,confirm:()=>{confirms++;return confirm;},__ModuleLoader__:{load:entry=>{assert.equal(entry.id,'@local/task-panel');exported=entry.factory(()=>React);}}},navigator:{language:'en'},performance:{now:()=>1000},crypto:cryptoValue,AbortController,setTimeout,clearTimeout,setInterval,clearInterval};
  vm.runInNewContext(code,context);
  const api=async(endpoint,payload)=>{calls.push({endpoint,payload});return transport(endpoint,payload);};
  const render=(props={})=>{si=0;ri=0;return exported.TaskPanel({sessionId:'s1',api,...props});};
@@ -136,16 +136,40 @@ test('detailed layout keeps the stage bar below the timer across the full width'
  assert(progress?.props.expandedDetails); assert(!f.find(tree,x=>x.props?.className==='task-panel-columns'));
  const detailed=f.api.Progress(progress.props);
  assert.equal(f.find(detailed,x=>x.props?.['data-task-stage-status']==='accepted').props.style.height,24);
- const inline=f.find(detailed,x=>x.props?.['data-task-stage-details']==='inline');
- assert.equal(inline?.type,'section');
- assert(f.find(inline,x=>x.type==='li'&&x.props.key==='one'));
- assert(f.find(detailed,x=>x.props?.['data-task-stage-legend']).props.open);
+ assert(f.find(detailed,x=>x.props?.['data-task-stage-summary']));
+ assert(!f.find(detailed,x=>x.props?.['data-task-stage-details']));
+ assert(!f.find(detailed,x=>x.props?.['data-task-stage-legend']));
  const balanced=f.api.Progress({...progress.props,expandedDetails:false});
  assert.equal(f.find(balanced,x=>x.props?.['data-task-stage-status']==='accepted').props.style.height,18);
- const collapsed=f.find(balanced,x=>x.props?.['data-task-stage-details']==='disclosure');
- assert.equal(collapsed?.type,'details');
- assert(!collapsed.props.open);
- assert(!f.find(balanced,x=>x.props?.['data-task-stage-legend']).props.open);
+ assert(!f.find(balanced,x=>x.props?.['data-task-stage-summary']));
+});
+
+test('legend and stage details open distinct windows from their own group of buttons',()=>{
+ const snapshot=budgetSnapshot();
+ snapshot.progress={available:true,total:1,accepted:0,stages:[{id:'one',title:'Review',status:'planned',evidence:['proof.md']}]};
+ const f=fixture({snapshot}),t=f.api.labels.en;
+ const toolbar=f.find(f.render(),x=>x.props?.className==='task-panel-actions');
+ const group=id=>f.find(toolbar,x=>x.props?.['data-task-action-group']===id);
+ const action=(tree,label)=>f.find(tree,x=>x.type==='button'&&x.children.includes(label));
+ assert(action(group('work'),t.brief));
+ assert(action(group('tools'),t.settings));
+ action(group('progress'),t.stageLegend).props.onClick();
+ const legend=f.find(f.render(),x=>x.type===f.api.ProgressDialog);
+ assert.equal(legend?.props.kind,'legend');
+ assert.equal(f.api.ProgressDialog(legend.props).props.title,t.stageLegend);
+ legend.props.onClose();
+ action(group('progress'),t.details).props.onClick();
+ const details=f.find(f.render(),x=>x.type===f.api.ProgressDialog);
+ assert.equal(details?.props.kind,'details');
+ assert.equal(f.api.ProgressDialog(details.props).props.title,t.details);
+});
+
+test('notification copy follows the Russian interface ahead of an English browser default',()=>{
+ const f=fixture({documentLanguage:'ru-RU'});
+ const t=f.api.labels[f.api.language('auto')];
+ assert.equal(t.questionTitle,'Вопрос агента');
+ assert.equal(t.eventNames.completed,'Ход завершён');
+ assert.equal(f.api.language('en'),'en');
 });
 
 test('the optional simple replies instruction asks for context and consequences only when selected',()=>{
@@ -193,14 +217,14 @@ test('stage details distinguish planned role routes and leave ambiguous stages u
  ].map(stage=>({...stage,status:'planned',evidence:[]}));
  const value={available:true,stages,total:3,counts:{planned:3},accepted:0,updatedAt:0};
  const chain={current:{selection:{mode:'chain',lead:route,roles:{implement:route,check:{...route,reasoningEffort:undefined}}}},catalog};
- const ui=f.api.Progress({value,t,chain});
+ const ui=f.api.ProgressDialog({kind:'details',value,t,chain});
  const row=(id,tree=ui)=>f.find(tree,node=>node.type==='li'&&node.props.key===id);
  assert(JSON.stringify(row('one')).includes('Назначено по цепочке: Test Model · High'));
  assert(JSON.stringify(row('two')).includes('Test Model · По умолчанию'));
  assert(JSON.stringify(row('three')).includes('Роль этапа не указана'));
- const single=f.api.Progress({value,t,chain:{current:{selection:{mode:'single',single:route}},catalog}});
+ const single=f.api.ProgressDialog({kind:'details',value,t,chain:{current:{selection:{mode:'single',single:route}},catalog}});
  assert(JSON.stringify(row('three',single)).includes('Test Model · High'));
- const old=f.api.Progress({value,t,chain:{current:{selection:null},defaults:{mode:'single',single:route},catalog}});
+ const old=f.api.ProgressDialog({kind:'details',value,t,chain:{current:{selection:null},defaults:{mode:'single',single:route},catalog}});
  assert(!JSON.stringify(old).includes('Test Model'));
 });
 test('subagent list uses the latest recorded request and labels pending or missing routes',()=>{
@@ -259,7 +283,7 @@ test('settings exposes localized appearance selection and saves it through its e
  const node=f.api.Settings({data,t:f.api.labels.en,onClose:()=>{},onSave:async values=>{saved=values;}});
  const select=f.find(node,x=>x.type==='select'&&x.props.value==='balanced');
  assert(select);assert(f.find(node,x=>x.type==='label'&&x.children.includes('Appearance')));
- assert.match(f.find(node,x=>x.props?.['data-task-appearance-hint']==='balanced').children[0],/expand the details/i);
+ assert.match(f.find(node,x=>x.props?.['data-task-appearance-hint']==='balanced').children[0],/open the details/i);
  select.props.onChange({target:{value:'compact'}});
  const save=f.find(f.api.Settings({data:{...data,preferences:{...data.preferences,appearance:'compact'}},t:f.api.labels.en,onClose:()=>{},onSave:async values=>{saved=values;}}),x=>x.type==='button'&&x.children.includes('Save'));
  await save.props.onClick();assert.equal(saved.appearance,'compact');
@@ -632,8 +656,9 @@ test('progress numbering starts at one in the summary, bars, tooltips and detail
  assert.equal(bars.length,9);
  assert(bars.every((bar,i)=>bar.children[1].children.includes(i+1)));
  assert.match(bars[8].props.title,/^Stage 9\. Rollout/);
- assert(f.find(core,x=>x.type==='strong'&&x.children.includes('Stage 9. Rollout')));
- assert(f.find(core,x=>x.type==='div'&&x.children.includes('Outside scope')));
+ const details=f.api.ProgressDialog({kind:'details',value:sample(Array.from({length:9},(_,i)=>String(i))),t});
+ assert(f.find(details,x=>x.type==='strong'&&x.children.includes('Stage 9. Rollout')));
+ assert(f.find(details,x=>x.type==='div'&&x.children.includes('Outside scope')));
  const named=JSON.stringify(f.api.Progress({value:sample(['prepare','release']),t}));
  assert(named.includes('Stages 1–2 · Total: 2 · Accepted: 0'));
 });
@@ -704,15 +729,17 @@ test('a current turn mark highlights the right stage in a historical report',()=
  assert.equal(value.stages[3].status,'blocked');
 });
 
-test('the collapsed status legend matches the displayed bars and keeps active stage visible',()=>{
+test('the legend window matches the displayed bars and keeps active stage visible',()=>{
  const f=fixture(),t=f.api.labels.ru;
  const value={available:true,basis:'historical',total:3,accepted:0,updatedAt:0,counts:{blocked:2,partial:1},
   stages:[{id:'one',title:'План',status:'partial'},{id:'two',title:'Проверка',status:'blocked'},{id:'three',title:'Данные',status:'blocked'}]};
- const view=f.api.Progress({value,t,running:true,activeStageIds:['two']});
- const legend=f.find(view,node=>node.type==='details'&&node.props?.['data-task-stage-legend']);
+ const props={value,t,running:true,activeStageIds:['two']};
+ const view=f.api.Progress(props);
+ const dialog=f.api.ProgressDialog({...props,kind:'legend'});
+ const legend=f.find(dialog,node=>node.props?.['data-task-stage-legend']);
  assert(legend);
- assert(!legend.props.open);
- assert(legend.children[0].children.includes('Легенда статусов'));
+ assert.equal(dialog.props.title,t.stageLegend);
+ assert(!f.find(view,node=>node.props?.['data-task-stage-legend']));
  const active=f.find(view,node=>node.props?.['data-task-active-summary']);
  assert(active&&!f.find(legend,node=>node===active));
  assert(JSON.stringify(active).includes('Этап 2. Проверка'));
