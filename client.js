@@ -1,7 +1,7 @@
 window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  const React=require('react'),h=React.createElement,{useState,useEffect,useRef}=React;
- const panelVersion='0.3.30';
- const suggestionUrl='https://github.com/shumkiiv/EasyTask/issues/new?template=suggestion.yml';
+ const panelVersion='0.3.31';
+ const suggestionUrl='https://github.com/shumkiiv/EasyTask/issues/new';
  const labels={
   ru:{panelPage:'Панель',planStageName:'Этап',planStageRange:'Этапы',planStageTotal:'Всего',eventNames:{completed:'Ход завершён',waiting:'Модель ждёт ответа или подтверждения',error:'Ошибка выполнения'},eventChannels:{desktop:'Баннер в Windows',sound:'Звук'},toneNames:{'two-tone':'Короткий сигнал — две ноты','three-tone':'Звонкий сигнал — три ноты',arpeggio:'Перелив — четыре ноты',triangle:'Мягкий колокольчик','low-alert':'Низкий сигнал — две ноты вниз'},previewTone:'Прослушать',previousCustomTone:'Мой звук из настроек напоминаний',briefDeliveryHint:'«Выполнить» отправит поручение вместе с текстом и вложениями из текущего черновика.',briefSendPlan:'Отправить на планирование',briefSubmitUnavailable:'Из этого черновика нельзя отправить поручение напрямую. Можно вставить текст для проверки.',closeNotifications:'Закрыть',notificationAutosave:'Настройки сохраняются сразу',notificationPending:'Разрешение не выдано. Если запрос не появился, разрешите уведомления для этого сайта в браузере.',notificationInsecure:'Откройте Harness по HTTPS или через локальный адрес запуска.',notificationSent:'Тест передан браузеру. Если баннера нет, проверьте центр уведомлений Windows и режим «Не беспокоить».',notificationSendFailed:'Браузер не принял тестовое уведомление. Проверьте разрешение для этого сайта.',desktopOnCompletion:'Системное уведомление',soundOnCompletion:'Звуковой сигнал',inferBrief:'Необязательные детали можно оставить пустыми. Агент сверит их с контекстом перед работой.',briefLimits:'Лимиты (необязательно)',briefMinutes:'Время активной работы, мин',briefRounds:'Автоматические ходы цели',positiveLimit:'Укажите положительное целое число или оставьте поле пустым.',briefRoles:'Модели и усилия по ролям (необязательно)',inferRoles:'Укажите только нужные роли. Остальные наследуют текущую цепочку, сохранённый выбор или доступную модель по умолчанию.',plannerRole:'Планировщик',implementerRole:'Исполнитель',testerRole:'Тестировщик',reviewerRole:'Ревьюер',panel:'EasyTask — Лёгкая задача',progress:'Готовность по этапам',accepted:'Принято',verification:'Ждёт приёмки',in_progress:'В работе',partial:'Частично',planned:'Не начато',blocked:'Заблокировано',unknown:'Нет оценки',of:'из',noProgress:'Статусы этапов пока не сохранены. Это не означает нулевую готовность.',historical:'Сохранённая историческая оценка',updated:'Обновлено',review:'Источники или оценка требуют сверки.',details:'Этапы и основания',countNote:'Один сегмент соответствует этапу. Объём этапов может различаться; счётчик не заменяет итоговую приёмку.',scope:'План',proof:'Основания',settings:'Настройки',budget:'Бюджет',budgetUnknown:'Достоверный учёт пока недоступен',remaining:'Осталось времени',timeReserve:'Запас времени',cycles:'Проходы',request:'Текущий запрос',lastRequest:'Последний запрос',paused:'На паузе',running:'Работает',loading:'Загружаю…',connection:'Нет актуального ответа сервера. Сохранённые данные не изменены.',failed:'Действие не подтверждено. Состояние перечитано.',save:'Сохранить',cancel:'Отмена',language:'Язык',auto:'Автоматически',showProgress:'Показывать готовность',showBudget:'Показывать бюджет',showTiming:'Показывать время запроса',settingsHint:'Эти настройки меняют только отображение панели.',adjust:'Изменить лимиты',hours:'Лимит времени, часы',limitCycles:'Лимит проходов',adjustHint:'Фактические ограничения и разрешения проверяет подключённый адаптер.',defer:'Добавить после текущего шага',extraHours:'Добавить времени, часы',extraCycles:'Добавить проходов',resumeAfter:'Продолжить задачу после применения',deferred:'Отложенное изменение бюджета',deferredStatus:'Статус',shortHours:'ч',shortCycles:'проходов',deferredStates:{waiting:'Ожидает',queued:'В очереди',applying:'Применяется',applied:'Применено',cancelled:'Отменено',conflict:'Конфликт',suspended:'Приостановлено',failed:'Ошибка',uncertain:'Требует сверки',waitingBoundary:'Ожидает границы шага'},confirm:'Подтвердите действие с бюджетом текущей задачи.',brief:'Сформулировать задачу',goal:'Что нужно сделать?',context:'Где и с чем работать?',done:'Готово, когда…',limits:'Разрешения и ограничения',mode:'Результат',execute:'Выполнить',plan:'Только план',insert:'Вставить в сообщение',draftHint:'Текст попадёт в черновик. Отправите его сами.',draftChanged:'Черновик изменился. Откройте форму ещё раз.',sync:'Сверить по плану',draftReady:'Сообщение подготовлено в поле ввода.',stateChanged:'Настройки изменились в другой вкладке. Перечитайте состояние.',pending:'Выполняется…',unknownTime:'неизвестно'},
   en:{panelPage:'Panel',planStageName:'Stage',planStageRange:'Stages',planStageTotal:'Total',eventNames:{completed:'Turn complete',waiting:'Waiting for an answer or approval',error:'Execution error'},eventChannels:{desktop:'Desktop banner',sound:'Sound'},toneNames:{'two-tone':'Short two-note chime','three-tone':'Bright three-note chime',arpeggio:'Four-note ripple',triangle:'Soft bell','low-alert':'Low descending alert'},previewTone:'Preview',previousCustomTone:'My custom sound from reminder settings',briefDeliveryHint:'Execute submits the task together with the existing draft and attachments.',briefSendPlan:'Send for planning',briefSubmitUnavailable:'This draft cannot be submitted directly. Insert the text to review it first.',closeNotifications:'Close',notificationAutosave:'Settings save automatically',notificationPending:'Permission is pending. If no prompt appears, allow notifications for this site in your browser.',notificationInsecure:'Open Harness over HTTPS or through the local launcher address.',notificationSent:'Test sent to the browser. If no banner appears, check Windows Notification Center and Do not disturb.',notificationSendFailed:'The browser did not accept the test notification. Check site permissions.',desktopOnCompletion:'Desktop notification',soundOnCompletion:'Play a sound',inferBrief:'Leave optional details blank to infer them from context.',briefLimits:'Limits (optional)',briefMinutes:'Active work, minutes',briefRounds:'Automatic goal rounds',positiveLimit:'Enter a positive whole number or leave the field blank.',briefRoles:'Role models and effort (optional)',inferRoles:'Choose any roles. The rest inherit the current chain, saved defaults, or an available default model.',plannerRole:'Plan',implementerRole:'Implementation',testerRole:'Testing',reviewerRole:'Review',panel:'EasyTask',progress:'Stage progress',accepted:'Accepted',verification:'Awaiting acceptance',in_progress:'In progress',partial:'Partial',planned:'Not started',blocked:'Blocked',unknown:'Unassessed',of:'of',noProgress:'Stage status has not been reported. This does not mean zero progress.',historical:'Saved historical assessment',updated:'Updated',review:'The assessment or its sources need review.',details:'Stages and evidence',countNote:'One segment represents one stage. Stages may differ in size; this count is not final task acceptance.',scope:'Scope',proof:'Evidence',settings:'Settings',budget:'Budget',budgetUnknown:'Reliable accounting is not available yet',remaining:'Time remaining',timeReserve:'Time reserve',cycles:'Cycles',request:'Current request',lastRequest:'Last request',paused:'Paused',running:'Running',loading:'Loading…',connection:'No current server response. Saved data has not changed.',failed:'Action not confirmed. State was refreshed.',save:'Save',cancel:'Cancel',language:'Language',auto:'Automatic',showProgress:'Show progress',showBudget:'Show budget',showTiming:'Show request time',settingsHint:'These settings control the panel display.',adjust:'Set limits',limitsMenu:'Limits',newPeriod:'New period',add:'Add',hours:'Time limit, hours',limitCycles:'Cycle limit',adjustHint:'The connected adapter enforces actual limits and permissions.',defer:'Add after current step',extraHours:'Extra time, hours',extraCycles:'Extra cycles',resumeAfter:'Resume task after applying',deferred:'Deferred budget change',deferredStatus:'Status',shortHours:'h',shortCycles:'cycles',deferredStates:{waiting:'Waiting',queued:'Queued',applying:'Applying',applied:'Applied',cancelled:'Cancelled',conflict:'Conflict',suspended:'Suspended',failed:'Failed',uncertain:'Needs reconciliation',waitingBoundary:'Waiting for step boundary'},confirm:'Confirm this budget action for the current task.',brief:'Prepare task request',agents:'Agents',agentSetup:'Agent configuration',single:'Single route',chain:'Chain',lead:'Lead',implement:'Implementation',test:'Testing',check:'Acceptance',provider:'Provider',model:'Model',reasoning:'Reasoning',defaultEffort:'Default',saveDefault:'Save as default for future tasks',applyCurrent:'Apply to current task',lockedCurrent:'The current task has started and its agent configuration is locked. Only a future default can be changed.',capabilityMissing:'Agent configuration is unavailable in this host.',agentLoadFailed:'Agent configuration could not be loaded.',invalidAgentChoice:'Choose an available provider and model for every route.',brief:'Prepare task request',goal:'What should be done?',context:'Where and with what?',done:'Done when…',limits:'Permissions and constraints',mode:'Result',execute:'Execute',plan:'Plan only',insert:'Insert into draft',draftHint:'Text goes into the draft. You send it yourself.',draftChanged:'The draft changed. Reopen this form.',sync:'Review plan status',draftReady:'Message prepared in the input field.',stateChanged:'Settings changed in another tab. Refresh the state.',pending:'Working…',unknownTime:'unknown'}
@@ -589,6 +589,51 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    v.simpleReplies===true?briefReplyStyle.en:'',
   ].filter(Boolean).join('\n\n');
  }
+ const issueLabels={
+  ru:{title:'Заголовок issue',body:'Описание',technical:'Технические детали',brief:'Задача',public:'Issue будет публичным. Проверьте заголовок и описание перед переходом в GitHub.',open:'Открыть в GitHub',copy:'Скопировать описание',long:'Описание длинное. Скопируйте его, откройте GitHub и вставьте в поле описания.',copied:'Описание скопировано.',copyFailed:'Выделите и скопируйте описание вручную.',estimateOn:'Включены',estimateOff:'Выключены'},
+  en:{title:'Issue title',body:'Description',technical:'Technical details',brief:'Task',public:'The issue will be public. Review the title and description before opening GitHub.',open:'Open in GitHub',copy:'Copy description',long:'Copy the description, open GitHub and paste it into the description field.',copied:'Description copied.',copyFailed:'Select and copy the description manually.',estimateOn:'On',estimateOff:'Off'},
+ };
+ function issueDraft(task,lang,t,{mode,showPercent,progress}){
+  const i=issueLabels[lang];
+  const goal=task?.goal?.trim()??'';
+  const firstLine=goal.split(/\r?\n/,1)[0].replace(/^\s*(?:#{1,6}\s+|[-*]\s+)/,'').trim();
+  const chars=Array.from(firstLine);
+  const title=chars.length>180?chars.slice(0,179).join('').trimEnd()+'…':firstLine;
+  const section=(name,value)=>value?.trim()?`## ${name}\n\n${value.trim()}`:'';
+  const modeName={balanced:t.balanced,compact:t.compact,detailed:t.detailed}[mode];
+  const technical=[
+   `- ${t.panelVersion}: v${panelVersion}`,
+   modeName?`- ${t.appearance}: ${modeName}`:'',
+   `- ${t.showPercent}: ${showPercent?i.estimateOn:i.estimateOff}`,
+   progress?.available?`- ${t.planStageTotal}: ${progress.total}. ${t.accepted}: ${progress.accepted}.`:'',
+   task?.minutes?`- ${t.briefMinutes}: ${task.minutes}`:'',
+   task?.rounds?`- ${t.briefRounds}: ${task.rounds}`:'',
+   task?`- ${t.mode}: ${task.mode==='plan'?t.plan:t.execute}`:'',
+  ].filter(Boolean).join('\n');
+  return {title,body:[
+   section(i.brief,goal),section(t.context,task?.context),section(t.done,task?.done),section(t.limits,task?.limits),section(i.technical,technical),
+  ].filter(Boolean).join('\n\n')};
+ }
+ function IssueProposal({initial,t,lang,onClose}){
+  const [title,setTitle]=useState(initial.title),[body,setBody]=useState(initial.body),[copyState,setCopyState]=useState('');
+  const i=issueLabels[lang];
+  const url=new URL(suggestionUrl);
+  url.searchParams.set('title',title.trim());
+  url.searchParams.set('body',body.trim());
+  const long=url.href.length>8000;
+  if(long)url.searchParams.delete('body');
+  const copy=async()=>{try{await navigator.clipboard.writeText(body);setCopyState(i.copied);}catch{setCopyState(i.copyFailed);}};
+  return h(Modal,{title:t.suggestion,onClose,maxWidth:760},
+   h('p',null,i.public),
+   h('label',{style:{display:'block',marginBottom:10}},i.title,h('input',{style:input,value:title,maxLength:256,onChange:e=>setTitle(e.target.value)})),
+   h('label',{style:{display:'block'}},i.body,h('textarea',{style:input,rows:12,value:body,onChange:e=>{setBody(e.target.value);setCopyState('');}})),
+   long?h('p',null,i.long):null,
+   copyState?h('p',{role:'status'},copyState):null,
+   h('div',{style:{display:'flex',justifyContent:'flex-end',gap:8,flexWrap:'wrap',marginTop:14}},
+    h('button',{type:'button',style:button,onClick:onClose},t.closeNotifications),
+    long?h('button',{type:'button',style:button,onClick:copy},i.copy):null,
+    title.trim()&&body.trim()?h('a',{href:url.href,target:'_blank',rel:'noopener noreferrer',style:{...button,textDecoration:'none'}},i.open):h('button',{type:'button',style:button,disabled:true},i.open)));
+ }
  function briefSelection(state, routes){
   if(!Object.values(routes).some(route=>route?.model))return null;
   const catalog=catalogModels(state.catalog), match=route=>catalog.some(model=>model.provider===route?.provider&&model.id===route?.model&&(route.reasoningEffort===undefined||model.reasoning?.efforts?.some(effort=>effort.id===route.reasoningEffort)));
@@ -600,8 +645,8 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   if(!routeKeys.every(key=>match(picked[key])))throw Error('missing-route');
   return serializeSelection({mode:'chain',lead:picked.lead,roles:picked});
  }
- function Brief({t,lang,state,hasContext,canSubmit,onClose,onInsert,api}){
-  const [v,setV]=useState({goal:'',context:'',done:'',limits:'',minutes:'',rounds:'',mode:'execute',publishPlan:false}),[routes,setRoutes]=useState({}),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+ function Brief({t,lang,state,hasContext,canSubmit,onClose,onInsert,onIssue,initial,initialRoutes,api}){
+  const [v,setV]=useState(initial??{goal:'',context:'',done:'',limits:'',minutes:'',rounds:'',mode:'execute',publishPlan:false}),[routes,setRoutes]=useState(initialRoutes??{}),[error,setError]=useState(''),[busy,setBusy]=useState(false);
   const [style,setStyle]=useState(null),[styleFailed,setStyleFailed]=useState(false),[savingStyle,setSavingStyle]=useState(false);
   const plan=briefPlan[lang==='ru'?'ru':'en'];
   const inFlight=useRef(false);
@@ -641,7 +686,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   const enabled=(v.goal.trim()||hasContext)&&number(v.minutes)&&number(v.rounds)&&!(v.mode==='plan'&&v.rounds)&&(typeof api!=='function'||style||styleFailed);
   const insert=async submit=>{if(inFlight.current||styleWrite.current||!enabled||(submit&&!canSubmit))return;inFlight.current=true;setBusy(true);setError('');try{
    const selection=editable?briefSelection(state,routes):null;
-   await onInsert(formatBrief({...v,simpleReplies:style?.preferences?.simpleReplies===true},lang),selection,submit);
+   await onInsert(formatBrief({...v,simpleReplies:style?.preferences?.simpleReplies===true},lang),selection,submit,v);
    onClose();
   }catch(cause){setError(cause?.code==='draft-changed'?t.draftChanged:cause?.code==='submit-unavailable'?t.briefSubmitUnavailable:t.agentLoadFailed);}finally{inFlight.current=false;setBusy(false);}};
   return h(Modal,{title:t.brief,onClose:()=>{if(!inFlight.current)onClose();}},h('p',null,t.briefDeliveryHint),h('p',null,t.inferBrief),
@@ -659,6 +704,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    error?h('p',{role:'alert'},error):!canSubmit?h('p',{style:{fontSize:12,opacity:.75}},t.briefSubmitUnavailable):null,
    h('div',{style:{display:'flex',justifyContent:'flex-end',flexWrap:'wrap',gap:8,marginTop:16}},
     h('button',{type:'button',style:button,onClick:onClose,disabled:busy},t.cancel),
+    onIssue?h('button',{type:'button',style:{...button,marginInlineEnd:'auto'},disabled:!v.goal.trim()||busy,onClick:()=>onIssue(v,routes)},t.suggestion):null,
     h('button',{type:'button',style:button,disabled:!enabled||busy||savingStyle,onClick:()=>insert(false)},t.insert),
     h('button',{type:'button',style:button,disabled:!enabled||!canSubmit||busy||savingStyle,onClick:()=>insert(true)},busy?t.pending:v.mode==='plan'?t.briefSendPlan:t.execute)));
  }
@@ -666,6 +712,8 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   const [data,setData]=useState(null),[error,setError]=useState(false),[busy,setBusy]=useState(false),[dialog,setDialog]=useState(''),[notice,setNotice]=useState(''),[chainState,setChainState]=useState(null),[chainError,setChainError]=useState(''),[,tick]=useState(0);
   const [stageChain,setStageChain]=useState(null);
   const [stageNotices,setStageNotices]=useState(readStageNotices),[stageNotice,setStageNotice]=useState(null);
+  const [proposal,setProposal]=useState(null);
+  const lastBrief=useRef(null);
   const stageNoticeEnabled=useRef(stageNotices);
   stageNoticeEnabled.current=stageNotices;
   const saveStageNotices=enabled=>{
@@ -682,6 +730,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    const poll=async()=>{await load();if(!closed)timer=setTimeout(poll,5000);};refresh.current=load;void poll();const clock=setInterval(()=>tick(x=>x+1),1000);
    return()=>{closed=true;++generation.current;clearTimeout(timer);clearInterval(clock);for(const c of controllers)c.abort();refresh.current=null;};
   },[sessionId]);
+  useEffect(()=>{setProposal(null);lastBrief.current=null;},[sessionId]);
   const age=performance.now()-anchor.current,fresh=data?.sessionId===sessionId&&!error&&age<=15000;
   const lang=language(fresh?data.preferences?.language:'auto'),t=labels[lang],prefs=fresh?data.preferences:{showProgress:true,showBudget:true,showTiming:true,appearance:'balanced'},mode=appearance(prefs.appearance);
   const b=fresh?data.budget:null;
@@ -735,6 +784,10 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   const openAgentSettings=async dialog=>{const gen=generation.current,openedSession=sessionId;setChainError('');setChainState(null);setDialog(dialog);if(typeof chainApi!=='function'){setChainError(t.capabilityMissing);return;}try{const r=await chainApi('state',{sessionId:sessionId??undefined});if(gen!==generation.current||openedSession!==sessionId)return;if(!r?.ok)throw Error();setChainState(r.value);}catch{if(gen===generation.current&&openedSession===sessionId)setChainError(t.agentLoadFailed);}};
   const settingsNavigation=h(SettingsPages,{t,page:dialog,onSelect:page=>page==='agents'?openAgentSettings(page):setDialog(page)});
   const helpButton=h('button',{type:'button',style:{...button,borderRadius:'50%',width:'var(--task-help-size,29px)',height:'var(--task-help-size,29px)',padding:0,fontWeight:700,fontSize:15},'aria-label':t.help,'aria-haspopup':'dialog',title:t.help,onClick:()=>setDialog('help')},'?');
+  const openIssue=(task,back=null)=>{
+   setProposal({initial:issueDraft(task,lang,t,{mode,showPercent:prefs.showPercent!==false,progress:fresh?data.progress:null}),back});
+   setDialog('issue');
+  };
   const taskActions=h('div',{className:'task-panel-actions',style:main?undefined:{marginTop:0}},
    actionGroup('work',t.actionGroups.work,
     actionButton('brief',t.brief,t.brief,{onClick:()=>{draft.current=inputActions?.captureInsertion();return openAgentSettings('brief');}}),
@@ -746,7 +799,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
     actionButton('stages',t.detailsButton,t.details,{'aria-haspopup':'dialog',onClick:()=>setDialog('details')})):null,
    actionGroup('tools',t.actionGroups.tools,
     actionButton('settings',t.settings,t.settings,{disabled:busy,onClick:()=>setDialog('settings')}),
-    helpButton,h('a',{href:suggestionUrl,target:'_blank',rel:'noopener noreferrer','data-task-action':'suggestion','aria-label':t.suggestion,title:t.suggestion,style:{...toolbarButton,textDecoration:'none'}},toolbarIcon('suggestion'),t.suggestion)));
+    helpButton,actionButton('suggestion',t.suggestion,t.suggestion,{'aria-haspopup':'dialog',onClick:()=>openIssue(lastBrief.current?.sessionId===sessionId?lastBrief.current?.task:null)})));
   return h('section',{'data-task-panel':true,'data-appearance':mode,'data-time-tone':reserve.kind,'aria-label':t.panel,style:{boxSizing:'border-box',width:'calc(100% - 2 * var(--dsh-composer-side-clearance,16px))',maxWidth:'var(--dsh-composer-card-max-width,952px)',margin:'6px auto',border:'1px solid #8884',borderRadius:12,background:'color-mix(in srgb,currentColor 3%,transparent)',font:'inherit',color:'inherit'}},
    h('style',null,'[data-task-panel]{--task-panel-time-color:light-dark(#475569,#cbd5e1);padding:10px 12px;font-size:13px}[data-task-panel][data-time-tone="healthy"]{--task-panel-time-color:light-dark(#15803d,#86efac)}[data-task-panel][data-time-tone="warning"]{--task-panel-time-color:light-dark(#a16207,#fde68a)}[data-task-panel][data-time-tone="critical"],[data-task-panel][data-time-tone="exhausted"]{--task-panel-time-color:light-dark(#b91c1c,#fca5a5)}[data-task-panel] .task-panel-stack{display:grid;gap:10px}[data-task-panel] .task-panel-time-block{min-width:0}[data-task-panel] .task-panel-resources{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}[data-task-panel] .task-panel-time-value{font-size:18px;font-variant-numeric:tabular-nums}[data-task-panel] .task-panel-actions{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}[data-task-panel] .task-panel-readiness{min-width:0}[data-task-panel] .task-panel-meter{height:8px;border-radius:4px;margin-top:3px;background:#8883}[data-task-panel][data-appearance="compact"]{padding:6px 8px;font-size:12px}[data-task-panel][data-appearance="compact"] .task-panel-resources{gap:7px}[data-task-panel][data-appearance="compact"] .task-panel-meter{height:6px}@media(max-width:320px){[data-task-panel]{width:calc(100% - 12px);padding:6px}[data-task-panel] .task-panel-resources{display:grid;grid-template-columns:1fr}[data-task-panel] .task-panel-time-value{font-size:17px}}'),
    h('style',null,stageShineCss),
@@ -756,12 +809,13 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    prefs.showBudget&&b?.deferred?h('div',{role:'status',style:{fontSize:12,marginTop:8,paddingTop:8,borderTop:'1px solid #8883',overflowWrap:'anywhere'}},h('strong',null,t.deferred+': '),t.deferredStatus+': '+deferredStatus(b.deferred.status,t)+' · '+deferredAdditions(b.deferred.additions,t)+(b.deferred.resumeAfter?' · '+t.resumeAfter:'')+(b.deferred.message?' · '+b.deferred.message:'')):null,
    error?h('div',{role:'status',style:{fontSize:12,marginTop:6}},t.connection):null,sessionId&&!data&&!error?h('div',{style:{fontSize:12,marginTop:6}},t.loading):null,notice?h('div',{role:'status',style:{fontSize:12,marginTop:6}},notice):null,
    dialog==='help'?h(PanelHelp,{t,onClose:()=>setDialog('')}):null,
+   dialog==='issue'&&proposal?h(IssueProposal,{...proposal,t,lang,onClose:()=>{setDialog(proposal.back?'brief':'');if(!proposal.back)setProposal(null);}}):null,
    hasProgress&&(dialog==='legend'||dialog==='details')?h(ProgressDialog,{...progressProps,kind:dialog,onClose:()=>setDialog('')}):null,
    dialog==='settings'?(fresh?h(Settings,{data,t,navigation:settingsNavigation,onClose:()=>setDialog(''),onSave:async(changes,expectedRevision)=>{const gen=generation.current;const r=await api('settings',{changes,expectedRevision});if(gen!==generation.current)return false;if(!r.ok)throw Error();await refresh.current?.();return true;}}):h(Modal,{title:t.settings,onClose:()=>setDialog('')},settingsNavigation,h('p',{role:'status'},error?t.connection:t.loading))):null,
    dialog==='budget-menu'&&fresh?h(LimitsMenu,{budget:b,t,onClose:()=>setDialog(''),onAdd:()=>setDialog('defer'),onAdjust:()=>setDialog('limits'),onReset:()=>budgetAction('reset'),onCancelDeferred:()=>budgetAction('cancelDeferred',{pendingId:b?.deferred?.pendingId})}):null,
    dialog==='limits'&&fresh?h(Limits,{budget:b,t,onClose:()=>setDialog(''),onApply:limits=>budgetAction('adjust',limits)}):null,
    dialog==='defer'&&fresh?h(DeferredBudget,{defaults:b?.actions?.defer?.defaults,canResumeAfter:b?.canResumeAfter===true,t,onClose:()=>setDialog(''),onApply:additions=>budgetAction('defer',additions)}):null,
-   dialog==='brief'?h(Brief,{t,lang,api,state:chainState,canSubmit:briefCanSubmit,hasContext:!!zoneInput?.draft?.trim()||!!chainState?.current?.locked,onClose:()=>{draft.current=null;setDialog('');},onInsert:async(text,selection,submit)=>{
+   dialog==='brief'?h(Brief,{t,lang,api,state:chainState,initial:proposal?.back?.task,initialRoutes:proposal?.back?.routes,canSubmit:briefCanSubmit,hasContext:!!zoneInput?.draft?.trim()||!!chainState?.current?.locked,onIssue:(task,routes)=>openIssue(task,{task,routes}),onClose:()=>{draft.current=null;setProposal(null);setDialog('');},onInsert:async(text,selection,submit,task)=>{
     const changed=()=>Object.assign(Error('Draft changed'),{code:'draft-changed'});
     const start=draft.current,gen=generation.current;
     if(submit&&!briefCanSubmit)throw Object.assign(Error('Submission unavailable'),{code:'submit-unavailable'});
@@ -771,6 +825,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
      if(!r?.ok)throw Error('Role selection could not be saved');
     }
     if(gen!==generation.current||draft.current!==start||!insert(zoneInput?.draft?.trim()?'\n\n'+text:text))throw changed();
+    lastBrief.current={sessionId,task};
     if(submit)inputActions.submit();
    }}):null,
    dialog==='alerts'?h(Alerts,{t,sessionId,stageNotices,onStageNoticesChange:saveStageNotices,navigation:settingsNavigation,onClose:()=>setDialog('')}):null,
@@ -819,5 +874,5 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
     inject:()=>({statusStore:ready.uiSession.sessionStatus,t:labels[language('auto')],titleOf,openQuestion})},QuickQuestionNotice));
   });
  }
- return {inject:['slots','connection'],apply,TaskPanel,Progress,ProgressDialog,SubagentRoutes,Settings,SettingsPages,Limits,LimitsMenu,DeferredBudget,ChainEditor,Alerts,Brief,PanelHelp,QuickQuestionNotice,answerQuickQuestion,formatBrief,briefSelection,catalogModels,chainRecommendations,serializeSelection,duration,language,appearance,timeReserve,labels,observeStageTransitions};
+ return {inject:['slots','connection'],apply,TaskPanel,Progress,ProgressDialog,SubagentRoutes,Settings,SettingsPages,Limits,LimitsMenu,DeferredBudget,ChainEditor,Alerts,Brief,IssueProposal,PanelHelp,QuickQuestionNotice,answerQuickQuestion,formatBrief,briefSelection,catalogModels,chainRecommendations,serializeSelection,duration,language,appearance,timeReserve,labels,observeStageTransitions};
 }});

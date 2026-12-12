@@ -10,7 +10,7 @@ function fixture({confirm=true,transport=async()=>({ok:true,value:{applied:true}
  const defaults={sessionId:'s1',progress:{available:false},budget:null,preferences:{showProgress:true,showBudget:true,showTiming:true,budgetAdapterId:'',language:'en'},adapters:[],settingsRevision:null};
  states[0]=snapshot??defaults;
  const React={Fragment:'fragment',createElement:(type,props,...children)=>({type,props:props??{},children}),useState:initial=>{const i=si++;if(!(i in states))states[i]=typeof initial==='function'?initial():initial;return [states[i],v=>states[i]=typeof v==='function'?v(states[i]):v];},useRef:initial=>{const i=ri++;return refs[i]??(refs[i]={current:initial});},useEffect:()=>{}};
- const context={Notification:notification,document:documentLanguage?{documentElement:{lang:documentLanguage}}:undefined,window:{isSecureContext:secureContext,__dshTaskReminder:reminder,confirm:()=>{confirms++;return confirm;},__ModuleLoader__:{load:entry=>{assert.equal(entry.id,'@local/task-panel');exported=entry.factory(()=>React);}}},navigator:{language:'en'},performance:{now:()=>1000},crypto:cryptoValue,AbortController,setTimeout,clearTimeout,setInterval,clearInterval};
+ const context={URL,Notification:notification,document:documentLanguage?{documentElement:{lang:documentLanguage}}:undefined,window:{isSecureContext:secureContext,__dshTaskReminder:reminder,confirm:()=>{confirms++;return confirm;},__ModuleLoader__:{load:entry=>{assert.equal(entry.id,'@local/task-panel');exported=entry.factory(()=>React);}}},navigator:{language:'en'},performance:{now:()=>1000},crypto:cryptoValue,AbortController,setTimeout,clearTimeout,setInterval,clearInterval};
  vm.runInNewContext(code,context);
  const api=async(endpoint,payload)=>{calls.push({endpoint,payload});return transport(endpoint,payload);};
  const render=(props={})=>{si=0;ri=0;return exported.TaskPanel({sessionId:'s1',api,...props});};
@@ -61,17 +61,55 @@ test('the progress timestamp sits in the panel header, even when the timer is hi
  assert(!timestamp(header(f.render())));
 });
 
-test('the installed version and a GitHub suggestion form are available before the first turn',()=>{
+test('a blank chat can open a suggestion preview before the first turn',()=>{
  const f=fixture(),tree=f.render();
  const version=f.find(tree,x=>x.props?.['data-task-panel-version']);
  assert.equal(version?.children[0],`v${installedVersion}`);
- const link=f.find(tree,x=>x.type==='a'&&x.children.includes('Suggest a change'));
- assert(link);
+ const action=f.find(tree,x=>x.type==='button'&&x.children.includes('Suggest a change'));
+ assert.equal(action.props['aria-haspopup'],'dialog');
+ action.props.onClick();
+ const preview=f.find(f.render(),x=>x.type===f.api.IssueProposal);
+ assert(preview);
+ assert.equal(preview.props.initial.title,'');
+ assert.match(preview.props.initial.body,/Technical details.*Panel version/s);
+ assert.equal(f.calls.length,0);
+});
+test('an issue from the task form fills title and description and only opens a draft',async()=>{
+ const snapshot=budgetSnapshot();
+ snapshot.progress={available:true,total:3,accepted:1,scopeSource:'private/PLAN.md',stages:[]};
+ const f=fixture({snapshot});
+ await f.find(f.render(),x=>x.type==='button'&&x.children.includes('Prepare task request')).props.onClick();
+ const brief=f.find(f.render(),x=>x.type===f.api.Brief);
+ const task={goal:'Fix the display\nReproduce at 400 px.',context:'Open an existing task.',done:'The buttons fit in one row.',limits:'Keep the shortcuts.',mode:'execute'};
+ brief.props.onIssue(task,{});
+ const proposal=f.find(f.render(),x=>x.type===f.api.IssueProposal);
+ assert.equal(proposal.props.initial.title,'Fix the display');
+ for(const field of Object.values(task).slice(0,4))assert(proposal.props.initial.body.includes(field));
+ assert(!proposal.props.initial.body.includes('private/PLAN.md'));
+ const dialogFixture=fixture();
+ dialogFixture.states.length=0;
+ const dialog=dialogFixture.api.IssueProposal(proposal.props);
+ const link=dialogFixture.find(dialog,x=>x.type==='a');
  const url=new URL(link.props.href);
  assert.equal(url.origin,'https://github.com');
  assert.equal(url.pathname,'/shumkiiv/EasyTask/issues/new');
- assert.equal(url.searchParams.get('template'),'suggestion.yml');
+ assert.equal(url.searchParams.get('title'),'Fix the display');
+ assert.equal(url.searchParams.get('body'),proposal.props.initial.body);
  assert.equal(link.props.rel,'noopener noreferrer');
+ proposal.props.onClose();
+ assert.equal(f.find(f.render(),x=>x.type===f.api.Brief).props.initial,task);
+ assert.equal(f.calls.length,0);
+});
+test('a long issue description stays intact and can be copied without an oversized URL',()=>{
+ const f=fixture();
+ f.states.length=0;
+ const body='Подробный сценарий\n'.repeat(1000);
+ const preview=f.api.IssueProposal({initial:{title:'Сценарий',body},t:f.api.labels.ru,lang:'ru'});
+ assert.equal(f.find(preview,x=>x.type==='textarea').props.value,body);
+ assert(f.find(preview,x=>x.type==='button'&&x.children.includes('Скопировать описание')));
+ const url=new URL(f.find(preview,x=>x.type==='a').props.href);
+ assert.equal(url.searchParams.get('title'),'Сценарий');
+ assert.equal(url.searchParams.get('body'),null);
 });
 
 test('each stage bar shows its evidence-based percentage, fixed status percentage, or unknown',()=>{
