@@ -93,15 +93,19 @@ test('goal stop notices follow transitions of the same armed goal',()=>{
  observe(goal(3,'paused','disarmed','other'));
  assert.deepEqual(events,[['goalInactive',2],['goalBlocked',4],['goalPaused',3]]);
 });
-test('an issue from the task form fills title and description and only opens a draft',async()=>{
+test('the toolbar prepares an issue from the latest formulated task without submitting to GitHub',async()=>{
  const snapshot=budgetSnapshot();
  snapshot.progress={available:true,total:3,accepted:1,scopeSource:'private/PLAN.md',stages:[]};
  const f=fixture({snapshot});
- await f.find(f.render(),x=>x.type==='button'&&x.children.includes('Prepare task request')).props.onClick();
- const brief=f.find(f.render(),x=>x.type===f.api.Brief);
+ const props={input:{draft:'',phase:'plain'},inputActions:{captureInsertion:()=>({start:0,end:0,draftRev:1}),insertText:()=>true,persistDraft:()=>{}}};
+ await f.find(f.render(props),x=>x.type==='button'&&x.children.includes('Prepare task request')).props.onClick();
+ const brief=f.find(f.render(props),x=>x.type===f.api.Brief);
  const task={goal:'Fix the display\nReproduce at 400 px.',context:'Open an existing task.',done:'The buttons fit in one row.',limits:'Keep the shortcuts.',mode:'execute'};
- brief.props.onIssue(task,{});
- const proposal=f.find(f.render(),x=>x.type===f.api.IssueProposal);
+ assert.equal(brief.props.onIssue,undefined);
+ await brief.props.onInsert('Prepared text',null,false,task);
+ brief.props.onClose();
+ f.find(f.render(props),x=>x.type==='button'&&x.children.includes('Suggest a change')).props.onClick();
+ const proposal=f.find(f.render(props),x=>x.type===f.api.IssueProposal);
  assert.equal(proposal.props.initial.title,'Fix the display');
  for(const field of Object.values(task).slice(0,4))assert(proposal.props.initial.body.includes(field));
  assert(!proposal.props.initial.body.includes('private/PLAN.md'));
@@ -116,7 +120,7 @@ test('an issue from the task form fills title and description and only opens a d
  assert.equal(url.searchParams.get('body'),proposal.props.initial.body);
  assert.equal(link.props.rel,'noopener noreferrer');
  proposal.props.onClose();
- assert.equal(f.find(f.render(),x=>x.type===f.api.Brief).props.initial,task);
+ assert.equal(f.find(f.render(props),x=>x.type===f.api.Brief),null);
  assert.equal(f.calls.length,0);
 });
 test('a long issue description stays intact and can be copied without an oversized URL',()=>{
@@ -673,6 +677,58 @@ test('explicit execution saves roles, inserts the draft and submits exactly once
  assert.deepEqual(events,['roles','insert','persist','submit','insert','persist']);
 });
 
+test('a chat draft fills the task fields and is replaced once without losing separate attachments',async()=>{
+ const f=fixture(), source='Исправь панель в браузере. Готово, когда кнопки помещаются в строку. Не меняй API.';
+ let value=source, version=1, submitted=0, persisted=0;
+ const attachments=['demo.png'];
+ const inputActions={
+  captureInsertion:()=>({start:5,end:5,draftRev:version}),
+  insertText:(text,span)=>{
+   assert.equal(span.draftRev,version);
+   assert.equal(span.start,0);
+   assert.equal(span.end,value.length);
+   value=text;version++;
+   return true;
+  },
+  persistDraft:()=>persisted++,
+  submit:()=>submitted++,
+ };
+ const props=()=>({inputActions,input:{draft:value,draftRev:version,phase:'plain',attachmentIds:attachments},getWorkspaceTitle:()=> 'Core'});
+ const open=async()=>{await f.find(f.render(props()),x=>x.type==='button'&&x.children.includes('Prepare task request')).props.onClick();return f.find(f.render(props()),x=>x.type===f.api.Brief);};
+ const first=await open();
+ assert.equal(first.props.initial.goal,'Исправь панель в браузере.');
+ assert.equal(first.props.initial.context,'Workspace: Core');
+ assert.equal(first.props.initial.done,'кнопки помещаются в строку.');
+ assert.equal(first.props.initial.limits,'Не меняй API.');
+ first.props.onClose();
+ assert.equal(value,source);
+ assert.equal(persisted,0);
+ const second=await open();
+ const text=f.api.formatBrief(second.props.initial,'ru');
+ await second.props.onInsert(text,null,false,second.props.initial);
+ second.props.onClose();
+ assert.equal(value,text);
+ assert.equal(value.split('Исправь панель в браузере.').length,2);
+ const reopened=await open();
+ assert.equal(reopened.props.initial.goal,first.props.initial.goal);
+ assert.equal(reopened.props.initial.done,first.props.initial.done);
+ await reopened.props.onInsert(text,null,true,reopened.props.initial);
+ assert.equal(persisted,2);
+ assert.equal(submitted,1);
+ assert.deepEqual(attachments,['demo.png']);
+});
+
+test('changing the chat draft while the form is open prevents replacement of the new text',async()=>{
+ const f=fixture();
+ let revision=1;
+ const actions={captureInsertion:()=>({start:0,end:0,draftRev:revision}),insertText:()=>assert.fail('stale draft must not be changed'),persistDraft:()=>assert.fail('stale draft must not be persisted')};
+ const props={inputActions:actions,input:{draft:'Original text',draftRev:revision,phase:'plain'}};
+ await f.find(f.render(props),x=>x.type==='button'&&x.children.includes('Prepare task request')).props.onClick();
+ const brief=f.find(f.render(props),x=>x.type===f.api.Brief);
+ revision++;
+ await assert.rejects(brief.props.onInsert('Prepared text',null,false),{code:'draft-changed'});
+});
+
 test('brief exposes separate execute and draft actions', async()=>{
  const f=fixture(), t=f.api.labels.en, actions=[];
  f.states.length=0;
@@ -774,7 +830,7 @@ test('progress numbering starts at one in the summary, bars, tooltips and detail
  assert(bars.every((bar,i)=>bar.children[1].children.includes(i+1)));
  assert.match(bars[8].props.title,/^Stage 9\. Rollout/);
  const details=f.api.ProgressDialog({kind:'details',value:sample(Array.from({length:9},(_,i)=>String(i))),t});
- assert(f.find(details,x=>x.type==='strong'&&x.children.includes('Stage 9. Rollout')));
+ assert(f.find(details,x=>x.type==='th'&&x.props.scope==='row'&&x.props.style.fontWeight===400&&x.children.includes('Stage 9. Rollout')));
  assert(f.find(details,x=>x.type==='div'&&x.children.includes('Outside scope')));
  const named=JSON.stringify(f.api.Progress({value:sample(['prepare','release']),t}));
  assert(named.includes('Stages 1–2 · Total: 2 · Accepted: 0'));
