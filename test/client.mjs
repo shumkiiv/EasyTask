@@ -21,6 +21,23 @@ function budgetSnapshot(){return {sessionId:'s1',progress:{available:false},pref
 function deferredSnapshot(){const s=budgetSnapshot();s.requestTiming={running:true,elapsedSeconds:4};s.budget={...s.budget,paused:false,canAdjust:false,canDefer:true,canCancelDeferred:true,canResumeAfter:true,actions:{...s.budget.actions,defer:{label:'Add after current step',confirmation:'Confirm deferred budget',defaults:{seconds:1800,cycles:0}},cancelDeferred:{label:'Cancel deferred budget',confirmation:'Confirm cancellation'}},deferred:{pendingId:'pending-a',status:'waiting',additions:{seconds:28800,cycles:10},resumeAfter:false,message:'Awaiting current step'}};return s;}
 function openLimits(f){f.find(f.render(),x=>x.type==='button'&&x.children.includes('Limits')).props.onClick();return f.find(f.render(),x=>x.type===f.api.LimitsMenu);}
 
+test('main actions keep their labels and each has a distinct decorative icon',()=>{
+ const snapshot=budgetSnapshot();
+ snapshot.progress={available:true,total:1,accepted:0,stages:[{id:'one',title:'Review',status:'planned'}]};
+ const f=fixture({snapshot}),t=f.api.labels.en,tree=f.render();
+ const icons=[];
+ for(const label of [t.brief,t.sync,t.settings,t.limitsMenu,t.suggestion]){
+  const action=f.find(tree,x=>['a','button'].includes(x.type)&&x.children.includes(label));
+  assert(action,`Missing action ${label}`);
+  const icon=f.find(action,x=>x.props?.['data-task-action-icon']);
+  assert.equal(icon?.props?.['aria-hidden'],true,`${label} must have a decorative icon`);
+  icons.push(icon.children[0]);
+ }
+ assert.equal(new Set(icons).size,icons.length);
+ const help=f.find(tree,x=>x.type==='button'&&x.props?.['aria-label']===t.help);
+ assert(help?.children.includes('?'));
+});
+
 test('the progress timestamp sits in the panel header, even when the timer is hidden',()=>{
  const snapshot=budgetSnapshot();
  snapshot.budget={disabledReason:'unbound'};
