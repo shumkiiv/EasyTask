@@ -86,6 +86,16 @@ test('each stage bar shows its evidence-based percentage, fixed status percentag
  assert(!JSON.stringify(planned).includes('"–"'));
 });
 
+test('a working stage with no estimate has a bright dash without a badge',()=>{
+ const f=fixture(),t=f.api.labels.ru;
+ const value={available:true,total:1,accepted:0,stages:[{id:'one',title:'Проверка',status:'in_progress'}]};
+ const tree=f.api.Progress({value,t,running:true,activeStageIds:['one']});
+ const segment=f.find(tree,x=>x.props?.['data-task-stage-active']===true);
+ const dash=f.find(segment,x=>x.type==='span'&&x.children.includes('—'));
+ assert.equal(dash.props.style.color,'#ffe66d');
+ assert.equal(dash.props.style.background,undefined);
+});
+
 test('stage percentages can be turned off without hiding stage statuses',async()=>{
  const f=fixture(),t=f.api.labels.en,snapshot=budgetSnapshot();
  const value={available:true,total:1,accepted:1,stages:[{id:'one',title:'Review',status:'accepted'}]};
