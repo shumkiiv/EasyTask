@@ -18,9 +18,32 @@ test('a blank chat can read and persist the simple replies preference', async ()
   assert.equal((await handleRpc(restarted, 'preferences', {}, {principal:{kind:'agent'}})).ok, false);
   assert.equal((await handleRpc(restarted, 'settings', {expectedRevision:saved.value.revision,changes:{simpleReplies:'true'}}, owner)).ok, false);
 });
-import {mkdtemp, mkdir, readFile, writeFile} from 'node:fs/promises';
+import {mkdtemp, mkdir, readFile, realpath, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+
+test('a fresh current report shows its only working stage even without an explicit mark', async () => {
+  const cwd = await realpath(process.cwd());
+  const stateDir = await mkdtemp(join(tmpdir(), 'easytask-fresh-focus-'));
+  const session = {id:'root-fresh',header:{cwd,origin:'root'},seq:1};
+  const agent = {id:session.id,session,status:'running'};
+  let turn = 10;
+  let events = [{type:'turn/start',seq:turn,time:Date.now()-10000}];
+  const query = {listEvents:async()=>events,readEvent:async()=>({target:{data:{reason:{kind:'completed'}}}})};
+  const ctx = {agents:{get:()=>agent,turnBoundaryOf:()=>({openTurnStartSeq:turn,lastTurn:1})},get:key=>key==='sessionQuery'?query:undefined};
+  const panel = createTaskPanel(ctx,{stateDir});
+  await panel.progress.report({taskId:session.id,cwd,input:{title:'Plan',scopeSource:'package.json',expectedRevision:null,stages:[{id:'one',title:'Work',status:'in_progress',estimatePercent:40,evidence:[]}]}});
+  const current = await panel.snapshot(session.id);
+  assert.deepEqual(current.activeStages,['one']);
+  assert.deepEqual(current.activeStageEstimates,{one:40});
+  await panel.markStage({sessionId:session.id,stageIds:[]});
+  assert.deepEqual((await panel.snapshot(session.id)).activeStages,[]);
+  turn++;
+  session.seq++;
+  events=[{type:'turn/start',seq:turn,time:Date.parse(current.progress.updatedAt)+1}];
+  await new Promise(resolve=>setTimeout(resolve,5));
+  assert.deepEqual((await panel.snapshot(session.id)).activeStages,[]);
+});
 
 function context() {
   const session = {id: 'root-1', header: {cwd: process.cwd(), origin: 'root'}};
