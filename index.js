@@ -83,9 +83,11 @@ export function createTaskPanel(ctx, config = {}) {
   const serviceFor = adapter => adapter ? ctx.get?.(adapter.service, false) ?? ctx[adapter.service] : null;
   const turnFor = session => ctx.agents?.turnBoundaryOf?.(session)?.openTurnStartSeq;
   const goalState = agent => {
-    if (!agent || typeof ctx.goals?.get !== 'function') return undefined;
+    if (!agent) return undefined;
     try {
-      const goal = ctx.goals.get(agent);
+      const goals = typeof ctx.get === 'function' ? ctx.get('goals') : ctx.goals;
+      if (typeof goals?.get !== 'function') return undefined;
+      const goal = goals.get(agent);
       if (!goal) return null;
       return {id:goal.id,revision:goal.revision,phase:goal.phase,activation:goal.activation};
     } catch { return undefined; }
