@@ -86,6 +86,21 @@ test('a background question produces one desktop notification and an unread titl
  watcher.dispose();
 });
 
+test('a focused chat can show desktop questions even if an older reminder only advertises settings',()=>{
+ const notices=[];
+ class Notification {
+  static permission='granted';
+  constructor(title,options){notices.push({title,options});}
+ }
+ const f=fixture({notification:Notification,browserDocument:{title:'Harness',hidden:false,hasFocus:()=>true,addEventListener(){},removeEventListener(){}},
+  reminder:{notificationEvents:()=>({waiting:{desktop:true}})},browserFeatures:{addEventListener(){},removeEventListener(){}}});
+ const question={pendingInteraction:{key:'focused',kind:'question',questions:[{question:'Choose a format'}]}};
+ const watcher=f.api.watchQuestionAlerts({statusStore:{getSnapshot:()=>new Map([['s1',question]])},titleOf:()=> 'Core',t:f.api.labels.ru});
+ assert.equal(notices.length,1);
+ assert.equal(notices[0].options.body,'Choose a format');
+ watcher.dispose();
+});
+
 test('main actions keep their labels and each has a distinct decorative icon',()=>{
  const snapshot=budgetSnapshot();
  snapshot.progress={available:true,total:1,accepted:0,stages:[{id:'one',title:'Review',status:'planned'}]};
@@ -278,6 +293,11 @@ test('legend and stage details open distinct windows from their own group of but
  const group=id=>f.find(toolbar,x=>x.props?.['data-task-action-group']===id);
  const action=(tree,label)=>f.find(tree,x=>x.type==='button'&&x.props?.['aria-label']===label);
  assert(action(group('work'),t.brief));
+ const menu=f.find(toolbar,x=>x.props?.popover==='auto');
+ assert(menu);
+ assert(action(menu,t.settings));
+ assert(!action(menu,t.brief));
+ assert(!action(menu,t.sync));
  assert(action(group('tools'),t.settings));
  action(group('progress'),t.stageLegend).props.onClick();
  const legend=f.find(f.render(),x=>x.type===f.api.ProgressDialog);
@@ -340,7 +360,7 @@ test('an in-app question notice shows its context and sends a selected option im
  const popup=f.api.QuickQuestionNotice(props);
  assert.match(JSON.stringify(popup),/Harness test.*Deploy the sandbox build.*approved test data/);
  const action=f.find(popup,node=>node.type==='button'&&node.children?.includes('Wait'));
- assert(action); await action.props.onClick();
+ assert.equal(action.props.style.width,'100%'); await action.props.onClick();
  assert.deepEqual(JSON.parse(JSON.stringify(replies)),[{answers:[{id:'q',selected:['Wait']}]}]);
 });
 test('standalone view has no budget block or reset action',()=>{const f=fixture(),tree=f.render();assert(!f.find(tree,node=>node.props?.className==='task-panel-time-block'));assert(!f.find(tree,node=>node.type==='button'&&node.children?.includes('Limits')));});
