@@ -654,6 +654,28 @@ test('help opens from a blank chat, explains every stage status and closes witho
  assert.equal(f.calls.length,0);
 });
 
+test('stage notice settings follow another tab or panel on the same origin',()=>{
+ const values=new Map([['task-panel.stage-notices','on']]),listeners=new Map(),settings=[];
+ const f=fixture({browserFeatures:{
+  localStorage:{getItem:key=>values.get(key)??null},
+  addEventListener:(event,listener)=>listeners.set(event,listener),
+  removeEventListener:(event,listener)=>{if(listeners.get(event)===listener)listeners.delete(event);},
+ }});
+ const stop=f.api.watchStageNoticePreference(enabled=>settings.push(enabled));
+ values.set('task-panel.stage-notices','off');
+ listeners.get('storage')({type:'storage',key:'unrelated'});
+ assert.deepEqual(settings,[true]);
+ listeners.get('storage')({type:'storage',key:'task-panel.stage-notices'});
+ assert.deepEqual(settings,[true,false]);
+ values.set('task-panel.stage-notices','on');
+ listeners.get('task-panel.stage-notices')({type:'task-panel.stage-notices'});
+ values.clear();
+ listeners.get('storage')({type:'storage',key:null});
+ assert.deepEqual(settings,[true,false,true,false]);
+ stop();
+ assert.equal(listeners.size,0);
+});
+
 test('stage notices require fresh acceptance and the next stage actually starting',()=>{
  const f=fixture(),notices=[];
  const observe=f.api.observeStageTransitions((from,to)=>notices.push([from.title,to.title]));
