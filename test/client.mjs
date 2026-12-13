@@ -115,7 +115,7 @@ test('main actions keep their labels and each has a distinct decorative icon',()
  }
  assert.equal(new Set(icons).size,icons.length);
  const help=f.find(tree,x=>x.type==='button'&&x.props?.['aria-label']===t.help);
- assert(help?.children.includes('?'));
+ assert(f.find(help,node=>node.props?.['data-task-action-icon']==='help')?.children.includes('?'));
 });
 
 test('the progress timestamp sits in the panel header, even when the timer is hidden',()=>{
@@ -663,7 +663,7 @@ test('a blank chat shows the release and preparation controls before the first t
 test('help opens from a blank chat, explains every stage status and closes without an RPC',()=>{
  const f=fixture(),t=f.api.labels.en;
  const trigger=f.find(f.render(),x=>x.type==='button'&&x.props['aria-label']==='Task panel help');
- assert(trigger?.children.includes('?'));
+ assert(f.find(trigger,node=>node.props?.['data-task-action-icon']==='help')?.children.includes('?'));
  trigger.props.onClick();
  const opened=f.find(f.render(),x=>x.type===f.api.PanelHelp);
  assert(opened);
