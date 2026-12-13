@@ -57,7 +57,7 @@ test('owner routes reject agents while a panel without adapters remains usable',
   const denied = await handleRpc(panel, 'snapshot', {sessionId: 'root-1'}, {principal: {kind: 'agent'}});
   assert.equal(denied.ok, false); assert.equal(denied.error.code, 'forbidden');
   const value = await panel.snapshot('root-1'); assert.equal(value.adapters.length, 0); assert.equal(value.budget, null);
-  registerTaskPanelRoutes(ctx, panel); assert.equal(context.routes.size, 5);
+  registerTaskPanelRoutes(ctx, panel); assert.equal(context.routes.size, 6);
   const route = context.routes.get('/api/task-panel-v1/snapshot');
   const request = new Request('http://localhost/', {method: 'POST', body: JSON.stringify({type: 'client-request', rpcId: 'x', method: 'task-panel-v1/snapshot', payload: {sessionId: 'root-1'}})});
   assert.equal((await route.fetch(request)).status, 200);

@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readWorkReports} from '../lib/reports.js';
+import {createTaskPanel, handleRpc} from '../index.js';
+
+function history(count = 2) {
+ const events=[];
+ const finish=(type,turn,data={})=>events.push({seq:events.length+1,time:1700000000000+events.length*1000,type,data:{turn,...data}});
+ for(let turn=1;turn<=count;turn++){
+  finish('turn/start',turn);
+  finish('assistant/message',turn,{message:{role:'assistant',content:[{type:'text',text:'intermediate visible note'}]}});
+  finish('tool/result',turn,{message:{role:'tool',content:[{type:'text',text:'private tool output'}]}});
+  finish('assistant/message',turn,{message:{role:'assistant',content:[
+   {type:'thinking',thinking:'private reasoning'}, {type:'text',text:'## Work report '+turn+'\n\n- Checked the result.'}
+  ]}});
+  finish('turn/end',turn,{reason:{kind:turn===2?'error':'completed'}});
+ }
+ finish('turn/start',count+1);
+ finish('assistant/message',count+1,{message:{role:'assistant',content:[{type:'text',text:'unfinished work'}]}});
+ const requests=[];
+ return {events,requests,service:{
+  listEvents:async()=>events.map(({seq,time,type})=>({seq,time,type,surface:type==='assistant/message'?'shadowed':'current'})),
+  readEvent:async p=>{requests.push(p);return {target:events.find(row=>row.seq===p.seq)};},
+  filterEvents:async (_id,filters)=>{
+   const pattern=filters.find(filter=>filter.kind==='text').text.toLowerCase();
+   return events.filter(row=>row.type==='assistant/message'&&row.data.message.content.some(block=>block.text?.toLowerCase().includes(pattern)));
+  },
+ }};
+}
+
+test('work reports show final public text of completed turns, with stable newest-first pagination',async()=>{
+ const f=history(14),opts={sessionId:'chat-1'};
+ const first=await readWorkReports(f.service,opts);
+ assert.equal(first.items.length,12);
+ assert.equal(first.items[0].ordinal,14);
+ assert.match(first.items[0].text,/Work report 14/);
+ assert.equal(first.items[0].duration,4);
+ assert(first.nextBefore);
+ const older=await readWorkReports(f.service,{...opts,before:first.nextBefore});
+ assert.deepEqual(older.items.map(row=>[row.ordinal,row.status]),[[2,'error'],[1,'completed']]);
+ assert.equal(older.nextBefore,null);
+ assert.doesNotMatch(JSON.stringify([first,older]),/private|intermediate|unfinished/);
+ assert(f.requests.every(p=>p.sessionId==='chat-1'&&p.before===0&&p.after===0));
+});
+
+test('work report search matches only the selected final response and filters by local date bounds supplied by the caller',async()=>{
+ const f=history(),params={sessionId:'chat-1'};
+ assert.deepEqual((await readWorkReports(f.service,{...params,query:'intermediate'})).items,[]);
+ const search=await readWorkReports(f.service,{...params,query:'WORK REPORT 1'});
+ assert.deepEqual(search.items.map(row=>row.ordinal),[1]);
+ const byTime=await readWorkReports(f.service,{...params,from:search.items[0].time,to:search.items[0].time});
+ assert.deepEqual(byTime.items.map(row=>row.ordinal),[1]);
+});
+
+test('reports RPC is owner-only and validates pagination and date bounds',async()=>{
+ const f=history();
+ const panel=createTaskPanel({get:key=>key==='sessionQuery'?f.service:undefined});
+ const request={sessionId:'chat-1'};
+ assert.equal((await handleRpc(panel,'reports',request,{principal:{kind:'agent'}})).error.code,'forbidden');
+ const owner={principal:{kind:'owner'}};
+ assert.equal((await handleRpc(panel,'reports',{...request,before:0},owner)).error.code,'invalid-request');
+ assert.equal((await handleRpc(panel,'reports',{...request,from:100,to:99},owner)).error.code,'invalid-request');
+ assert.equal((await handleRpc(panel,'reports',request,owner)).value.items.length,2);
+});

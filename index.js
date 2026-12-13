@@ -5,6 +5,7 @@ import {boundedRead, createProgressStore, reportRevision, stateDirectory, STAGE_
 import {timingReader} from './lib/request-timing.js';
 import {createActivityStore, validStagePercent} from './lib/activity.js';
 import {registerContinuationCheck} from './lib/continuation.js';
+import {readWorkReports} from './lib/reports.js';
 
 export const name = 'task-panel';
 export const inject = ['agents', 'connection', 'webServer', 'sessionQuery', 'systemPrompt', 'tools'];
@@ -142,6 +143,13 @@ export function createTaskPanel(ctx, config = {}) {
     ]);
     return {sessionId, taskStarted, progress: ownProgress.available ? ownProgress : fallback ?? ownProgress, activeStages: active.stageIds, activeStageEstimates: active.stageEstimates, ...background, goal:sessionId===rootId?goalState(root.agent):undefined, activeTurn: boundary?.openTurnStartSeq ?? null, budget, requestTiming, preferences: saved.preferences, settingsRevision: saved.revision, adapters: adapters.map(({id, label}) => ({id, label})), ...(fallback ? {fallbackTaskProgress: fallback} : {})};
   }
+  async function reports({sessionId, before, from, to, query: rawQuery}) {
+    if (!validId(sessionId) || (before !== undefined && (!Number.isSafeInteger(before) || before <= 0))
+        || [from, to].some(value => value !== undefined && (!Number.isSafeInteger(value) || value < 0))
+        || (from !== undefined && to !== undefined && to < from)
+        || (rawQuery !== undefined && (typeof rawQuery !== 'string' || rawQuery.length > 200))) throw error('invalid-request');
+    return readWorkReports(ctx.get?.('sessionQuery'), {sessionId, before, from, to, query:rawQuery?.trim()});
+  }
   async function markStage({sessionId,stageIds,stageEstimates=[],expectedTurn,expectedRevision},fromAgentTool=false){
     if (!validId(sessionId) || !Array.isArray(stageIds) || stageIds.length > 64 ||
         stageIds.some(id=>typeof id!=='string') || new Set(stageIds).size !== stageIds.length) throw error('invalid-stage-list');
@@ -182,11 +190,11 @@ export function createTaskPanel(ctx, config = {}) {
       async execute(args,exec){const agent=exec?.agent;if(!agent?.session?.header)throw error('unknown-session');return text(await markStage({sessionId:agent.id,stageIds:args?.stageIds,stageEstimates:args?.stageEstimates},true));}});
     registration({name: 'report_task_progress', description: 'Save the full agreed stage list with project-relative evidence. Use mark_task_stage for current focus without rewriting progress.', parameters: {type: 'object', additionalProperties: false, properties: {title: {type: 'string'}, scopeSource: {type: 'string'}, basis: {type: 'string', enum: ['current', 'historical']}, expectedRevision: {type: ['string', 'null'], description: 'Use null for the first report. For updates, copy the exact r- revision returned by get_task_progress, including the prefix.'}, replaceStages: {type: 'boolean', description: 'Set only when the owner agreed to remove stages from the plan.'}, stages: {type: 'array', description: 'Complete list. Keep the saved status and evidence for unchanged stages.', minItems: 1, maxItems: 64, items: {type: 'object', additionalProperties: false, properties: {id: {type: 'string'}, title: {type: 'string'}, status: {type: 'string', enum: ['accepted', 'verification', 'in_progress', 'partial', 'planned', 'blocked', 'unknown']}, role: {type: 'string', enum: STAGE_ROLES, description: 'Responsible role in the active execution chain, when known.'}, note: {type: 'string', description: 'Short note, at most 800 UTF-8 bytes.'}, estimatePercent: {type: ['integer', 'null'], minimum: 0, maximum: 99, description: 'Optional estimate supported by verifiable completed substeps. Explain the basis in note. Use null to remove an estimate.'}, evidence: {type: 'array', description: 'Required array, use [] when there is no evidence.', maxItems: 3, items: {type: 'string'}}}, required: ['id', 'title', 'status', 'evidence']}}}, required: ['title', 'scopeSource', 'stages', 'expectedRevision']}, output: toolOutput, async execute(args, exec) { const {taskId, cwd} = execScope(ctx, exec, true); const input = args?.expectedRevision === 'null' ? {...args, expectedRevision: null} : args; return progressToolText(await progress.report({taskId, cwd, input})); }});
   }
-  return {snapshot, preferences: () => settings.get(adapterIds), saveSettings, budget, markStage, registerTools, progress, workingStageIds};
+  return {snapshot, reports, preferences: () => settings.get(adapterIds), saveSettings, budget, markStage, registerTools, progress, workingStageIds};
 }
 
 export function registerTaskPanelRoutes(ctx, panel) {
-  for (const endpoint of ['snapshot', 'settings', 'preferences', 'budget','activity']) ctx.effect(() => ctx.connection.fetch.register({path: `/api/task-panel-v1/${endpoint}`, methods: ['POST'], requestBody: 'buffered', fetch: async request => {
+  for (const endpoint of ['snapshot', 'reports', 'settings', 'preferences', 'budget','activity']) ctx.effect(() => ctx.connection.fetch.register({path: `/api/task-panel-v1/${endpoint}`, methods: ['POST'], requestBody: 'buffered', fetch: async request => {
     const raw = await request.text(); if (Buffer.byteLength(raw) > 16384) return new Response('Request too large', {status: 413}); let packet; try { packet = JSON.parse(raw); } catch { return new Response('Invalid JSON', {status: 400}); }
     if (packet.type !== 'client-request' || packet.method !== `task-panel-v1/${endpoint}` || typeof packet.rpcId !== 'string' || packet.rpcId.length > 128) return new Response('Invalid request', {status: 400});
     return Response.json({type: 'server-response', rpcId: packet.rpcId, result: await handleRpc(panel, endpoint, packet.payload, {principal: {kind: 'owner'}})}, {headers: {'cache-control': 'no-store'}});
@@ -198,6 +206,10 @@ export async function handleRpc(panel, endpoint, payload, peer) {
   if (endpoint === 'preferences') {
     try { return {ok: true, value: await panel.preferences()}; }
     catch (cause) { return {ok: false, error: {code: cause.code ?? 'task-panel-error', message: 'Could not load preferences.', details: {}}}; }
+  }
+  if (endpoint === 'reports') {
+    try { return {ok:true,value:await panel.reports(payload ?? {})}; }
+    catch (cause) { return {ok:false,error:{code:cause?.code??'reports-unavailable',message:'Could not load work reports.',details:{}}}; }
   }
   try { if (endpoint === 'snapshot' && validId(payload?.sessionId)) return {ok: true, value: await panel.snapshot(payload.sessionId)}; if (endpoint === 'settings') return {ok: true, value: await panel.saveSettings(payload)}; if (endpoint === 'budget') return {ok: true, value: await panel.budget(payload)}; if(endpoint==='activity'&&Number.isSafeInteger(payload?.expectedTurn)&&typeof payload?.expectedRevision==='string')return {ok:true,value:await panel.markStage(payload)}; throw error('invalid-request'); } catch (cause) { return {ok: false, error: {code: cause.code ?? 'task-panel-error', message: 'The panel action was not completed.', details: cause.details ?? {}}}; }
 }

@@ -5,21 +5,70 @@ import {readFile} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
 const code=await readFile(new URL('../client.js',import.meta.url),'utf8');
 const installedVersion=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8')).version;
-function fixture({confirm=true,transport=async()=>({ok:true,value:{applied:true}}),snapshot,cryptoValue={randomUUID},reminder,notification,secureContext=true,documentLanguage}={}){
+function fixture({confirm=true,transport=async()=>({ok:true,value:{applied:true}}),snapshot,cryptoValue={randomUUID},reminder,notification,secureContext=true,documentLanguage,browserDocument,browserFeatures}={}){
  let exported,si=0,ri=0,confirms=0;const states=[],refs=[],calls=[];
  const defaults={sessionId:'s1',progress:{available:false},budget:null,preferences:{showProgress:true,showBudget:true,showTiming:true,budgetAdapterId:'',language:'en'},adapters:[],settingsRevision:null};
  states[0]=snapshot??defaults;
  const React={Fragment:'fragment',createElement:(type,props,...children)=>({type,props:props??{},children}),useState:initial=>{const i=si++;if(!(i in states))states[i]=typeof initial==='function'?initial():initial;return [states[i],v=>states[i]=typeof v==='function'?v(states[i]):v];},useRef:initial=>{const i=ri++;return refs[i]??(refs[i]={current:initial});},useEffect:()=>{}};
- const context={URL,Notification:notification,document:documentLanguage?{documentElement:{lang:documentLanguage}}:undefined,window:{isSecureContext:secureContext,__dshTaskReminder:reminder,confirm:()=>{confirms++;return confirm;},__ModuleLoader__:{load:entry=>{assert.equal(entry.id,'@local/task-panel');exported=entry.factory(()=>React);}}},navigator:{language:'en'},performance:{now:()=>1000},crypto:cryptoValue,AbortController,setTimeout,clearTimeout,setInterval,clearInterval};
+ const context={URL,Notification:notification,document:browserDocument??(documentLanguage?{documentElement:{lang:documentLanguage}}:undefined),window:{isSecureContext:secureContext,__dshTaskReminder:reminder,confirm:()=>{confirms++;return confirm;},...browserFeatures,__ModuleLoader__:{load:entry=>{assert.equal(entry.id,'@local/task-panel');exported=entry.factory(()=>React);}}},navigator:{language:'en'},performance:{now:()=>1000},crypto:cryptoValue,AbortController,setTimeout,clearTimeout,setInterval,clearInterval};
  vm.runInNewContext(code,context);
  const api=async(endpoint,payload)=>{calls.push({endpoint,payload});return transport(endpoint,payload);};
  const render=(props={})=>{si=0;ri=0;return exported.TaskPanel({sessionId:'s1',api,...props});};
  function find(n,p){if(!n||typeof n!=='object')return null;if(p(n))return n;for(const c of (Array.isArray(n)?n:n.children??[])){const r=find(c,p);if(r)return r;}return null;}
- return {api:exported,states,calls,render,find,get confirms(){return confirms;}};
+ const component=(view,props)=>{si=0;ri=0;return view(props);};
+ return {api:exported,states,calls,render,find,component,get confirms(){return confirms;}};
 }
 function budgetSnapshot(){return {sessionId:'s1',progress:{available:false},preferences:{showProgress:true,showBudget:true,showTiming:true,budgetAdapterId:'test-adapter',language:'en'},adapters:[],settingsRevision:null,budget:{available:true,budgetSeconds:1200,remainingSeconds:900,maxCycles:9,cyclesUsed:2,paused:true,revision:'rev-a',canReset:true,canAdjust:true,actions:{reset:{label:'Begin period',confirmation:'Confirm test period'},adjust:{label:'Adjust'}}}};}
 function deferredSnapshot(){const s=budgetSnapshot();s.requestTiming={running:true,elapsedSeconds:4};s.budget={...s.budget,paused:false,canAdjust:false,canDefer:true,canCancelDeferred:true,canResumeAfter:true,actions:{...s.budget.actions,defer:{label:'Add after current step',confirmation:'Confirm deferred budget',defaults:{seconds:1800,cycles:0}},cancelDeferred:{label:'Cancel deferred budget',confirmation:'Confirm cancellation'}},deferred:{pendingId:'pending-a',status:'waiting',additions:{seconds:28800,cycles:10},resumeAfter:false,message:'Awaiting current step'}};return s;}
 function openLimits(f){f.find(f.render(),x=>x.type==='button'&&x.children.includes('Limits')).props.onClick();return f.find(f.render(),x=>x.type===f.api.LimitsMenu);}
+
+test('reports open separately with chat navigation, date and text search, and readable report blocks',()=>{
+ const f=fixture(),t=f.api.labels.en;
+ const chats=[{id:'s1',title:'Current chat'},{id:'s2',title:'Earlier chat'}];
+ const props={getReportChats:()=>chats};
+ f.find(f.render(props),x=>x.type==='button'&&x.children.includes('Reports')).props.onClick();
+ const open=f.find(f.render(props),x=>x.type===f.api.Reports);
+ assert.deepEqual(open.props.chats,chats);
+ f.states.length=0;
+ f.component(f.api.Reports,open.props);
+ f.states[4]={items:[{id:9,ordinal:2,status:'completed',duration:8,time:1700000000000,text:'## Result\n\n- Checked the result.\n- Saved the **report**.'}],nextBefore:9};
+ const dialog=f.component(f.api.Reports,open.props);
+ assert(f.find(dialog,node=>node.props?.['aria-label']===t.reportSearch));
+ assert(f.find(dialog,node=>node.props?.['aria-label']===t.reportDay));
+ assert(f.find(dialog,node=>node.type==='option'&&node.children?.includes('Earlier chat')));
+ assert(f.find(dialog,node=>node.type==='h4'&&node.children?.includes('Result')));
+ assert(f.find(dialog,node=>node.type==='li'&&node.children?.includes('Checked the result.')));
+ assert(f.find(dialog,node=>node.type==='button'&&node.children?.includes(t.reportOlder)));
+});
+
+test('a background question produces one desktop notification and an unread title until opened',async()=>{
+ const storage=new Map(),table=new Map(),raised=[],opened=[];
+ let listener,focused=0;
+ const browserDocument={title:'Harness – Core',hidden:true,addEventListener(){},removeEventListener(){}};
+ class Notification {
+  static permission='granted';
+  constructor(title,settings){this.title=title;this.settings=settings;raised.push(this);}
+  close(){this.closed=true;}
+ }
+ const f=fixture({browserDocument,notification:Notification,browserFeatures:{addEventListener(){},removeEventListener(){},
+  focus(){focused++;},localStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)}}});
+ const statusStore={getSnapshot:()=>table,subscribe:fn=>{listener=fn;return ()=>{};}};
+ const watcher=f.api.watchQuestionAlerts({statusStore,titleOf:()=> 'Core',openQuestion:id=>opened.push(id),t:f.api.labels.ru});
+ table.set('s1',{pendingInteraction:{key:'q1',kind:'question',questions:[{question:'Открыть файл?'}]}});
+ listener();listener();
+ assert.equal(raised.length,1);
+ assert.equal(raised[0].title,'Вопрос агента · Core');
+ assert.equal(raised[0].settings.body,'Открыть файл?');
+ assert.equal(browserDocument.title,'● 1 · Harness – Core');
+ raised[0].onclick();
+ await Promise.resolve();
+ assert.deepEqual(opened,['s1']);
+ assert.equal(focused,1);
+ assert.equal(browserDocument.title,'Harness – Core');
+ listener();
+ assert.equal(raised.length,1);
+ watcher.dispose();
+});
 
 test('main actions keep their labels and each has a distinct decorative icon',()=>{
  const snapshot=budgetSnapshot();
