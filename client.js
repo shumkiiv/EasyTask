@@ -1,6 +1,6 @@
 window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  const React=require('react'),h=React.createElement,{useState,useEffect,useRef}=React;
- const panelVersion='0.3.39';
+ const panelVersion='0.3.40';
  const suggestionUrl='https://github.com/shumkiiv/EasyTask/issues/new';
  const labels={
   ru:{panelPage:'Панель',planStageName:'Этап',planStageRange:'Этапы',planStageTotal:'Всего',eventNames:{completed:'Ход завершён',waiting:'Модель ждёт ответа или подтверждения',error:'Ошибка выполнения'},eventChannels:{desktop:'Баннер в Windows',sound:'Звук'},toneNames:{'two-tone':'Короткий сигнал — две ноты','three-tone':'Звонкий сигнал — три ноты',arpeggio:'Перелив — четыре ноты',triangle:'Мягкий колокольчик','low-alert':'Низкий сигнал — две ноты вниз'},previewTone:'Прослушать',previousCustomTone:'Мой звук из настроек напоминаний',briefDeliveryHint:'«Выполнить» отправит сформулированную задачу с вложениями из чата.',briefSendPlan:'Отправить на планирование',briefSubmitUnavailable:'Из этого черновика нельзя отправить поручение напрямую. Можно вставить текст для проверки.',closeNotifications:'Закрыть',notificationAutosave:'Настройки сохраняются сразу',notificationPending:'Разрешение не выдано. Если запрос не появился, разрешите уведомления для этого сайта в браузере.',notificationInsecure:'Откройте Harness по HTTPS или через локальный адрес запуска.',notificationSent:'Тест передан браузеру. Если баннера нет, проверьте центр уведомлений Windows и режим «Не беспокоить».',notificationSendFailed:'Браузер не принял тестовое уведомление. Проверьте разрешение для этого сайта.',desktopOnCompletion:'Системное уведомление',soundOnCompletion:'Звуковой сигнал',inferBrief:'Необязательные детали можно оставить пустыми. Агент сверит их с контекстом перед работой.',briefLimits:'Лимиты (необязательно)',briefMinutes:'Время активной работы, мин',briefRounds:'Автоматические ходы цели',positiveLimit:'Укажите положительное целое число или оставьте поле пустым.',briefRoles:'Модели и усилия по ролям (необязательно)',inferRoles:'Укажите только нужные роли. Остальные наследуют текущую цепочку, сохранённый выбор или доступную модель по умолчанию.',plannerRole:'Планировщик',implementerRole:'Исполнитель',testerRole:'Тестировщик',reviewerRole:'Ревьюер',panel:'EasyTask — Лёгкая задача',progress:'Готовность по этапам',accepted:'Принято',verification:'Ждёт приёмки',in_progress:'В работе',partial:'Частично',planned:'Не начато',blocked:'Заблокировано',unknown:'Нет оценки',of:'из',noProgress:'Статусы этапов пока не сохранены. Это не означает нулевую готовность.',historical:'Сохранённая историческая оценка',updated:'Обновлено',review:'Источники или оценка требуют сверки.',details:'Этапы и основания',countNote:'Один сегмент соответствует этапу. Объём этапов может различаться; счётчик не заменяет итоговую приёмку.',scope:'План',proof:'Основания',settings:'Настройки',budget:'Бюджет',budgetUnknown:'Достоверный учёт пока недоступен',remaining:'Осталось времени',timeReserve:'Запас времени',cycles:'Проходы',request:'Текущий запрос',lastRequest:'Последний запрос',paused:'На паузе',running:'Работает',loading:'Загружаю…',connection:'Нет актуального ответа сервера. Сохранённые данные не изменены.',failed:'Действие не подтверждено. Состояние перечитано.',save:'Сохранить',cancel:'Отмена',language:'Язык',auto:'Автоматически',showProgress:'Показывать готовность',showBudget:'Показывать бюджет',showTiming:'Показывать время запроса',settingsHint:'Эти настройки меняют только отображение панели.',adjust:'Изменить лимиты',hours:'Лимит времени, часы',limitCycles:'Лимит проходов',adjustHint:'Фактические ограничения и разрешения проверяет подключённый адаптер.',defer:'Добавить после текущего шага',extraHours:'Добавить времени, часы',extraCycles:'Добавить проходов',resumeAfter:'Продолжить задачу после применения',deferred:'Отложенное изменение бюджета',deferredStatus:'Статус',shortHours:'ч',shortCycles:'проходов',deferredStates:{waiting:'Ожидает',queued:'В очереди',applying:'Применяется',applied:'Применено',cancelled:'Отменено',conflict:'Конфликт',suspended:'Приостановлено',failed:'Ошибка',uncertain:'Требует сверки',waitingBoundary:'Ожидает границы шага'},confirm:'Подтвердите действие с бюджетом текущей задачи.',brief:'Сформулировать задачу',goal:'Что нужно сделать?',context:'Где и с чем работать?',done:'Готово, когда…',limits:'Разрешения и ограничения',mode:'Результат',execute:'Выполнить',plan:'Только план',insert:'Вставить в сообщение',draftHint:'Текст попадёт в черновик. Отправите его сами.',draftChanged:'Черновик изменился. Откройте форму ещё раз.',sync:'Сверить по плану',draftReady:'Сообщение подготовлено в поле ввода.',stateChanged:'Настройки изменились в другой вкладке. Перечитайте состояние.',pending:'Выполняется…',unknownTime:'неизвестно'},
@@ -862,8 +862,20 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   ru:'В этой задаче отвечай простым языком и короткими пунктами. Сначала скажи, что получилось, затем что проверено и что осталось. Упоминай технические детали, только если они нужны для решения, безопасности или приёмки. Обращайся ко мне, когда без моего ответа нельзя безопасно двигаться дальше. В начале вопроса назови задачу или этап и объясни, зачем нужен ответ. Сформулируй один конкретный вопрос. Для выбора предложи короткие варианты и объясни последствия каждого. Если подходит рекомендованный вариант, назови его и кратко объясни почему. Для вариантов используй штатный инструмент вопросов, если он доступен.',
   en:'For this task, use plain language and short bullet points. Lead with the outcome, then say what was checked and what remains. Include technical details needed for a decision, safety, or acceptance. Ask me when you need my answer to proceed safely. Identify the task or stage and explain why you need the answer. Ask one concrete question. When a choice is required, offer short options with their consequences and explain any recommendation. Use the built-in question tool for choices when available.',
  };
- Object.assign(labels.ru,{objectiveResearch:'Объективное исследование',objectiveResearchHint:'Задать критерии отбора, перепроверить гипотезы и показать источники и расчёты.'});
- Object.assign(labels.en,{objectiveResearch:'Objective research',objectiveResearchHint:'Define selection criteria, check opposing evidence, and show sources and calculations.'});
+ Object.assign(labels.ru,{
+  objectiveResearch:'Объективное исследование',objectiveResearchHint:'Задать критерии отбора, перепроверить гипотезы и показать источники и расчёты.',
+  briefExecution:'Режим исполнения',briefInherit:'Текущая настройка',briefSingle:'Одна модель',briefChain:'Цепочка агентов',
+  briefSingleHint:'Один агент выполнит задачу с выбранной моделью и усилием.',
+  briefLocked:'Режим исполнения закреплён за этим чатом. Выбрать другой можно до первого сообщения в новом чате.',
+  briefStageDisplayFailed:'Не удалось сохранить показ этапов для этого чата.',
+ });
+ Object.assign(labels.en,{
+  objectiveResearch:'Objective research',objectiveResearchHint:'Define selection criteria, check opposing evidence, and show sources and calculations.',
+  briefExecution:'Execution mode',briefInherit:'Current configuration',briefSingle:'One model',briefChain:'Agent chain',
+  briefSingleHint:'One agent completes the task using the selected model and reasoning effort.',
+  briefLocked:'This chat already has an execution mode. Choose a different mode before the first message in a new chat.',
+  briefStageDisplayFailed:'Could not save stage visibility for this chat.',
+ });
  const emptyBrief={goal:'',context:'',done:'',limits:'',minutes:'',rounds:'',mode:'execute',publishPlan:false,objectiveResearch:false};
  const objectiveResearch={
   ru:[
@@ -922,7 +934,9 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  }
  function formatBrief(v,lang){
   const fields=v.goal||'';
-  const planRequest=v.publishPlan===true?briefPlan[lang==='ru'?'ru':'en'].request:'';
+  const planRequest=v.publishPlan===true?briefPlan[lang==='ru'?'ru':'en'].request
+   :lang==='ru'?'Веди задачу напрямую в чате. Используй шкалу этапов только по моей просьбе. Соблюдай правила проекта о планировании и проверках.'
+    :'Handle the task directly in chat. Use the stage tracker only if I ask. Follow any project requirements for planning and verification.';
   const researchRequest=v.objectiveResearch===true?[
    lang==='ru'?(v.mode==='plan'?'Включи в план требования к будущему исследованию.':'Проведи объективное исследование.')
     :(v.mode==='plan'?'Include these research requirements in the plan.':'Conduct objective research.'),
@@ -996,19 +1010,30 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
     long?h('button',{type:'button',style:button,onClick:copy},i.copy):null,
     title.trim()&&body.trim()?h('a',{href:url.href,target:'_blank',rel:'noopener noreferrer',style:{...button,textDecoration:'none'}},i.open):h('button',{type:'button',style:button,disabled:true},i.open)));
  }
- function briefSelection(state, routes){
-  if(!Object.values(routes).some(route=>route?.model))return null;
-  const catalog=catalogModels(state.catalog), match=route=>catalog.some(model=>model.provider===route?.provider&&model.id===route?.model&&(route.reasoningEffort===undefined||model.reasoning?.efforts?.some(effort=>effort.id===route.reasoningEffort)));
+ function briefRouteMatches(models,route){
+  return models.some(model=>model.provider===route?.provider&&model.id===route?.model
+   &&(route.reasoningEffort===undefined||model.reasoning?.efforts?.some(effort=>effort.id===route.reasoningEffort)));
+ }
+ function briefSingleRoute(state,models){
+  const current=state.current?.selection??state.defaults;
+  const first=models[0];
+  return [current?.single??current?.lead,state.catalog.default,first&&{provider:first.provider,model:first.id}]
+   .find(route=>briefRouteMatches(models,route));
+ }
+ function briefSelection(state,routes){
+  const models=catalogModels(state.catalog);
   const native=state.catalog.default;
-  const first=catalog[0];
-  const fallback=[state.current?.selection?.single,state.defaults?.single,native,first&&{provider:first.provider,model:first.id}].find(match);
+  const first=models[0];
+  const fallback=[state.current?.selection?.single,state.defaults?.single,native,first&&{provider:first.provider,model:first.id}].find(route=>briefRouteMatches(models,route));
   const routeOf=(selection,key)=>key==='lead'?selection?.lead:selection?.roles?.[key];
-  const picked=Object.fromEntries(routeKeys.map(key=>[key,(routes[key]?.model?routes[key]:null)??routeOf(state.current?.selection,key)??routeOf(state.defaults,key)??fallback]));
-  if(!routeKeys.every(key=>match(picked[key])))throw Error('missing-route');
+  const picked=Object.fromEntries(routeKeys.map(key=>[key,routes[key]?.model?routes[key]:
+   [routeOf(state.current?.selection,key),routeOf(state.defaults,key),fallback].find(route=>briefRouteMatches(models,route))]));
+  if(!routeKeys.every(key=>briefRouteMatches(models,picked[key])))throw Error('missing-route');
   return serializeSelection({mode:'chain',lead:picked.lead,roles:picked});
  }
- function Brief({t,lang,state,hasContext,canSubmit,onClose,onInsert,initial,api}){
+ function Brief({t,lang,state,chainError,hasContext,canSubmit,onClose,onInsert,initial,api}){
   const [v,setV]=useState(initial??emptyBrief),[routes,setRoutes]=useState({}),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+  const [execution,setExecution]=useState('inherit'),[single,setSingle]=useState(null);
   const [style,setStyle]=useState(null),[styleFailed,setStyleFailed]=useState(false),[savingStyle,setSavingStyle]=useState(false);
   const plan=briefPlan[lang==='ru'?'ru':'en'];
   const inFlight=useRef(false);
@@ -1044,13 +1069,16 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   const number=input=>input===''||/^\d+$/.test(input)&&Number.isSafeInteger(Number(input))&&Number(input)>0;
   const models=catalogModels(state?.catalog);
   const editable=state?.current?.editable===true&&models.length>0;
-  const suggestions=editable?chainRecommendations(models):{};
-  const enabled=(v.goal.trim()||hasContext)&&number(v.minutes)&&number(v.rounds)&&!(v.mode==='plan'&&v.rounds)&&(typeof api!=='function'||style||styleFailed);
+  const singleRoute=editable&&execution==='single'?(single??briefSingleRoute(state,models)):null;
+  const suggestions=editable&&execution==='chain'?chainRecommendations(models):{};
+  const executionReady=execution==='inherit'||editable&&(execution==='chain'||briefRouteMatches(models,singleRoute));
+  const enabled=(v.goal.trim()||hasContext)&&number(v.minutes)&&number(v.rounds)&&!(v.mode==='plan'&&v.rounds)&&executionReady&&(typeof api!=='function'||style||styleFailed);
   const insert=async submit=>{if(inFlight.current||styleWrite.current||!enabled||(submit&&!canSubmit))return;inFlight.current=true;setBusy(true);setError('');try{
-   const selection=editable?briefSelection(state,routes):null;
+   const selection=execution==='single'?serializeSelection({mode:'single',single:singleRoute})
+    :execution==='chain'?briefSelection(state,routes):null;
    await onInsert(formatBrief({...v,simpleReplies:style?.preferences?.simpleReplies===true},lang),selection,submit,v);
    onClose();
-  }catch(cause){setError(cause?.code==='draft-changed'?t.draftChanged:cause?.code==='submit-unavailable'?t.briefSubmitUnavailable:t.agentLoadFailed);}finally{inFlight.current=false;setBusy(false);}};
+  }catch(cause){setError(cause?.code==='draft-changed'?t.draftChanged:cause?.code==='submit-unavailable'?t.briefSubmitUnavailable:cause?.code==='stage-display-failed'?t.briefStageDisplayFailed:t.agentLoadFailed);}finally{inFlight.current=false;setBusy(false);}};
   return h(Modal,{title:t.brief,onClose:()=>{if(!inFlight.current)onClose();}},h('p',null,t.briefDeliveryHint),h('p',null,t.inferBrief),
    ...['goal','context','done','limits'].map(k=>h('label',{key:k,style:{display:'block',marginTop:9}},t[k],h('textarea',{style:input,rows:k==='goal'?3:2,maxLength:6000,value:v[k],onChange:e=>setV({...v,[k]:e.target.value})}))),
    h('label',{style:{display:'block',marginTop:9}},t.mode,h('select',{style:input,value:v.mode,onChange:e=>setV({...v,mode:e.target.value,rounds:e.target.value==='plan'?'':v.rounds})},h('option',{value:'execute'},t.execute),h('option',{value:'plan'},t.plan))),
@@ -1064,7 +1092,13 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    h('details',{style:{marginTop:12}},h('summary',null,t.briefLimits),
     ...['minutes','rounds'].map(key=>h('label',{key,style:{display:'block',marginTop:8}},t[key==='minutes'?'briefMinutes':'briefRounds'],h('input',{type:'number',min:1,step:1,style:input,value:v[key],disabled:key==='rounds'&&v.mode==='plan',onChange:e=>setV({...v,[key]:e.target.value})}))),
     v.minutes&&!number(v.minutes)||v.rounds&&!number(v.rounds)?h('p',{role:'alert'},t.positiveLimit):null),
-   h('details',{style:{marginTop:12}},h('summary',null,t.briefRoles),editable?h('div',{style:{display:'grid',gap:8}},h('p',null,t.inferRoles),...routeKeys.map(key=>RoleRoute({role:key,t,route:routes[key],models,suggestions:suggestions[key],disabled:busy,onChange:route=>setRoutes(previous=>({...previous,[key]:route}))}))):h('p',null,state?.current?.locked?t.lockedCurrent:t.capabilityMissing)),
+   h('label',{style:{display:'block',marginTop:12}},t.briefExecution,
+    h('select',{style:input,value:execution,disabled:busy||!editable,onChange:e=>{setExecution(e.target.value);setError('');}},
+     h('option',{value:'inherit'},t.briefInherit),h('option',{value:'single'},t.briefSingle),h('option',{value:'chain'},t.briefChain))),
+   !editable?h('p',{role:'status'},state?.current?.locked?t.briefLocked:chainError||(state?t.capabilityMissing:t.loading)):null,
+   editable&&execution==='single'?h('div',null,h('p',null,t.briefSingleHint),h(RouteEditor,{route:singleRoute,models,t,disabled:busy,onChange:setSingle})):null,
+   editable&&execution==='chain'?h('div',{style:{display:'grid',gap:8}},h('p',null,t.inferRoles),
+    ...routeKeys.map(key=>RoleRoute({role:key,t,route:routes[key],models,suggestions:suggestions[key],disabled:busy,onChange:route=>setRoutes(previous=>({...previous,[key]:route}))}))):null,
    error?h('p',{role:'alert'},error):!canSubmit?h('p',{style:{fontSize:12,opacity:.75}},t.briefSubmitUnavailable):null,
    h('div',{style:{display:'flex',justifyContent:'flex-end',flexWrap:'wrap',gap:8,marginTop:16}},
     h('button',{type:'button',style:button,onClick:onClose,disabled:busy},t.cancel),
@@ -1101,7 +1135,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    const gen=++generation.current;let closed=false,timer;const controllers=new Set();setData(null);setError(false);setDialog('');setBusy(false);inFlight.current=false;retry.current=null;setNotice('');setStageNotice(null);setGoalNotice(null);
    const observeStages=observeStageTransitions((from,to)=>{if(stageNoticeEnabled.current){markNoticeUnread('stage:'+sessionId+':'+from.id);setStageNotice({sessionId,from:stageText(from,from.title),to:stageText(to,to.title)});}});
    const observeGoal=observeGoalStop((key,goal)=>{if(goalNoticeEnabled.current)setGoalNotice({sessionId,key,goal});});
-   const load=async()=>{if(!sessionId)return;const seq=++sequence.current,ac=new AbortController();controllers.add(ac);try{const r=await api('snapshot',{sessionId},ac.signal);if(closed||gen!==generation.current||seq!==sequence.current)return;if(!r.ok)throw Error();anchor.current=performance.now();setData(r.value);setError(false);observeStages(r.value?.progress);observeGoal(r.value?.goal);}catch{if(!closed&&gen===generation.current&&seq===sequence.current)setError(true);}finally{controllers.delete(ac);}};
+   const load=async()=>{if(!sessionId)return;const seq=++sequence.current,ac=new AbortController();controllers.add(ac);try{const r=await api('snapshot',{sessionId},ac.signal);if(closed||gen!==generation.current||seq!==sequence.current)return;if(!r.ok)throw Error();anchor.current=performance.now();setData(r.value);setError(false);observeStages(r.value?.stagesVisible===false?null:r.value?.progress);observeGoal(r.value?.goal);}catch{if(!closed&&gen===generation.current&&seq===sequence.current)setError(true);}finally{controllers.delete(ac);}};
    const poll=async()=>{await load();if(!closed)timer=setTimeout(poll,5000);};refresh.current=load;void poll();const clock=setInterval(()=>tick(x=>x+1),1000);
    return()=>{closed=true;++generation.current;clearTimeout(timer);clearInterval(clock);for(const c of controllers)c.abort();refresh.current=null;};
   },[sessionId]);
@@ -1154,7 +1188,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   const timeBlock=prefs.showBudget&&b&&b.disabledReason!=='unbound'?h('div',{className:'task-panel-time-block'},h('div',{className:'task-panel-resources'},h('strong',{className:'task-panel-time-value',style:{color:'var(--task-panel-time-color)'}},b.available?duration(remaining):t.budgetUnknown),b.available?h('strong',{className:'task-panel-time-value'},t.cycles+': '+(b.cyclesUsed??'—')+' / '+(b.maxCycles??'—')):null),b.available&&b.budgetSeconds>0&&remaining!==null?h('div',{style:{marginTop:8}},h('div',{style:{fontSize:11,color:'var(--task-panel-time-color)'}},Math.round(Math.max(0,Math.min(100,100*remaining/b.budgetSeconds)))+'%'),h('div',{'aria-label':reserve.label,className:'task-panel-meter'},h('div',{style:{height:'100%',borderRadius:4,background:'var(--task-panel-time-color)',width:Math.max(0,Math.min(100,100*remaining/b.budgetSeconds))+'%'}}))):null):null;
   const timing=fresh?data.requestTiming:null;
   const taskStarted=fresh&&(data.taskStarted??Boolean(data.progress?.available||b?.available||timing?.running||timing?.state==='finished'||timing?.state==='interrupted'));
-  const canReview=prefs.showProgress&&taskStarted;
+  const canReview=prefs.showProgress&&taskStarted&&data.stagesVisible!==false;
   const hasProgress=canReview&&data.progress?.available===true;
   useEffect(()=>{
    if(!hasProgress||!sessionId||typeof chainApi!=='function')return;
@@ -1205,7 +1239,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    h('style',null,stageShineCss),
    h('style',null,taskActionsCss),
    main,h('div',{className:'task-panel-action-strip'},taskActions),
-   stageNotices&&stageNotice?.sessionId===sessionId?h(StageNotice,{t,notice:stageNotice,onClose:()=>setStageNotice(null)}):null,
+   stageNotices&&data?.stagesVisible!==false&&stageNotice?.sessionId===sessionId?h(StageNotice,{t,notice:stageNotice,onClose:()=>setStageNotice(null)}):null,
    goalNotices&&goalNotice&&goalNotice.sessionId===sessionId?h('div',{role:'status',style:{display:'flex',gap:10,alignItems:'center',padding:'8px 10px',marginTop:8,border:'1px solid #985400',borderRadius:8}},
     h('div',{style:{flex:1}},h('strong',null,t.goalNoticeTitle),h('div',null,t[goalNotice.key])),
     h('button',{type:'button',style:button,onClick:()=>setGoalNotice(null)},t.closeNotifications)):null,
@@ -1219,7 +1253,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    dialog==='budget-menu'&&fresh?h(LimitsMenu,{budget:b,t,onClose:()=>setDialog(''),onAdd:()=>setDialog('defer'),onAdjust:()=>setDialog('limits'),onReset:()=>budgetAction('reset'),onCancelDeferred:()=>budgetAction('cancelDeferred',{pendingId:b?.deferred?.pendingId})}):null,
    dialog==='limits'&&fresh?h(Limits,{budget:b,t,onClose:()=>setDialog(''),onApply:limits=>budgetAction('adjust',limits)}):null,
    dialog==='defer'&&fresh?h(DeferredBudget,{defaults:b?.actions?.defer?.defaults,canResumeAfter:b?.canResumeAfter===true,t,onClose:()=>setDialog(''),onApply:additions=>budgetAction('defer',additions)}):null,
-   dialog==='brief'?h(Brief,{t,lang,api,state:chainState,initial:briefDraft.current?.initial,canSubmit:briefCanSubmit,hasContext:(!briefDraft.current?.replace&&!!briefDraft.current?.original.trim())||!!chainState?.current?.locked,onClose:()=>{briefDraft.current=null;setDialog('');},onInsert:async(text,selection,submit,task)=>{
+   dialog==='brief'?h(Brief,{t,lang,api,state:chainState,chainError,initial:briefDraft.current?.initial,canSubmit:briefCanSubmit,hasContext:(!briefDraft.current?.replace&&!!briefDraft.current?.original.trim())||!!chainState?.current?.locked,onClose:()=>{briefDraft.current=null;setDialog('');},onInsert:async(text,selection,submit,task)=>{
     const changed=()=>Object.assign(Error('Draft changed'),{code:'draft-changed'});
     const start=briefDraft.current,gen=generation.current;
     if(submit&&!briefCanSubmit)throw Object.assign(Error('Submission unavailable'),{code:'submit-unavailable'});
@@ -1227,6 +1261,11 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
     if(selection){
      const r=await chainApi('save',{sessionId,expectedRevision:chainState.revision,selection,saveDefault:false,applyCurrent:true});
      if(!r?.ok)throw Error('Role selection could not be saved');
+    }
+    if(sessionId&&typeof task?.publishPlan==='boolean'&&gen===generation.current&&briefDraft.current===start){
+     const r=await api('stage-display',{sessionId,enabled:task.publishPlan});
+     if(!r?.ok)throw Object.assign(Error('Stage visibility could not be saved'),{code:'stage-display-failed'});
+     if(gen===generation.current)setData(current=>current?.sessionId===sessionId?{...current,stagesVisible:r.value.enabled}:current);
     }
     const message=start.replace||!start.original.trim()?text:'\n\n'+text;
     if(gen!==generation.current||briefDraft.current!==start||!insert(message,start.span))throw changed();

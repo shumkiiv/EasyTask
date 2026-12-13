@@ -57,10 +57,28 @@ test('owner routes reject agents while a panel without adapters remains usable',
   const denied = await handleRpc(panel, 'snapshot', {sessionId: 'root-1'}, {principal: {kind: 'agent'}});
   assert.equal(denied.ok, false); assert.equal(denied.error.code, 'forbidden');
   const value = await panel.snapshot('root-1'); assert.equal(value.adapters.length, 0); assert.equal(value.budget, null);
-  registerTaskPanelRoutes(ctx, panel); assert.equal(context.routes.size, 6);
+  registerTaskPanelRoutes(ctx, panel); assert.equal(context.routes.size, 7);
   const route = context.routes.get('/api/task-panel-v1/snapshot');
   const request = new Request('http://localhost/', {method: 'POST', body: JSON.stringify({type: 'client-request', rpcId: 'x', method: 'task-panel-v1/snapshot', payload: {sessionId: 'root-1'}})});
   assert.equal((await route.fetch(request)).status, 200);
+});
+test('stage display is saved for the selected chat and its report survives hiding it',async()=>{
+  const ctx=context(),owner={principal:{kind:'owner'}};
+  const stateDir=await mkdtemp(join(tmpdir(),'panel-stage-display-'));
+  const cwd=await realpath(process.cwd());
+  const panel=createTaskPanel(ctx,{stateDir});
+  await panel.progress.report({taskId:'root-1',cwd,input:{title:'Plan',scopeSource:'package.json',expectedRevision:null,
+    stages:[{id:'one',title:'Work',status:'planned',evidence:[]}]}});
+  assert.equal((await panel.snapshot('root-1')).stagesVisible,undefined);
+  assert.equal((await handleRpc(panel,'stage-display',{sessionId:'root-1',enabled:false},owner)).ok,true);
+  const restarted=createTaskPanel(ctx,{stateDir});
+  const hidden=await restarted.snapshot('root-1');
+  assert.equal(hidden.stagesVisible,false);
+  assert.equal(hidden.progress.stages[0].id,'one');
+  assert.equal((await handleRpc(restarted,'stage-display',{sessionId:'root-1',enabled:'true'},owner)).ok,false);
+  assert.equal((await handleRpc(restarted,'stage-display',{sessionId:'unknown',enabled:true},owner)).ok,false);
+  assert.equal((await handleRpc(restarted,'stage-display',{sessionId:'root-1',enabled:true},owner)).ok,true);
+  assert.equal((await restarted.snapshot('root-1')).stagesVisible,true);
 });
 test('the owner snapshot exposes native goal state without its objective',async()=>{
  const ctx=context();

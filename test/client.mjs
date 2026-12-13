@@ -804,6 +804,52 @@ test('brief exposes separate execute and draft actions', async()=>{
  assert.deepEqual(actions,[true]);
 });
 
+test('one model in the task form saves a single model and effort even when the current configuration is a chain',async()=>{
+ const f=fixture(),t=f.api.labels.ru,actions=[];
+ f.states.length=0;
+ const lead={provider:'codex',model:'sol',reasoningEffort:'high'};
+ const state={current:{editable:true,selection:{mode:'chain',lead}},catalog:{groups:[
+  {id:'codex',models:[{id:'sol',reasoning:{efforts:['high']}},{id:'astra',reasoning:{efforts:['medium','high']}}]},
+ ]}};
+ const render=()=>f.component(f.api.Brief,{t,lang:'ru',state,hasContext:true,canSubmit:true,onClose:()=>{},
+  onInsert:async(_text,selection,submit)=>actions.push({selection:JSON.parse(JSON.stringify(selection)),submit})});
+ const mode=form=>f.find(f.find(form,node=>node.type==='label'&&node.children?.includes(t.briefExecution)),node=>node.type==='select');
+ const route=form=>f.find(form,node=>typeof node.type==='function'&&node.type.name==='RouteEditor');
+ assert.equal(mode(render()).props.value,'inherit');
+ mode(render()).props.onChange({target:{value:'single'}});
+ let form=render();
+ assert.equal(f.find(form,node=>node.type==='fieldset'),null);
+ assert.deepEqual(route(form).props.route,lead);
+ route(form).props.onChange({provider:'codex',model:'astra',reasoningEffort:'medium'});
+ form=render();
+ await f.find(form,node=>node.type==='button'&&node.children?.includes(t.execute)).props.onClick();
+ assert.deepEqual(actions,[{selection:{mode:'single',single:{provider:'codex',model:'astra',reasoningEffort:'medium'}},submit:true}]);
+ mode(render()).props.onChange({target:{value:'inherit'}});
+ await f.find(render(),node=>node.type==='button'&&node.children?.includes(t.insert)).props.onClick();
+ assert.deepEqual(actions[1],{selection:null,submit:false});
+});
+
+test('explicit chain uses an available route when a saved role model is absent from the catalog',()=>{
+ const f=fixture(),route={provider:'codex',model:'astra',reasoningEffort:'high'};
+ const state={catalog:{default:route,groups:[{id:'codex',models:[{id:'astra',reasoning:{efforts:['high']}}]}]},
+  current:{selection:{mode:'chain',lead:{provider:'codex',model:'unavailable'}}}};
+ const result=f.api.briefSelection(state,{});
+ assert.equal(result.mode,'chain');
+ assert.deepEqual(result.lead,route);
+ assert.equal(result.roles.review,route);
+});
+
+test('a chat with stage display disabled keeps reports and hides stage controls',()=>{
+ const snapshot={...budgetSnapshot(),stagesVisible:false,progress:{available:true,total:1,accepted:0,stages:[{id:'one',title:'Plan',status:'planned'}]}};
+ const f=fixture({snapshot}),t=f.api.labels.en;
+ const action=(tree,name)=>f.find(tree,node=>node.type==='button'&&node.children?.includes(name));
+ const plain=f.render();
+ assert(action(plain,t.reports));
+ for(const name of [t.syncButton,t.legendButton,t.detailsButton])assert.equal(action(plain,name),null);
+ f.states[0]={...snapshot,stagesVisible:true};
+ assert(action(f.render(),t.detailsButton));
+});
+
 test('brief offers an optional checkbox for recording plan stages',()=>{
  const f=fixture(),t=f.api.labels.ru;
  f.states.length=0;
