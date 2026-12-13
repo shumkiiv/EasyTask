@@ -1,6 +1,6 @@
 window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  const React=require('react'),h=React.createElement,{useState,useEffect,useRef}=React;
- const panelVersion='0.3.38';
+ const panelVersion='0.3.39';
  const suggestionUrl='https://github.com/shumkiiv/EasyTask/issues/new';
  const labels={
   ru:{panelPage:'Панель',planStageName:'Этап',planStageRange:'Этапы',planStageTotal:'Всего',eventNames:{completed:'Ход завершён',waiting:'Модель ждёт ответа или подтверждения',error:'Ошибка выполнения'},eventChannels:{desktop:'Баннер в Windows',sound:'Звук'},toneNames:{'two-tone':'Короткий сигнал — две ноты','three-tone':'Звонкий сигнал — три ноты',arpeggio:'Перелив — четыре ноты',triangle:'Мягкий колокольчик','low-alert':'Низкий сигнал — две ноты вниз'},previewTone:'Прослушать',previousCustomTone:'Мой звук из настроек напоминаний',briefDeliveryHint:'«Выполнить» отправит сформулированную задачу с вложениями из чата.',briefSendPlan:'Отправить на планирование',briefSubmitUnavailable:'Из этого черновика нельзя отправить поручение напрямую. Можно вставить текст для проверки.',closeNotifications:'Закрыть',notificationAutosave:'Настройки сохраняются сразу',notificationPending:'Разрешение не выдано. Если запрос не появился, разрешите уведомления для этого сайта в браузере.',notificationInsecure:'Откройте Harness по HTTPS или через локальный адрес запуска.',notificationSent:'Тест передан браузеру. Если баннера нет, проверьте центр уведомлений Windows и режим «Не беспокоить».',notificationSendFailed:'Браузер не принял тестовое уведомление. Проверьте разрешение для этого сайта.',desktopOnCompletion:'Системное уведомление',soundOnCompletion:'Звуковой сигнал',inferBrief:'Необязательные детали можно оставить пустыми. Агент сверит их с контекстом перед работой.',briefLimits:'Лимиты (необязательно)',briefMinutes:'Время активной работы, мин',briefRounds:'Автоматические ходы цели',positiveLimit:'Укажите положительное целое число или оставьте поле пустым.',briefRoles:'Модели и усилия по ролям (необязательно)',inferRoles:'Укажите только нужные роли. Остальные наследуют текущую цепочку, сохранённый выбор или доступную модель по умолчанию.',plannerRole:'Планировщик',implementerRole:'Исполнитель',testerRole:'Тестировщик',reviewerRole:'Ревьюер',panel:'EasyTask — Лёгкая задача',progress:'Готовность по этапам',accepted:'Принято',verification:'Ждёт приёмки',in_progress:'В работе',partial:'Частично',planned:'Не начато',blocked:'Заблокировано',unknown:'Нет оценки',of:'из',noProgress:'Статусы этапов пока не сохранены. Это не означает нулевую готовность.',historical:'Сохранённая историческая оценка',updated:'Обновлено',review:'Источники или оценка требуют сверки.',details:'Этапы и основания',countNote:'Один сегмент соответствует этапу. Объём этапов может различаться; счётчик не заменяет итоговую приёмку.',scope:'План',proof:'Основания',settings:'Настройки',budget:'Бюджет',budgetUnknown:'Достоверный учёт пока недоступен',remaining:'Осталось времени',timeReserve:'Запас времени',cycles:'Проходы',request:'Текущий запрос',lastRequest:'Последний запрос',paused:'На паузе',running:'Работает',loading:'Загружаю…',connection:'Нет актуального ответа сервера. Сохранённые данные не изменены.',failed:'Действие не подтверждено. Состояние перечитано.',save:'Сохранить',cancel:'Отмена',language:'Язык',auto:'Автоматически',showProgress:'Показывать готовность',showBudget:'Показывать бюджет',showTiming:'Показывать время запроса',settingsHint:'Эти настройки меняют только отображение панели.',adjust:'Изменить лимиты',hours:'Лимит времени, часы',limitCycles:'Лимит проходов',adjustHint:'Фактические ограничения и разрешения проверяет подключённый адаптер.',defer:'Добавить после текущего шага',extraHours:'Добавить времени, часы',extraCycles:'Добавить проходов',resumeAfter:'Продолжить задачу после применения',deferred:'Отложенное изменение бюджета',deferredStatus:'Статус',shortHours:'ч',shortCycles:'проходов',deferredStates:{waiting:'Ожидает',queued:'В очереди',applying:'Применяется',applied:'Применено',cancelled:'Отменено',conflict:'Конфликт',suspended:'Приостановлено',failed:'Ошибка',uncertain:'Требует сверки',waitingBoundary:'Ожидает границы шага'},confirm:'Подтвердите действие с бюджетом текущей задачи.',brief:'Сформулировать задачу',goal:'Что нужно сделать?',context:'Где и с чем работать?',done:'Готово, когда…',limits:'Разрешения и ограничения',mode:'Результат',execute:'Выполнить',plan:'Только план',insert:'Вставить в сообщение',draftHint:'Текст попадёт в черновик. Отправите его сами.',draftChanged:'Черновик изменился. Откройте форму ещё раз.',sync:'Сверить по плану',draftReady:'Сообщение подготовлено в поле ввода.',stateChanged:'Настройки изменились в другой вкладке. Перечитайте состояние.',pending:'Выполняется…',unknownTime:'неизвестно'},
@@ -212,14 +212,14 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
     h('span',null,t.stageBackground+' · '+unknown+' · '+t.backgroundUnknown)):null,
    awaiting?h('div',{style:entry},stageSwatch('unknown'),t.awaitingStage):null);
  }
- Object.assign(labels.ru,{reports:'Отчёты',reportSearch:'Поиск по отчётам',reportChat:'Чат',thisChat:'Текущий чат',reportDay:'Дата',reportClearDay:'Сбросить дату',reportOlder:'Ранние отчёты',reportTurn:'Ход',reportNone:'Отчёты пока отсутствуют.',reportNoMatch:'По этому запросу ничего не найдено.',reportError:'Не удалось загрузить отчёты.',reportRetry:'Повторить',reportNoText:'Итоговое сообщение для этого хода отсутствует.',reportTruncated:'Показано начало отчёта. Полный текст доступен в чате.',reportStatuses:{completed:'Завершён',error:'Ошибка',interrupted:'Прерван',forked:'Продолжен в другом чате',unknown:'Исход не определён'}});
- Object.assign(labels.en,{reports:'Reports',reportSearch:'Search reports',reportChat:'Chat',thisChat:'Current chat',reportDay:'Date',reportClearDay:'Clear date',reportOlder:'Older reports',reportTurn:'Turn',reportNone:'No reports yet.',reportNoMatch:'No reports match your search.',reportError:'Could not load reports.',reportRetry:'Retry',reportNoText:'This turn has no final response.',reportTruncated:'Only the beginning is shown. See the chat for the full text.',reportStatuses:{completed:'Completed',error:'Error',interrupted:'Interrupted',forked:'Continued in another chat',unknown:'Unknown outcome'}});
+ Object.assign(labels.ru,{reports:'Отчёты',reportSearch:'Поиск по запросам и ответам',reportSearchHint:'Введите слово или фразу',reportChat:'Чат',thisChat:'Текущий чат',reportDay:'Дата',reportClearFilters:'Сбросить фильтры',reportOlder:'Ранние отчёты',reportTurn:'Ход',reportNone:'Отчёты пока отсутствуют.',reportNoMatch:'По этому запросу ничего не найдено.',reportError:'Не удалось загрузить отчёты.',reportRetry:'Повторить',reportNoText:'Итоговое сообщение для этого хода отсутствует.',reportTruncated:'Показано начало. Полный текст доступен в чате.',reportOriginal:'Исходный запрос',reportGoal:'Запрос автопродолжения',reportAnswer:'Ответ агента',reportNoPrompt:'Исходный запрос для этого хода отсутствует в журнале.',reportStatuses:{completed:'Завершён',error:'Ошибка',interrupted:'Прерван',forked:'Продолжен в другом чате',unknown:'Исход не определён'}});
+ Object.assign(labels.en,{reports:'Reports',reportSearch:'Search requests and replies',reportSearchHint:'Enter a word or phrase',reportChat:'Chat',thisChat:'Current chat',reportDay:'Date',reportClearFilters:'Clear filters',reportOlder:'Older reports',reportTurn:'Turn',reportNone:'No reports yet.',reportNoMatch:'No reports match your search.',reportError:'Could not load reports.',reportRetry:'Retry',reportNoText:'This turn has no final response.',reportTruncated:'Only the beginning is shown. See the chat for the full text.',reportOriginal:'Original request',reportGoal:'Automatic continuation request',reportAnswer:'Agent response',reportNoPrompt:'The log has no original request for this turn.',reportStatuses:{completed:'Completed',error:'Error',interrupted:'Interrupted',forked:'Continued in another chat',unknown:'Unknown outcome'}});
  const reportColors={completed:'#11723f',error:'#b22242',interrupted:'#985400',forked:'#793cb3',unknown:'#56637a'};
  const reportHeading=text=>(text?.split('\n').find(line=>line.trim())??'').replace(/^\s*(?:#{1,6}\s+|[-*]\s+)?/,'')
   .replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/[*`]/g,'').trim().slice(0,125);
  function reportInline(text){
   return text.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`|\[[^\]\n]+\]\((?:<[^>\n]+>|[^)\n]+)\))/g).filter(Boolean).map((part,index)=>{
-   if(part.startsWith('**')&&part.endsWith('**'))return h('strong',{key:index},part.slice(2,-2));
+   if(part.startsWith('**')&&part.endsWith('**'))return h('span',{key:index,style:{fontWeight:500}},part.slice(2,-2));
    if(part.startsWith('`')&&part.endsWith('`'))return h('code',{key:index},part.slice(1,-1));
    const link=/^\[([^\]]+)\]\(<?([^)>]+)>?\)$/.exec(part);
    if(!link)return part;
@@ -236,7 +236,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
     const lines=paragraph.split('\n');
     const heading=/^(?:#{1,6}\s+)(.+)$/.exec(lines[0]);
     if(heading){
-     return h('section',{key},h('h4',{style:{margin:'12px 0 5px'}},...reportInline(heading[1])),
+     return h('section',{key},h('h4',{style:{margin:'12px 0 5px',fontWeight:500}},...reportInline(heading[1])),
       lines.length>1?h('p',{style:{whiteSpace:'pre-wrap'}},...reportInline(lines.slice(1).join('\n'))):null);
     }
     const numbered=lines.every(line=>/^\s*\d+[.)]\s+/.test(line));
@@ -288,32 +288,37 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   const badge=row=>h('span',{style:{display:'inline-flex',gap:5,alignItems:'center',fontSize:12}},
    h('span',{'aria-hidden':true,style:{width:8,height:8,background:reportColors[row.status],borderRadius:3}}),
    t.reportStatuses[row.status]??t.reportStatuses.unknown);
-  const heading=row=>reportHeading(row.text)||t.reportTurn+' '+row.ordinal;
-  const narrow={...input,flex:'0 1 190px',width:'auto',maxWidth:'100%'};
+  const heading=row=>reportHeading(row.request?.text)||(row.request?.kind==='goal'?t.reportGoal:t.reportTurn+' '+row.ordinal);
+  const filter=(label,width,field)=>h('label',{style:{display:'grid',gap:4,flex:width,minWidth:0,fontSize:12}},h('span',null,label),field);
+  const sectionTitle={fontSize:13,fontWeight:500,margin:'0 0 7px'};
   return h(Modal,{title:t.reports,onClose,maxWidth:1050},
    h('style',null,reportCss),
-   h('div',{style:{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center',marginBottom:14}},
-    chats.length>1?h('select',{'aria-label':t.reportChat,style:narrow,value:chat,onChange:e=>setChat(e.target.value)},
-     ...chats.map(row=>h('option',{key:row.id,value:row.id},row.title||t.thisChat))):null,
-    h('input',{type:'search','aria-label':t.reportSearch,placeholder:t.reportSearch,style:{...input,flex:'1 1 175px',width:'auto',minWidth:0},maxLength:200,value:query,onChange:e=>setQuery(e.target.value)}),
-    h('input',{type:'date','aria-label':t.reportDay,style:narrow,value:day,onChange:e=>setDay(e.target.value)}),
-    day?h('button',{type:'button',style:button,onClick:()=>setDay('')},t.reportClearDay):null),
+   h('div',{style:{display:'flex',gap:10,flexWrap:'wrap',alignItems:'end',marginBottom:16}},
+    chats.length>1?filter(t.reportChat,'0 1 205px',h('select',{'aria-label':t.reportChat,style:input,value:chat,onChange:e=>setChat(e.target.value)},
+     ...chats.map(row=>h('option',{key:row.id,value:row.id},row.title||t.thisChat)))):null,
+    filter(t.reportSearch,'1 1 190px',h('input',{type:'search','aria-label':t.reportSearch,placeholder:t.reportSearchHint,style:input,maxLength:200,value:query,onChange:e=>setQuery(e.target.value)})),
+    filter(t.reportDay,'0 1 145px',h('input',{type:'date','aria-label':t.reportDay,style:input,value:day,onChange:e=>setDay(e.target.value)})),
+    day||query?h('button',{type:'button',style:button,onClick:()=>{setDay('');setQuery('');}},t.reportClearFilters):null),
    error?h('p',{role:'alert'},t.reportError,' ',h('button',{type:'button',style:button,onClick:()=>reload(n=>n+1)},t.reportRetry)):null,
    !items.length&&!error?h('p',{role:'status'},busy?t.loading:query.trim()||day?t.reportNoMatch:t.reportNone):null,
    items.length?h('div',{'data-task-report-layout':true},
     h('nav',{'aria-label':t.reports,'data-task-report-list':true,style:{display:'grid',gap:8,paddingInlineEnd:5,alignContent:'start'}},
-     ...Array.from(groups,([label,rows])=>h('section',{key:label},h('h4',{style:{margin:'2px 0 5px'}},label),
+     ...Array.from(groups,([label,rows])=>h('section',{key:label},h('h4',{style:{margin:'2px 0 6px',fontSize:12,fontWeight:500,opacity:.8}},label),
       ...rows.map(row=>h('button',{key:row.id,type:'button','aria-current':current?.id===row.id?'true':undefined,onClick:()=>setSelected(row.id),
-       style:{...button,width:'100%',textAlign:'start',padding:8,marginBottom:4,borderColor:current?.id===row.id?'#6c96fa':undefined,background:current?.id===row.id?'#6c96fa18':undefined}},
-       h('strong',{style:{display:'block',fontSize:13,overflowWrap:'anywhere'}},heading(row)),
+       style:{...button,width:'100%',textAlign:'start',padding:8,marginBottom:4,borderColor:current?.id===row.id?'#6c96fa':'#8883',background:current?.id===row.id?'#6c96fa18':'transparent'}},
+       h('span',{style:{display:'block',fontSize:13,fontWeight:400,lineHeight:1.35,overflowWrap:'anywhere'}},heading(row)),
        h('div',{style:{display:'flex',flexWrap:'wrap',gap:8,marginTop:4}},h('time',{dateTime:new Date(row.time).toISOString()},time.format(row.time)),badge(row)))))),
      data.nextBefore?h('button',{type:'button',style:button,disabled:busy,onClick:()=>void load(data.nextBefore)},busy?t.loading:t.reportOlder):null),
     current?h('article',{'data-task-report-body':true,style:{minWidth:0,padding:'10px 12px',border:'1px solid #8884',borderRadius:8,fontSize:14,lineHeight:1.55,overflowWrap:'anywhere'}},
      h('div',{style:{display:'flex',gap:'4px 11px',flexWrap:'wrap',borderBottom:'1px solid #8884',paddingBottom:8,marginBottom:10}},
       h('time',{dateTime:new Date(current.time).toISOString()},date.format(current.time)+' · '+time.format(current.time)),
       h('span',null,t.reportTurn+' '+current.ordinal),badge(current),current.duration===null?null:h('span',null,duration(current.duration))),
-     current.text?reportContent(current.text):h('p',null,t.reportNoText),
-     current.truncated?h('p',{style:{opacity:.75}},t.reportTruncated):null):null):null,
+     h('section',{style:{padding:'9px 11px',marginBottom:12,borderRadius:6,background:'#8882'}},
+      h('h4',{style:sectionTitle},current.request?.kind==='goal'?t.reportGoal:t.reportOriginal),
+      current.request?.text?h('div',{style:{whiteSpace:'pre-wrap',margin:0}},current.request.text):h('div',{style:{opacity:.75}},t.reportNoPrompt),
+      current.request?.truncated?h('p',{style:{opacity:.75}},t.reportTruncated):null),
+     h('section',null,h('h4',{style:sectionTitle},t.reportAnswer),current.text?reportContent(current.text):h('p',null,t.reportNoText),
+      current.truncated?h('p',{style:{opacity:.75}},t.reportTruncated):null)):null):null,
    h('div',{style:{display:'flex',justifyContent:'flex-end',marginTop:14}},h('button',{type:'button',style:button,onClick:onClose},t.closeNotifications)));
  }
  function Progress(props){
@@ -857,7 +862,21 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   ru:'В этой задаче отвечай простым языком и короткими пунктами. Сначала скажи, что получилось, затем что проверено и что осталось. Упоминай технические детали, только если они нужны для решения, безопасности или приёмки. Обращайся ко мне, когда без моего ответа нельзя безопасно двигаться дальше. В начале вопроса назови задачу или этап и объясни, зачем нужен ответ. Сформулируй один конкретный вопрос. Для выбора предложи короткие варианты и объясни последствия каждого. Если подходит рекомендованный вариант, назови его и кратко объясни почему. Для вариантов используй штатный инструмент вопросов, если он доступен.',
   en:'For this task, use plain language and short bullet points. Lead with the outcome, then say what was checked and what remains. Include technical details needed for a decision, safety, or acceptance. Ask me when you need my answer to proceed safely. Identify the task or stage and explain why you need the answer. Ask one concrete question. When a choice is required, offer short options with their consequences and explain any recommendation. Use the built-in question tool for choices when available.',
  };
- const emptyBrief={goal:'',context:'',done:'',limits:'',minutes:'',rounds:'',mode:'execute',publishPlan:false};
+ Object.assign(labels.ru,{objectiveResearch:'Объективное исследование',objectiveResearchHint:'Задать критерии отбора, перепроверить гипотезы и показать источники и расчёты.'});
+ Object.assign(labels.en,{objectiveResearch:'Objective research',objectiveResearchHint:'Define selection criteria, check opposing evidence, and show sources and calculations.'});
+ const emptyBrief={goal:'',context:'',done:'',limits:'',minutes:'',rounds:'',mode:'execute',publishPlan:false,objectiveResearch:false};
+ const objectiveResearch={
+  ru:[
+   'Заранее зафиксируй критерии отбора, период и границы выборки. Сначала собери исходные данные. Оставь выводы до завершения сбора. При поиске статистики используй нейтральные формулировки, без предполагаемых цен, значений и выводов.',
+   'Используй репрезентативные выборки и независимые источники. Применяй одинаковые критерии ко всем данным. Ищи факты, которые могут опровергнуть гипотезы. Учитывай расхождения между источниками и объясняй, как они влияют на вывод.',
+   'Приведи все поисковые запросы, исходные данные, ссылки на источники, методику и расчёты. Отдели факты от предположений. Избегай обобщений по нерепрезентативной выборке. Если проверенных данных недостаточно, прямо укажи это.',
+  ],
+  en:[
+   'Set the selection criteria, time frame and population before collecting data. Gather the source data before drawing conclusions. Use neutral statistical search queries without inserting expected prices, values or conclusions.',
+   'Use representative samples and independent sources. Apply the same selection criteria throughout. Look for evidence that could disprove the hypotheses, and explain how conflicting sources affect the result.',
+   'Show all search queries, source data, source links, methodology and calculations. Separate established facts from assumptions. Avoid generalizing from unrepresentative samples. Say explicitly when reliable data is insufficient.',
+  ],
+ };
  const briefSections={
   goal:/^(?:что нужно сделать\??|задача|цель|task|goal|what needs to be done\??)/iu,
   context:/^(?:где и с чем работать\??|контекст|рабочая область|проект|репозиторий|context|workspace|project|repository)/iu,
@@ -904,12 +923,18 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  function formatBrief(v,lang){
   const fields=v.goal||'';
   const planRequest=v.publishPlan===true?briefPlan[lang==='ru'?'ru':'en'].request:'';
+  const researchRequest=v.objectiveResearch===true?[
+   lang==='ru'?(v.mode==='plan'?'Включи в план требования к будущему исследованию.':'Проведи объективное исследование.')
+    :(v.mode==='plan'?'Include these research requirements in the plan.':'Conduct objective research.'),
+   ...objectiveResearch[lang==='ru'?'ru':'en'].map((step,index)=>String(index+1)+'. '+step),
+  ].join('\n'):'';
   if(lang==='ru')return [
    fields?(v.mode==='plan'?'Подготовь план: ':'Выполни задачу: ')+fields:'Используй задачу из черновика или текущего диалога.',
    v.context?'Контекст: '+v.context:'',v.done?'Готово, когда: '+v.done:'',v.limits?'Разрешения и ограничения: '+v.limits:'',
    v.minutes?`Лимит активной работы для этого поручения — ${v.minutes} мин. Отслеживай расход, сохрани результат к границе лимита и остановись по её достижении.`:'',
    v.rounds?`Разрешаю штатную цель с максимумом ${v.rounds} автоматических ходов. Для настройки цели используй max_goal_rounds=${v.rounds}. Если действует контроллер прежней задачи, соблюдай также его ограничения.`:'',
    planRequest,
+   researchRequest,
    v.mode==='plan'?'Заверши готовым планом; реализацию пока не начинай.':'Самостоятельно выполни необходимые действия и проверки до указанного результата в пределах выданных полномочий. При препятствии назови конкретное недостающее действие владельца.',
    'Восстанови незаполненные детали из черновика, диалога и материалов проекта. Не додумывай разрешения, факты проверки и явно не заданные лимиты. При продолжении сохрани существующую задачу, её историю и учёт.',
    v.simpleReplies===true?briefReplyStyle.ru:'',
@@ -920,6 +945,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    v.minutes?`Active work limit: ${v.minutes} minutes. Track your work, save the result and stop when the limit is reached.`:'',
    v.rounds?`I authorize a native goal with up to ${v.rounds} automatic rounds. Set max_goal_rounds=${v.rounds}; keep existing task controller constraints.`:'',
    planRequest,
+   researchRequest,
    v.mode==='plan'?'Finish with the plan; do not begin implementation.':'Complete the necessary actions and checks within the authorized scope. If blocked, identify the specific action needed from the owner.',
    'Infer omitted details from the draft, conversation and project evidence. Do not invent permissions, verification or unrequested limits. When continuing, preserve the current task, history and accounting.',
    v.simpleReplies===true?briefReplyStyle.en:'',
@@ -1030,6 +1056,8 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    h('label',{style:{display:'block',marginTop:9}},t.mode,h('select',{style:input,value:v.mode,onChange:e=>setV({...v,mode:e.target.value,rounds:e.target.value==='plan'?'':v.rounds})},h('option',{value:'execute'},t.execute),h('option',{value:'plan'},t.plan))),
    h('label',{style:{display:'block',marginTop:12}},h('input',{type:'checkbox',checked:v.publishPlan,onChange:e=>setV({...v,publishPlan:e.target.checked})}),' ',plan.label),
    v.publishPlan?h('p',{style:{fontSize:12,opacity:.75,margin:'4px 0 0 23px'}},plan.hint):null,
+   h('label',{style:{display:'block',marginTop:12}},h('input',{type:'checkbox',checked:v.objectiveResearch===true,onChange:e=>setV({...v,objectiveResearch:e.target.checked})}),' ',t.objectiveResearch),
+   v.objectiveResearch?h('p',{style:{fontSize:12,opacity:.75,margin:'4px 0 0 23px'}},t.objectiveResearchHint):null,
    h('label',{style:{display:'block',marginTop:12}},h('input',{type:'checkbox',checked:style?.preferences?.simpleReplies===true,disabled:!style||busy||savingStyle,onChange:e=>void saveStyle(e.target.checked)}),' ',t.simpleReplies),
    h('p',{style:{fontSize:12,opacity:.75,margin:'4px 0 0 23px'}},t.simpleRepliesHint),
    styleFailed?h('p',{role:'status'},t.simpleRepliesFailed):null,

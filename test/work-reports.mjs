@@ -8,6 +8,8 @@ function history(count = 2) {
  const finish=(type,turn,data={})=>events.push({seq:events.length+1,time:1700000000000+events.length*1000,type,data:{turn,...data}});
  for(let turn=1;turn<=count;turn++){
   finish('turn/start',turn);
+  finish('user/message',turn,{role:'user',source:{kind:'time-context'},content:[{type:'text',text:'private synthetic time context'}]});
+  finish('user/message',turn,{role:'user',source:{kind:turn===2?'goal':'user'},content:[{type:'text',text:'Original request '+turn}]});
   finish('assistant/message',turn,{message:{role:'assistant',content:[{type:'text',text:'intermediate visible note'}]}});
   finish('tool/result',turn,{message:{role:'tool',content:[{type:'text',text:'private tool output'}]}});
   finish('assistant/message',turn,{message:{role:'assistant',content:[
@@ -23,7 +25,8 @@ function history(count = 2) {
   readEvent:async p=>{requests.push(p);return {target:events.find(row=>row.seq===p.seq)};},
   filterEvents:async (_id,filters)=>{
    const pattern=filters.find(filter=>filter.kind==='text').text.toLowerCase();
-   return events.filter(row=>row.type==='assistant/message'&&row.data.message.content.some(block=>block.text?.toLowerCase().includes(pattern)));
+   return events.filter(row=>(row.type==='assistant/message'||row.type==='user/message')&&
+     (row.data.message??row.data).content.some(block=>block.text?.toLowerCase().includes(pattern)));
   },
  }};
 }
@@ -34,10 +37,12 @@ test('work reports show final public text of completed turns, with stable newest
  assert.equal(first.items.length,12);
  assert.equal(first.items[0].ordinal,14);
  assert.match(first.items[0].text,/Work report 14/);
- assert.equal(first.items[0].duration,4);
+ assert.equal(first.items[0].duration,6);
+ assert.deepEqual(first.items[0].request,{kind:'user',text:'Original request 14',truncated:false});
  assert(first.nextBefore);
  const older=await readWorkReports(f.service,{...opts,before:first.nextBefore});
  assert.deepEqual(older.items.map(row=>[row.ordinal,row.status]),[[2,'error'],[1,'completed']]);
+ assert.deepEqual(older.items[0].request,{kind:'goal',text:'Original request 2',truncated:false});
  assert.equal(older.nextBefore,null);
  assert.doesNotMatch(JSON.stringify([first,older]),/private|intermediate|unfinished/);
  assert(f.requests.every(p=>p.sessionId==='chat-1'&&p.before===0&&p.after===0));
@@ -48,6 +53,10 @@ test('work report search matches only the selected final response and filters by
  assert.deepEqual((await readWorkReports(f.service,{...params,query:'intermediate'})).items,[]);
  const search=await readWorkReports(f.service,{...params,query:'WORK REPORT 1'});
  assert.deepEqual(search.items.map(row=>row.ordinal),[1]);
+ const byRequest=await readWorkReports(f.service,{...params,query:'original request 2'});
+ assert.deepEqual(byRequest.items.map(row=>row.ordinal),[2]);
+ const contextSearch=await readWorkReports(f.service,{...params,query:'private synthetic time context'});
+ assert.deepEqual(contextSearch.items,[]);
  const byTime=await readWorkReports(f.service,{...params,from:search.items[0].time,to:search.items[0].time});
  assert.deepEqual(byTime.items.map(row=>row.ordinal),[1]);
 });

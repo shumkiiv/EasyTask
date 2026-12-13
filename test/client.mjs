@@ -31,14 +31,30 @@ test('reports open separately with chat navigation, date and text search, and re
  assert.deepEqual(open.props.chats,chats);
  f.states.length=0;
  f.component(f.api.Reports,open.props);
- f.states[4]={items:[{id:9,ordinal:2,status:'completed',duration:8,time:1700000000000,text:'## Result\n\n- Checked the result.\n- Saved the **report**.'}],nextBefore:9};
+ f.states[4]={items:[{id:9,ordinal:2,status:'completed',duration:8,time:1700000000000,request:{kind:'user',text:'Inspect the new report.'},text:'## Result\n\n- Checked the result.\n- Saved the **report**.'}],nextBefore:9};
  const dialog=f.component(f.api.Reports,open.props);
  assert(f.find(dialog,node=>node.props?.['aria-label']===t.reportSearch));
  assert(f.find(dialog,node=>node.props?.['aria-label']===t.reportDay));
  assert(f.find(dialog,node=>node.type==='option'&&node.children?.includes('Earlier chat')));
+ assert(f.find(dialog,node=>node.type==='span'&&node.props.style?.fontWeight===400&&node.children?.includes('Inspect the new report.')));
+ assert(f.find(dialog,node=>node.type==='h4'&&node.children?.includes(t.reportOriginal)));
+ assert(f.find(dialog,node=>node.type==='h4'&&node.children?.includes(t.reportAnswer)));
  assert(f.find(dialog,node=>node.type==='h4'&&node.children?.includes('Result')));
  assert(f.find(dialog,node=>node.type==='li'&&node.children?.includes('Checked the result.')));
  assert(f.find(dialog,node=>node.type==='button'&&node.children?.includes(t.reportOlder)));
+});
+
+test('objective research is opt-in and keeps the supplied evidence and analysis requirements',()=>{
+ const f=fixture(),t=f.api.labels.ru;
+ f.states.length=0;
+ const form=f.component(f.api.Brief,{t,lang:'ru'});
+ const row=f.find(form,node=>node.type==='label'&&node.children?.includes(t.objectiveResearch));
+ assert.equal(f.find(row,node=>node.props?.type==='checkbox').props.checked,false);
+ const ordinary=f.api.formatBrief({goal:'Собрать статистику'},'ru');
+ assert(!ordinary.includes('нейтральные формулировки'));
+ const research=f.api.formatBrief({goal:'Собрать статистику',objectiveResearch:true},'ru');
+ for(const phrase of ['критерии отбора','без предполагаемых цен','репрезентативные выборки','независимые источники','опровергнуть гипотезы','все поисковые запросы','методику и расчёты','проверенных данных недостаточно'])assert(research.includes(phrase),phrase);
+ assert(f.api.formatBrief({goal:'Собрать статистику',objectiveResearch:true,mode:'plan'},'ru').includes('Включи в план требования к будущему исследованию.'));
 });
 
 test('a background question produces one desktop notification and an unread title until opened',async()=>{
