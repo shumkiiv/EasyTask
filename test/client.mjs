@@ -118,6 +118,14 @@ test('main actions keep their labels and each has a distinct decorative icon',()
  assert(f.find(help,node=>node.props?.['data-task-action-icon']==='help')?.children.includes('?'));
 });
 
+test('blank chats put the version beside the menu without an empty header',()=>{
+ const f=fixture(),view=f.render();
+ const toolbar=f.find(view,node=>node.props?.className==='task-panel-actions');
+ assert.equal(toolbar.props.style.marginTop,0);
+ assert(f.find(toolbar,node=>node.props?.['data-task-panel-version']));
+ assert.equal(f.find(view,node=>node.props?.className==='task-panel-header'),null);
+});
+
 test('the progress timestamp sits in the panel header, even when the timer is hidden',()=>{
  const snapshot=budgetSnapshot();
  snapshot.budget={disabledReason:'unbound'};
