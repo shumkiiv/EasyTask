@@ -839,6 +839,32 @@ test('explicit chain uses an available route when a saved role model is absent f
  assert.equal(result.roles.review,route);
 });
 
+test('brief collapses optional details and previews the live lead and assigned role models',()=>{
+ const f=fixture(),t=f.api.labels.ru;
+ f.states.length=0;
+ const route=(model,reasoningEffort='high')=>({provider:'codex',model,reasoningEffort});
+ const state={current:{editable:true,selection:{mode:'chain',lead:route('sol'),roles:{plan:route('sol'),implement:route('luna')}}},
+  catalog:{default:route('sol'),groups:[{id:'codex',models:['sol','astra','luna'].map(id=>({
+   id,name:'Codex '+id,reasoning:{efforts:[{id:'high',name:'High'}]},
+  }))}]}};
+ const initial={goal:'Check the task',context:'Repository',done:'Reviewed',limits:''};
+ const form=()=>f.component(f.api.Brief,{t,lang:'ru',state,currentModel:route('astra'),initial,canSubmit:true});
+ const view=form();
+ const extra=f.find(view,node=>node.type==='details'&&node.children?.[0]?.children?.includes(t.briefExtra));
+ assert(extra);
+ assert.notEqual(extra.props.open,true);
+ assert(extra.children[0].children.includes(' · Заполнено 2/3'));
+ assert.equal(f.find(extra,node=>node.type==='textarea').props.value,'Repository');
+ assert.match(JSON.stringify(view),/Цепочка агентов.*Codex astra · High/s);
+ const roleSummary=f.find(view,node=>node.type==='details'&&node.children?.[0]?.children?.includes(t.briefRoleModels));
+ assert.match(JSON.stringify(roleSummary),/Планировщик.*Codex sol · High.*Исполнитель.*Codex luna · High/s);
+ const mode=f.find(f.find(view,node=>node.type==='label'&&node.children?.includes(t.briefExecution)),node=>node.type==='select');
+ mode.props.onChange({target:{value:'chain'}});
+ const implementation=f.find(form(),node=>node.type==='fieldset'&&node.props.key==='implement');
+ const editor=f.find(implementation,node=>typeof node.type==='function'&&node.type.name==='RouteEditor');
+ assert.deepEqual(editor.props.route,route('luna'));
+});
+
 test('a chat with stage display disabled keeps reports and hides stage controls',()=>{
  const snapshot={...budgetSnapshot(),stagesVisible:false,progress:{available:true,total:1,accepted:0,stages:[{id:'one',title:'Plan',status:'planned'}]}};
  const f=fixture({snapshot}),t=f.api.labels.en;

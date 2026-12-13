@@ -1,6 +1,6 @@
 window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  const React=require('react'),h=React.createElement,{useState,useEffect,useRef}=React;
- const panelVersion='0.3.40';
+ const panelVersion='0.3.41';
  const suggestionUrl='https://github.com/shumkiiv/EasyTask/issues/new';
  const labels={
   ru:{panelPage:'Панель',planStageName:'Этап',planStageRange:'Этапы',planStageTotal:'Всего',eventNames:{completed:'Ход завершён',waiting:'Модель ждёт ответа или подтверждения',error:'Ошибка выполнения'},eventChannels:{desktop:'Баннер в Windows',sound:'Звук'},toneNames:{'two-tone':'Короткий сигнал — две ноты','three-tone':'Звонкий сигнал — три ноты',arpeggio:'Перелив — четыре ноты',triangle:'Мягкий колокольчик','low-alert':'Низкий сигнал — две ноты вниз'},previewTone:'Прослушать',previousCustomTone:'Мой звук из настроек напоминаний',briefDeliveryHint:'«Выполнить» отправит сформулированную задачу с вложениями из чата.',briefSendPlan:'Отправить на планирование',briefSubmitUnavailable:'Из этого черновика нельзя отправить поручение напрямую. Можно вставить текст для проверки.',closeNotifications:'Закрыть',notificationAutosave:'Настройки сохраняются сразу',notificationPending:'Разрешение не выдано. Если запрос не появился, разрешите уведомления для этого сайта в браузере.',notificationInsecure:'Откройте Harness по HTTPS или через локальный адрес запуска.',notificationSent:'Тест передан браузеру. Если баннера нет, проверьте центр уведомлений Windows и режим «Не беспокоить».',notificationSendFailed:'Браузер не принял тестовое уведомление. Проверьте разрешение для этого сайта.',desktopOnCompletion:'Системное уведомление',soundOnCompletion:'Звуковой сигнал',inferBrief:'Необязательные детали можно оставить пустыми. Агент сверит их с контекстом перед работой.',briefLimits:'Лимиты (необязательно)',briefMinutes:'Время активной работы, мин',briefRounds:'Автоматические ходы цели',positiveLimit:'Укажите положительное целое число или оставьте поле пустым.',briefRoles:'Модели и усилия по ролям (необязательно)',inferRoles:'Укажите только нужные роли. Остальные наследуют текущую цепочку, сохранённый выбор или доступную модель по умолчанию.',plannerRole:'Планировщик',implementerRole:'Исполнитель',testerRole:'Тестировщик',reviewerRole:'Ревьюер',panel:'EasyTask — Лёгкая задача',progress:'Готовность по этапам',accepted:'Принято',verification:'Ждёт приёмки',in_progress:'В работе',partial:'Частично',planned:'Не начато',blocked:'Заблокировано',unknown:'Нет оценки',of:'из',noProgress:'Статусы этапов пока не сохранены. Это не означает нулевую готовность.',historical:'Сохранённая историческая оценка',updated:'Обновлено',review:'Источники или оценка требуют сверки.',details:'Этапы и основания',countNote:'Один сегмент соответствует этапу. Объём этапов может различаться; счётчик не заменяет итоговую приёмку.',scope:'План',proof:'Основания',settings:'Настройки',budget:'Бюджет',budgetUnknown:'Достоверный учёт пока недоступен',remaining:'Осталось времени',timeReserve:'Запас времени',cycles:'Проходы',request:'Текущий запрос',lastRequest:'Последний запрос',paused:'На паузе',running:'Работает',loading:'Загружаю…',connection:'Нет актуального ответа сервера. Сохранённые данные не изменены.',failed:'Действие не подтверждено. Состояние перечитано.',save:'Сохранить',cancel:'Отмена',language:'Язык',auto:'Автоматически',showProgress:'Показывать готовность',showBudget:'Показывать бюджет',showTiming:'Показывать время запроса',settingsHint:'Эти настройки меняют только отображение панели.',adjust:'Изменить лимиты',hours:'Лимит времени, часы',limitCycles:'Лимит проходов',adjustHint:'Фактические ограничения и разрешения проверяет подключённый адаптер.',defer:'Добавить после текущего шага',extraHours:'Добавить времени, часы',extraCycles:'Добавить проходов',resumeAfter:'Продолжить задачу после применения',deferred:'Отложенное изменение бюджета',deferredStatus:'Статус',shortHours:'ч',shortCycles:'проходов',deferredStates:{waiting:'Ожидает',queued:'В очереди',applying:'Применяется',applied:'Применено',cancelled:'Отменено',conflict:'Конфликт',suspended:'Приостановлено',failed:'Ошибка',uncertain:'Требует сверки',waitingBoundary:'Ожидает границы шага'},confirm:'Подтвердите действие с бюджетом текущей задачи.',brief:'Сформулировать задачу',goal:'Что нужно сделать?',context:'Где и с чем работать?',done:'Готово, когда…',limits:'Разрешения и ограничения',mode:'Результат',execute:'Выполнить',plan:'Только план',insert:'Вставить в сообщение',draftHint:'Текст попадёт в черновик. Отправите его сами.',draftChanged:'Черновик изменился. Откройте форму ещё раз.',sync:'Сверить по плану',draftReady:'Сообщение подготовлено в поле ввода.',stateChanged:'Настройки изменились в другой вкладке. Перечитайте состояние.',pending:'Выполняется…',unknownTime:'неизвестно'},
@@ -554,9 +554,9 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   const efforts=selected?.reasoning?.efforts??[];
   return h('div',{style:{display:'grid',gridTemplateColumns:'minmax(0,2fr) minmax(92px,1fr)',gap:6,alignItems:'center'}},h('select',{style:input,value,onChange:e=>{const [provider,model]=e.target.value.split('\u0000');onChange({provider,model});},disabled},h('option',{value:''},selected?t.model:'—'),selected?null:h('option',{value:'',disabled:true},route?.model?'Saved model is unavailable':'—'),...Array.from(new Set(models.map(model=>model.provider))).map(provider=>h('optgroup',{key:provider,label:models.find(model=>model.provider===provider)?.providerLabel??provider},models.filter(model=>model.provider===provider).map(model=>h('option',{key:model.provider+'\u0000'+model.id,value:model.provider+'\u0000'+model.id},model.name))))),h('select',{style:input,value:route?.reasoningEffort??'',disabled:disabled||!selected||!efforts.length,onChange:e=>onChange({...route,reasoningEffort:e.target.value||undefined})},h('option',{value:''},t.defaultEffort),...efforts.map(effort=>h('option',{key:effort.id,value:effort.id},effort.name??effort.id))));
  }
- function RoleRoute({role,t,route,models,suggestions,onChange,disabled}){
+ function RoleRoute({role,t,route,models,suggestions,onChange,disabled,inherited}){
   return h('fieldset',{key:role,style:{border:'1px solid #8885',borderRadius:8,minWidth:0,padding:'6px 8px 8px'}},
-   h('legend',null,t[routeLabels[role]]),h(RouteEditor,{route,models,t,onChange,disabled}),
+   h('legend',null,t[routeLabels[role]],inherited?h('span',{style:{fontSize:12,opacity:.75}},' · '+t.briefInherited):null),h(RouteEditor,{route,models,t,onChange,disabled}),
    suggestions?.length?h('div',{style:{display:'flex',flexWrap:'wrap',alignItems:'center',gap:6,marginTop:6}},
     h('span',{style:{fontSize:12}},t.suggestedRoutes),...suggestions.map(({route:choice,label,effort,provider})=>
      h('button',{key:`${choice.provider}/${choice.model}`,type:'button',style:{...button,fontSize:12},title:provider,
@@ -865,6 +865,8 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  Object.assign(labels.ru,{
   objectiveResearch:'Объективное исследование',objectiveResearchHint:'Задать критерии отбора, перепроверить гипотезы и показать источники и расчёты.',
   briefExecution:'Режим исполнения',briefInherit:'Текущая настройка',briefSingle:'Одна модель',briefChain:'Цепочка агентов',
+  briefExtra:'Дополнительные условия',briefFilled:'Заполнено',briefChatModel:'Модель чата',briefRoleModels:'Модели по ролям',
+  briefInherited:'Подставлено',briefModelUnknown:'Модель не определена',
   briefSingleHint:'Один агент выполнит задачу с выбранной моделью и усилием.',
   briefLocked:'Режим исполнения закреплён за этим чатом. Выбрать другой можно до первого сообщения в новом чате.',
   briefStageDisplayFailed:'Не удалось сохранить показ этапов для этого чата.',
@@ -872,6 +874,8 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  Object.assign(labels.en,{
   objectiveResearch:'Objective research',objectiveResearchHint:'Define selection criteria, check opposing evidence, and show sources and calculations.',
   briefExecution:'Execution mode',briefInherit:'Current configuration',briefSingle:'One model',briefChain:'Agent chain',
+  briefExtra:'Additional details',briefFilled:'Filled in',briefChatModel:'Chat model',briefRoleModels:'Models by role',
+  briefInherited:'Suggested default',briefModelUnknown:'Model unavailable',
   briefSingleHint:'One agent completes the task using the selected model and reasoning effort.',
   briefLocked:'This chat already has an execution mode. Choose a different mode before the first message in a new chat.',
   briefStageDisplayFailed:'Could not save stage visibility for this chat.',
@@ -1014,24 +1018,46 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   return models.some(model=>model.provider===route?.provider&&model.id===route?.model
    &&(route.reasoningEffort===undefined||model.reasoning?.efforts?.some(effort=>effort.id===route.reasoningEffort)));
  }
- function briefSingleRoute(state,models){
+ function briefSingleRoute(state,models,currentModel){
   const current=state.current?.selection??state.defaults;
   const first=models[0];
-  return [current?.single??current?.lead,state.catalog.default,first&&{provider:first.provider,model:first.id}]
+  return [currentModel,current?.single??current?.lead,state.catalog.default,first&&{provider:first.provider,model:first.id}]
    .find(route=>briefRouteMatches(models,route));
  }
- function briefSelection(state,routes){
-  const models=catalogModels(state.catalog);
+ function briefChainRoutes(state,routes,models){
   const native=state.catalog.default;
   const first=models[0];
   const fallback=[state.current?.selection?.single,state.defaults?.single,native,first&&{provider:first.provider,model:first.id}].find(route=>briefRouteMatches(models,route));
   const routeOf=(selection,key)=>key==='lead'?selection?.lead:selection?.roles?.[key];
-  const picked=Object.fromEntries(routeKeys.map(key=>[key,routes[key]?.model?routes[key]:
+  return Object.fromEntries(routeKeys.map(key=>[key,routes[key]?.model?routes[key]:
    [routeOf(state.current?.selection,key),routeOf(state.defaults,key),fallback].find(route=>briefRouteMatches(models,route))]));
+ }
+ function briefSelection(state,routes){
+  const models=catalogModels(state.catalog);
+  const picked=briefChainRoutes(state,routes,models);
   if(!routeKeys.every(key=>briefRouteMatches(models,picked[key])))throw Error('missing-route');
   return serializeSelection({mode:'chain',lead:picked.lead,roles:picked});
  }
- function Brief({t,lang,state,chainError,hasContext,canSubmit,onClose,onInsert,initial,api}){
+ function briefRouteText(route,models,t){
+  if(!route?.model)return t.briefModelUnknown;
+  const model=models.find(item=>item.provider===route.provider&&item.id===route.model);
+  const effort=model?.reasoning?.efforts.find(item=>item.id===route.reasoningEffort)?.name??route.reasoningEffort??t.defaultEffort;
+  return (model?.name??route.model)+' · '+effort;
+ }
+ function BriefCurrent({state,currentModel,models,t}){
+  const selection=state?.current?.selection??(state?.current==null?state?.defaults:null);
+  const chain=selection?.mode==='chain';
+  const kind=chain?t.briefChain:selection?.mode==='single'?t.briefSingle:t.briefChatModel;
+  const root=currentModel??(chain?selection.lead:selection?.single)??state?.catalog?.default;
+  if(!selection&&!root)return null;
+  return h('div',{style:{marginTop:8,overflowWrap:'anywhere'}},
+   h('p',{style:{margin:'0 0 4px'}},h('strong',null,kind),' · ',chain?t.lead+' — ':'',briefRouteText(root,models,t)),
+   chain?h('details',null,h('summary',null,t.briefRoleModels),
+    h('dl',{style:{display:'grid',gridTemplateColumns:'minmax(96px,1fr) minmax(0,2fr)',gap:'4px 10px',margin:'8px 0 0'}},
+     ...roleKeys.map(key=>h(React.Fragment,{key},h('dt',null,t[routeLabels[key]]),
+      h('dd',{style:{margin:0}},briefRouteText(selection.roles?.[key],models,t)))))):null);
+ }
+ function Brief({t,lang,state,currentModel,chainError,hasContext,canSubmit,onClose,onInsert,initial,api}){
   const [v,setV]=useState(initial??emptyBrief),[routes,setRoutes]=useState({}),[error,setError]=useState(''),[busy,setBusy]=useState(false);
   const [execution,setExecution]=useState('inherit'),[single,setSingle]=useState(null);
   const [style,setStyle]=useState(null),[styleFailed,setStyleFailed]=useState(false),[savingStyle,setSavingStyle]=useState(false);
@@ -1069,8 +1095,9 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   const number=input=>input===''||/^\d+$/.test(input)&&Number.isSafeInteger(Number(input))&&Number(input)>0;
   const models=catalogModels(state?.catalog);
   const editable=state?.current?.editable===true&&models.length>0;
-  const singleRoute=editable&&execution==='single'?(single??briefSingleRoute(state,models)):null;
-  const suggestions=editable&&execution==='chain'?chainRecommendations(models):{};
+  const singleRoute=editable&&execution==='single'?(single??briefSingleRoute(state,models,currentModel)):null;
+  const chainRoutes=editable&&execution==='chain'?briefChainRoutes(state,routes,models):null;
+  const suggestions=chainRoutes?chainRecommendations(models):{};
   const executionReady=execution==='inherit'||editable&&(execution==='chain'||briefRouteMatches(models,singleRoute));
   const enabled=(v.goal.trim()||hasContext)&&number(v.minutes)&&number(v.rounds)&&!(v.mode==='plan'&&v.rounds)&&executionReady&&(typeof api!=='function'||style||styleFailed);
   const insert=async submit=>{if(inFlight.current||styleWrite.current||!enabled||(submit&&!canSubmit))return;inFlight.current=true;setBusy(true);setError('');try{
@@ -1079,8 +1106,14 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    await onInsert(formatBrief({...v,simpleReplies:style?.preferences?.simpleReplies===true},lang),selection,submit,v);
    onClose();
   }catch(cause){setError(cause?.code==='draft-changed'?t.draftChanged:cause?.code==='submit-unavailable'?t.briefSubmitUnavailable:cause?.code==='stage-display-failed'?t.briefStageDisplayFailed:t.agentLoadFailed);}finally{inFlight.current=false;setBusy(false);}};
-  return h(Modal,{title:t.brief,onClose:()=>{if(!inFlight.current)onClose();}},h('p',null,t.briefDeliveryHint),h('p',null,t.inferBrief),
-   ...['goal','context','done','limits'].map(k=>h('label',{key:k,style:{display:'block',marginTop:9}},t[k],h('textarea',{style:input,rows:k==='goal'?3:2,maxLength:6000,value:v[k],onChange:e=>setV({...v,[k]:e.target.value})}))),
+  const extraFields=['context','done','limits'];
+  const filled=extraFields.filter(key=>v[key]?.trim()).length;
+  const field=(key,rows)=>h('label',{key,style:{display:'block',marginTop:9}},t[key],
+   h('textarea',{style:input,rows,maxLength:6000,value:v[key],onChange:e=>setV({...v,[key]:e.target.value})}));
+  return h(Modal,{title:t.brief,onClose:()=>{if(!inFlight.current)onClose();}},h('p',null,t.briefDeliveryHint),
+   field('goal',3),
+   h('details',{style:{marginTop:12}},h('summary',null,t.briefExtra,filled?' · '+t.briefFilled+' '+filled+'/3':''),
+    h('p',null,t.inferBrief),...extraFields.map(key=>field(key,2))),
    h('label',{style:{display:'block',marginTop:9}},t.mode,h('select',{style:input,value:v.mode,onChange:e=>setV({...v,mode:e.target.value,rounds:e.target.value==='plan'?'':v.rounds})},h('option',{value:'execute'},t.execute),h('option',{value:'plan'},t.plan))),
    h('label',{style:{display:'block',marginTop:12}},h('input',{type:'checkbox',checked:v.publishPlan,onChange:e=>setV({...v,publishPlan:e.target.checked})}),' ',plan.label),
    v.publishPlan?h('p',{style:{fontSize:12,opacity:.75,margin:'4px 0 0 23px'}},plan.hint):null,
@@ -1095,17 +1128,18 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    h('label',{style:{display:'block',marginTop:12}},t.briefExecution,
     h('select',{style:input,value:execution,disabled:busy||!editable,onChange:e=>{setExecution(e.target.value);setError('');}},
      h('option',{value:'inherit'},t.briefInherit),h('option',{value:'single'},t.briefSingle),h('option',{value:'chain'},t.briefChain))),
+   execution==='inherit'?BriefCurrent({state,currentModel,models,t}):null,
    !editable?h('p',{role:'status'},state?.current?.locked?t.briefLocked:chainError||(state?t.capabilityMissing:t.loading)):null,
    editable&&execution==='single'?h('div',null,h('p',null,t.briefSingleHint),h(RouteEditor,{route:singleRoute,models,t,disabled:busy,onChange:setSingle})):null,
-   editable&&execution==='chain'?h('div',{style:{display:'grid',gap:8}},h('p',null,t.inferRoles),
-    ...routeKeys.map(key=>RoleRoute({role:key,t,route:routes[key],models,suggestions:suggestions[key],disabled:busy,onChange:route=>setRoutes(previous=>({...previous,[key]:route}))}))):null,
+   chainRoutes?h('div',{style:{display:'grid',gap:8}},h('p',null,t.inferRoles),
+    ...routeKeys.map(key=>RoleRoute({role:key,t,route:chainRoutes[key],inherited:!routes[key]?.model,models,suggestions:suggestions[key],disabled:busy,onChange:route=>setRoutes(previous=>({...previous,[key]:route}))}))):null,
    error?h('p',{role:'alert'},error):!canSubmit?h('p',{style:{fontSize:12,opacity:.75}},t.briefSubmitUnavailable):null,
    h('div',{style:{display:'flex',justifyContent:'flex-end',flexWrap:'wrap',gap:8,marginTop:16}},
     h('button',{type:'button',style:button,onClick:onClose,disabled:busy},t.cancel),
     h('button',{type:'button',style:button,disabled:!enabled||busy||savingStyle,onClick:()=>insert(false)},t.insert),
     h('button',{type:'button',style:button,disabled:!enabled||!canSubmit||busy||savingStyle,onClick:()=>insert(true)},busy?t.pending:v.mode==='plan'?t.briefSendPlan:t.execute)));
  }
- function TaskPanel({sessionId,api,chainApi,inputActions,input:zoneInput,getWorkspaceTitle,getReportChats}){
+ function TaskPanel({sessionId,api,chainApi,inputActions,input:zoneInput,getWorkspaceTitle,getReportChats,getCurrentModel}){
   const [data,setData]=useState(null),[error,setError]=useState(false),[busy,setBusy]=useState(false),[dialog,setDialog]=useState(''),[notice,setNotice]=useState(''),[chainState,setChainState]=useState(null),[chainError,setChainError]=useState(''),[,tick]=useState(0);
   const [stageChain,setStageChain]=useState(null);
   const [stageNotices,setStageNotices]=useState(readStageNotices),[stageNotice,setStageNotice]=useState(null);
@@ -1253,7 +1287,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    dialog==='budget-menu'&&fresh?h(LimitsMenu,{budget:b,t,onClose:()=>setDialog(''),onAdd:()=>setDialog('defer'),onAdjust:()=>setDialog('limits'),onReset:()=>budgetAction('reset'),onCancelDeferred:()=>budgetAction('cancelDeferred',{pendingId:b?.deferred?.pendingId})}):null,
    dialog==='limits'&&fresh?h(Limits,{budget:b,t,onClose:()=>setDialog(''),onApply:limits=>budgetAction('adjust',limits)}):null,
    dialog==='defer'&&fresh?h(DeferredBudget,{defaults:b?.actions?.defer?.defaults,canResumeAfter:b?.canResumeAfter===true,t,onClose:()=>setDialog(''),onApply:additions=>budgetAction('defer',additions)}):null,
-   dialog==='brief'?h(Brief,{t,lang,api,state:chainState,chainError,initial:briefDraft.current?.initial,canSubmit:briefCanSubmit,hasContext:(!briefDraft.current?.replace&&!!briefDraft.current?.original.trim())||!!chainState?.current?.locked,onClose:()=>{briefDraft.current=null;setDialog('');},onInsert:async(text,selection,submit,task)=>{
+   dialog==='brief'?h(Brief,{t,lang,api,state:chainState,currentModel:getCurrentModel?.(sessionId),chainError,initial:briefDraft.current?.initial,canSubmit:briefCanSubmit,hasContext:(!briefDraft.current?.replace&&!!briefDraft.current?.original.trim())||!!chainState?.current?.locked,onClose:()=>{briefDraft.current=null;setDialog('');},onInsert:async(text,selection,submit,task)=>{
     const changed=()=>Object.assign(Error('Draft changed'),{code:'draft-changed'});
     const start=briefDraft.current,gen=generation.current;
     if(submit&&!briefCanSubmit)throw Object.assign(Error('Submission unavailable'),{code:'submit-unavailable'});
@@ -1303,11 +1337,14 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  function apply(ctx){
   let getWorkspaceTitle=()=>undefined;
   let getReportChats=()=>[];
-  ctx.slots.inject('conversation.input.dock',()=>ctx.slots.register({name:'conversation.input.dock',id:'portable-task-panel',order:20,inject:sessionId=>({sessionId,getWorkspaceTitle:id=>getWorkspaceTitle(id),getReportChats:id=>getReportChats(id),api:(endpoint,payload,signal)=>ctx.connection.rpc.call('/api','task-panel-v1/'+endpoint,payload,signal),chainApi:(endpoint,payload,signal)=>ctx.connection.rpc.call('/api','execution-chain-v1/'+endpoint,payload,signal)})},TaskPanel));
+  let getCurrentModel=()=>undefined;
+  ctx.slots.inject('conversation.input.dock',()=>ctx.slots.register({name:'conversation.input.dock',id:'portable-task-panel',order:20,inject:sessionId=>({sessionId,getWorkspaceTitle:id=>getWorkspaceTitle(id),getReportChats:id=>getReportChats(id),getCurrentModel:id=>getCurrentModel(id),api:(endpoint,payload,signal)=>ctx.connection.rpc.call('/api','task-panel-v1/'+endpoint,payload,signal),chainApi:(endpoint,payload,signal)=>ctx.connection.rpc.call('/api','execution-chain-v1/'+endpoint,payload,signal)})},TaskPanel));
   ctx.slots.inject(subagentFooter,()=>ctx.slots.register({name:subagentFooter,id:'task-panel-subagent-routes',order:20},SubagentRoutes));
   ctx.inject?.(['uiSession','uiWorkspace','sessions'],ready=>{
    if(!ready.uiSession?.sessionStatus||!ready.uiWorkspace||!ready.sessions?.list)return;
    const rows=()=>ready.sessions.list.getSnapshot().byId;
+   getCurrentModel=id=>ready.sessions.list.getSnapshot().projectionsBySession?.[id]?.values?.modelSelection?.next
+    ??rows()?.[id]?.projectionValues?.modelSelection?.next;
    const workspaceFor=id=>ready.uiWorkspace.workspaces?.list?.getSnapshot()?.items?.find(workspace=>workspace.sessionIds?.includes(id));
    getWorkspaceTitle=id=>workspaceFor(id)?.title;
    getReportChats=id=>{
