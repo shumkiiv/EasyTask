@@ -1,6 +1,6 @@
 window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  const React=require('react'),h=React.createElement,{useState,useEffect,useRef}=React;
- const panelVersion='0.3.50';
+ const panelVersion='0.3.51';
  const suggestionUrl='https://github.com/shumkiiv/EasyTask/issues/new';
  const labels={
   ru:{panelPage:'Панель',planStageName:'Этап',planStageRange:'Этапы',planStageTotal:'Всего',eventNames:{completed:'Ход завершён',waiting:'Модель ждёт ответа или подтверждения',error:'Ошибка выполнения'},eventChannels:{desktop:'Баннер в Windows',sound:'Звук'},toneNames:{'two-tone':'Короткий сигнал — две ноты','three-tone':'Звонкий сигнал — три ноты',arpeggio:'Перелив — четыре ноты',triangle:'Мягкий колокольчик','low-alert':'Низкий сигнал — две ноты вниз'},previewTone:'Прослушать',previousCustomTone:'Мой звук из настроек напоминаний',briefDeliveryHint:'«Выполнить» отправит сформулированную задачу с вложениями из чата.',briefSendPlan:'Отправить на планирование',briefSubmitUnavailable:'Из этого черновика нельзя отправить поручение напрямую. Можно вставить текст для проверки.',closeNotifications:'Закрыть',notificationAutosave:'Настройки сохраняются сразу',notificationPending:'Разрешение не выдано. Если запрос не появился, разрешите уведомления для этого сайта в браузере.',notificationInsecure:'Откройте Harness по HTTPS или через локальный адрес запуска.',notificationSent:'Тест передан браузеру. Если баннера нет, проверьте центр уведомлений Windows и режим «Не беспокоить».',notificationSendFailed:'Браузер не принял тестовое уведомление. Проверьте разрешение для этого сайта.',desktopOnCompletion:'Системное уведомление',soundOnCompletion:'Звуковой сигнал',inferBrief:'Необязательные детали можно оставить пустыми. Агент сверит их с контекстом перед работой.',briefLimits:'Лимиты (необязательно)',briefMinutes:'Время активной работы, мин',briefRounds:'Автоматические ходы цели',positiveLimit:'Укажите положительное целое число или оставьте поле пустым.',briefRoles:'Модели и усилия по ролям (необязательно)',inferRoles:'Укажите только нужные роли. Остальные наследуют текущую цепочку, сохранённый выбор или доступную модель по умолчанию.',plannerRole:'Планировщик',implementerRole:'Исполнитель',testerRole:'Тестировщик',reviewerRole:'Ревьюер',panel:'EasyTask — Лёгкая задача',progress:'Готовность по этапам',accepted:'Принято',verification:'Ждёт приёмки',in_progress:'В работе',partial:'Частично',planned:'Не начато',blocked:'Заблокировано',unknown:'Нет оценки',of:'из',noProgress:'Статусы этапов пока не сохранены. Это не означает нулевую готовность.',historical:'Сохранённая историческая оценка',updated:'Обновлено',review:'Источники или оценка требуют сверки.',details:'Этапы и основания',countNote:'Один сегмент соответствует этапу. Объём этапов может различаться; счётчик не заменяет итоговую приёмку.',scope:'План',proof:'Основания',settings:'Настройки',budget:'Бюджет',budgetUnknown:'Достоверный учёт пока недоступен',remaining:'Осталось времени',timeReserve:'Запас времени',cycles:'Проходы',request:'Текущий запрос',lastRequest:'Последний запрос',paused:'На паузе',running:'Работает',loading:'Загружаю…',connection:'Нет актуального ответа сервера. Сохранённые данные не изменены.',failed:'Действие не подтверждено. Состояние перечитано.',save:'Сохранить',cancel:'Отмена',language:'Язык',auto:'Автоматически',showProgress:'Показывать готовность',showBudget:'Показывать бюджет',showTiming:'Показывать время запроса',settingsHint:'Эти настройки меняют только отображение панели.',adjust:'Изменить лимиты',hours:'Лимит времени, часы',limitCycles:'Лимит проходов',adjustHint:'Фактические ограничения и разрешения проверяет подключённый адаптер.',defer:'Добавить после текущего шага',extraHours:'Добавить времени, часы',extraCycles:'Добавить проходов',resumeAfter:'Продолжить задачу после применения',deferred:'Отложенное изменение бюджета',deferredStatus:'Статус',shortHours:'ч',shortCycles:'проходов',deferredStates:{waiting:'Ожидает',queued:'В очереди',applying:'Применяется',applied:'Применено',cancelled:'Отменено',conflict:'Конфликт',suspended:'Приостановлено',failed:'Ошибка',uncertain:'Требует сверки',waitingBoundary:'Ожидает границы шага'},confirm:'Подтвердите действие с бюджетом текущей задачи.',brief:'Сформулировать задачу',goal:'Что нужно сделать?',context:'Где и с чем работать?',done:'Готово, когда…',limits:'Разрешения и ограничения',mode:'Результат',execute:'Выполнить',plan:'Только план',insert:'Вставить в сообщение',draftHint:'Текст попадёт в черновик. Отправите его сами.',draftChanged:'Черновик изменился. Откройте форму ещё раз.',sync:'Сверить по плану',draftReady:'Сообщение подготовлено в поле ввода.',stateChanged:'Настройки изменились в другой вкладке. Перечитайте состояние.',pending:'Выполняется…',unknownTime:'неизвестно'},
@@ -201,6 +201,37 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
       h('td',{style:cell},model??note??'—'),h('td',{style:cell},effort??'—'));
     }))));
  }
+ function stageKind(stage){
+  if(/^\[(?:Функция|Feature)\]/iu.test(stage.note??''))return 'feature';
+  if(/^\[(?:Стенд|Test setup)\]/iu.test(stage.note??''))return 'setup';
+  return 'other';
+ }
+ function workBreakdown(rows,t){
+  const groups={feature:[],setup:[],other:[]};
+  for(const row of rows)groups[stageKind(row.stage)].push(row);
+  if(!groups.feature.length&&!groups.setup.length)return null;
+  const labelsByKind=t===labels.ru?{feature:'Функции',setup:'Тестовая среда',other:'Остальные'}:
+   {feature:'Features',setup:'Test setup',other:'Other'};
+  return h('div',{style:{display:'flex',flexWrap:'wrap',gap:12,marginBlock:8}},
+   ...Object.entries(groups).filter(([,group])=>group.length).map(([kind,group])=>
+    h('span',{key:kind,'data-stage-kind':kind},labelsByKind[kind]+' · '+t.accepted+' '+group.filter(row=>row.status==='accepted').length+'/'+group.length)));
+ }
+ function observeSetupWork(){
+  let scope,features,setup,changes=0;
+  return report=>{
+   const stages=report?.available&&report.basis==='current'&&Array.isArray(report.stages)?report.stages:[];
+   const product=stages.filter(stage=>stageKind(stage)==='feature');
+   const tests=stages.filter(stage=>stageKind(stage)==='setup');
+   const nextFeatures=JSON.stringify(product);
+   const nextSetup=JSON.stringify(tests);
+   if(scope!==report?.scopeSource||features!==nextFeatures||!product.some(s=>s.status!=='accepted')||!tests.some(s=>s.status==='in_progress'))changes=0;
+   else if(setup!==nextSetup)changes++;
+   scope=report?.scopeSource;
+   features=nextFeatures;
+   setup=nextSetup;
+   return changes>=3;
+  };
+ }
  function ProgressDialog(props){
   const {kind,value:p,t,chain,onClose}=props;
   const {rows,statusCounts}=progressRows(props);
@@ -208,7 +239,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   const detailBody=!legend&&p?.available?h(React.Fragment,null,
    h('p',null,t.countNote),p.scopeSource?h('p',{style:{overflowWrap:'anywhere'}},t.scope+': '+p.scopeSource):null,
    p.needsReview?h('p',{role:'status',style:{padding:'7px 9px',border:'1px solid #8885',borderRadius:6}},t.review):null,
-   StageTable({rows,chain,t})):null;
+   workBreakdown(rows,t),StageTable({rows,chain,t})):null;
   return h(Modal,{title:legend?t.stageLegend:t.details,onClose,maxWidth:legend?undefined:940},
    legend?StageStatuses({t,statusCounts}):h('section',{'data-task-stage-details':true,style:{fontSize:13}},detailBody),
    h('div',{style:{display:'flex',justifyContent:'flex-end',marginTop:14}},h('button',{type:'button',style:button,onClick:onClose},t.closeNotifications)));
@@ -365,6 +396,9 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
       h('div',{style:{fontSize:11,fontWeight:live?750:500,textAlign:'center',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',marginTop:4}},h('span',{'aria-hidden':true,style:{marginRight:3}},stageIcon(recorded?'planned':status,14)),index+1));
     })),
     StageActivity({rows,t,running,runningSubagents,unmarkedSubagents,accepted:statusCounts.accepted??0,total:p.total}),
+    props.setupWarning?h('p',{role:'status',style:{margin:'6px 0',fontSize:12}},t===labels.ru?
+     'Три обновления стенда без изменений в сводке функций. Сверьте, какую проверку продукта это разблокирует.':
+     'Three test setup updates with no change in reported features. Check which product test this enables.'):null,
     expandedDetails?StageStatuses({t,statusCounts,summary:true}):null));
  }
  Object.assign(labels.ru,{
@@ -399,9 +433,22 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    h('p',{style:{margin:'6px 0 2px',lineHeight:1.55}},body),extra);
   const legend=h('div',{style:{marginTop:8}},h('strong',null,t.stageLegend),StageStatuses({t,statusCounts:{}}));
   return h(Modal,{title:t.help,onClose},
-   section(t.brief,t.helpBrief,null,true),
-   section(t.progress,t.helpProgress,legend),
-   section(t.agents,t.helpAgents),
+   section(t.brief,t.helpBrief,h('div',{style:{display:'grid',gap:10,marginTop:10}},
+    h('div',{style:{background:'color-mix(in srgb,#4785ed 10%,transparent)',borderRadius:10,padding:12,lineHeight:1.55}},
+     h('strong',null,t===labels.ru?'Пример задачи':'Example task'),
+     h('div',null,t===labels.ru?'Покажи причину остановки в журнале. После повторного открытия причина должна быть видна.':'Show why the task stopped in the log. The reason must remain visible after reopening it.')),
+    ...[[t.guardLabel,t.guardHint],[t.objectiveResearch,t.objectiveResearchHint],[t.simpleReplies,t.simpleRepliesHint]].map(([label,hint])=>
+     h('div',{key:label},h('strong',null,label),h('div',{style:{opacity:.84,marginTop:3}},hint)))),true),
+   section(t.progress,t.helpProgress,h('div',null,
+    h('div',{style:{display:'flex',gap:5,marginTop:10}},...['accepted','in_progress','planned'].map((status,i)=>
+     h('div',{key:status,style:{flex:1,textAlign:'center',fontSize:12}},
+      h('div',{style:{background:stagePaint(status),color:i===2?'#243145':'white',padding:4,borderRadius:6}},['100%','≈42%','0%'][i]),t[status]))),
+    h('p',null,t===labels.ru?'Пример. Блик показывает работу ведущего или субагента. При доработке принятого этапа появится пометка «Ранее принят».':'Example. A highlight shows lead or subagent activity. A reopened stage is marked “Previously accepted”.'),legend)),
+   section(t.reports,t===labels.ru?'В меню ☰ откройте «Отчёты». Выберите чат и дату или найдите слова из запроса и ответа.':'Open Reports in ☰. Pick a chat and date or search requests and replies.'),
+   section(t.guardLabel,t.guardHint,h('p',null,t===labels.ru?
+    'Пример. Для проверки журнала достаточно тестового файла. Новую ВМ агент предложит отдельно. В «Этапах» видны отдельные счётчики для пометок [Функция] и [Стенд]. Если при открытом чате трижды менялась только сводка стенда, панель предложит сверить цель. Работа продолжится.':
+    'A log test can use a sample file. A new VM needs a separate request. Stages counts [Feature] and [Test setup] separately. Three setup updates without feature changes in an open chat prompt a review. Work continues.')),
+   section(t.agents,t.helpAgents,h('p',null,t===labels.ru?'До первого сообщения выберите «Одна модель» для работы без субагентов. «Текущая настройка» показывает ведущего и состав цепочки.':'Select One model before the first message to work without subagents. Current configuration shows the lead and roles.')),
    section(t.notifications,t.helpAlerts,h('p',{style:{lineHeight:1.55}},t.stageNoticeDetail,t.inAppTest?' '+t.helpInApp:'')),
    section(t.limitsMenu,t.helpLimits),
    h('div',{style:{display:'flex',justifyContent:'flex-end',marginTop:10}},h('button',{type:'button',style:button,onClick:onClose},t.closeNotifications)));
@@ -888,7 +935,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   ru:{
    label:'Составить план и показать этапы',
    hint:'Агент составит план или продолжит существующий. После сохранения плана и сводки на панели появится шкала этапов.',
-   request:'В начале работы, до реализации, составь краткий план этапов. При продолжении используй согласованный план. Сохрани новый план в Markdown в рабочей папке задачи и передай его относительный путь в scopeSource. В корневом чате прочитай сводку через get_task_progress и запиши этапы через report_task_progress. Для первого отчёта передай expectedRevision: null, для обновления возьми ревизию прочитанной сводки. Для работ, к которым ещё не приступали, используй planned и пустой список оснований. Сохрани подтверждённые статусы и основания. Укажи role у этапа, если его роль в действующей цепочке известна. Если запись недоступна, покажи план в чате и назови причину.',
+   request:'Составь этапы до реализации или используй согласованный план. Новый сохрани в Markdown в проекте. Из корневого чата вызови get_task_progress и report_task_progress со всеми этапами. scopeSource — относительный путь, expectedRevision — прочитанная ревизия (впервые null). Сохрани статусы и основания, для новых без работы — planned и evidence: []. Укажи известные role. При отказе покажи план и причину в чате.',
   },
   en:{
    label:'Create a plan and show stages',
@@ -897,8 +944,14 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   },
  };
  const briefReplyStyle={
-  ru:'В этой задаче отвечай простым языком и короткими пунктами. Сначала скажи, что получилось, затем что проверено и что осталось. Упоминай технические детали, только если они нужны для решения, безопасности или приёмки. Обращайся ко мне, когда без моего ответа нельзя безопасно двигаться дальше. В начале вопроса назови задачу или этап и объясни, зачем нужен ответ. Сформулируй один конкретный вопрос. Для выбора предложи короткие варианты и объясни последствия каждого. Если подходит рекомендованный вариант, назови его и кратко объясни почему. Для вариантов используй штатный инструмент вопросов, если он доступен.',
-  en:'For this task, use plain language and short bullet points. Lead with the outcome, then say what was checked and what remains. Include technical details needed for a decision, safety, or acceptance. Ask me when you need my answer to proceed safely. Identify the task or stage and explain why you need the answer. Ask one concrete question. When a choice is required, offer short options with their consequences and explain any recommendation. Use the built-in question tool for choices when available.',
+  ru:'Пиши простым языком по пунктам: результат, что проверено, остаток. Детали — для решения, безопасности и приёмки. Если без меня нельзя продолжить, назови этап и зачем нужен ответ. Задай один вопрос, дай варианты с последствиями и обоснуй рекомендацию. Используй форму выбора, если доступна.',
+  en:'Use plain language and bullets: result, checks, remaining work. Include details for decisions, safety and acceptance. If blocked, name the stage and why you need the answer. Ask one question with options, consequences and a reasoned recommendation. Use the choice form if available.',
+ };
+ Object.assign(labels.ru,{guardLabel:'Использовать готовую тестовую среду',guardHint:'Агент проверит функцию доступными средствами. Если нужен новый стенд, объяснит причину и продолжит независимые пункты.'});
+ Object.assign(labels.en,{guardLabel:'Use the existing test environment',guardHint:'Use available tools. If a new environment is needed, explain why and continue independent work.'});
+ const guardText={
+  ru:'Для разработки используй готовую среду и целевые тесты. Расширяй стенд (новые ВМ, службы, платформы) только по поручению. При повторе без новых данных укажи блокер и продолжай независимые пункты. Обязательные проверки сохрани.',
+  en:'Use existing tools and focused tests. Expand test infrastructure only when requested. If repeating without new evidence, flag the blocker and continue independent work. Keep required checks.',
  };
  Object.assign(labels.ru,{
   objectiveResearch:'Объективное исследование',objectiveResearchHint:'Агент сравнит независимые источники, проверит доводы за и против и покажет расчёты.',
@@ -976,9 +1029,10 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  }
  function formatBrief(v,lang){
   const fields=v.goal||'';
-  const planRequest=v.publishPlan===true?briefPlan[lang==='ru'?'ru':'en'].request
-   :lang==='ru'?'Веди задачу напрямую в чате. Используй шкалу этапов только по моей просьбе. Соблюдай правила проекта о планировании и проверках.'
-    :'Handle the task directly in chat. Use the stage tracker only if I ask. Follow any project requirements for planning and verification.';
+  const planRequest=v.publishPlan===true?briefPlan[lang==='ru'?'ru':'en'].request+
+   (lang==='ru'?' Для функций и тестовой среды начинай note с [Функция] или [Стенд] соответственно.':'Prefix relevant stage notes with [Feature] or [Test setup].')
+   :lang==='ru'?'Этапы на панели — по просьбе. Соблюдай правила проекта.'
+    :'Track stages only on request. Follow project rules.';
   const researchRequest=v.objectiveResearch===true?[
    lang==='ru'?(v.mode==='plan'?'Включи в план требования к будущему исследованию.':'Проведи объективное исследование.')
     :(v.mode==='plan'?'Include these research requirements in the plan.':'Conduct objective research.'),
@@ -991,8 +1045,9 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    v.rounds?`Разрешаю штатную цель с максимумом ${v.rounds} автоматических ходов. Для настройки цели используй max_goal_rounds=${v.rounds}. Если действует контроллер прежней задачи, соблюдай также его ограничения.`:'',
    planRequest,
    researchRequest,
-   v.mode==='plan'?'Заверши готовым планом; реализацию пока не начинай.':'Самостоятельно выполни необходимые действия и проверки до указанного результата в пределах выданных полномочий. При препятствии назови конкретное недостающее действие владельца.',
-   'Восстанови незаполненные детали из черновика, диалога и материалов проекта. Не додумывай разрешения, факты проверки и явно не заданные лимиты. При продолжении сохрани существующую задачу, её историю и учёт.',
+   v.guardEnvironment!==false?guardText[lang==='ru'?'ru':'en']:'',
+   v.mode==='plan'?'Заверши готовым планом; реализацию пока не начинай.':'Самостоятельно выполни и проверь в пределах полномочий. При блокировке укажи нужное действие владельца.',
+   'Уточни детали по черновику, чату и проекту. Не выдумывай права, проверки и лимиты. Сохрани задачу, историю и учёт.',
    v.simpleReplies===true?briefReplyStyle.ru:'',
   ].filter(Boolean).join('\n\n');
   return [
@@ -1002,6 +1057,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    v.rounds?`I authorize a native goal with up to ${v.rounds} automatic rounds. Set max_goal_rounds=${v.rounds}; keep existing task controller constraints.`:'',
    planRequest,
    researchRequest,
+   v.guardEnvironment!==false?guardText[lang==='ru'?'ru':'en']:'',
    v.mode==='plan'?'Finish with the plan; do not begin implementation.':'Complete the necessary actions and checks within the authorized scope. If blocked, identify the specific action needed from the owner.',
    'Infer omitted details from the draft, conversation and project evidence. Do not invent permissions, verification or unrequested limits. When continuing, preserve the current task, history and accounting.',
    v.simpleReplies===true?briefReplyStyle.en:'',
@@ -1160,6 +1216,8 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    h('label',{style:{display:'block',marginTop:12}},h('input',{type:'checkbox',checked:style?.preferences?.simpleReplies===true,disabled:!style||busy||savingStyle,onChange:e=>void saveStyle(e.target.checked)}),' ',t.simpleReplies),
    h('p',{style:{fontSize:12,opacity:.75,margin:'4px 0 0 23px'}},t.simpleRepliesHint),
    styleFailed?h('p',{role:'status'},t.simpleRepliesFailed):null,
+   h('label',{style:{display:'block',marginTop:12}},h('input',{type:'checkbox',checked:v.guardEnvironment!==false,onChange:e=>setV({...v,guardEnvironment:e.target.checked})}),' ',t.guardLabel),
+   h('p',{style:{fontSize:12,opacity:.75,margin:'4px 0 0 23px'}},t.guardHint),
    h('details',{style:{marginTop:12}},h('summary',null,t.briefLimits),
     ...['minutes','rounds'].map(key=>h('label',{key,style:{display:'block',marginTop:8}},t[key==='minutes'?'briefMinutes':'briefRounds'],h('input',{type:'number',min:1,step:1,style:input,value:v[key],disabled:key==='rounds'&&v.mode==='plan',onChange:e=>setV({...v,[key]:e.target.value})}))),
     v.minutes&&!number(v.minutes)||v.rounds&&!number(v.rounds)?h('p',{role:'alert'},t.positiveLimit):null),
@@ -1209,12 +1267,13 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   const generation=useRef(0),sequence=useRef(0),anchor=useRef(0),refresh=useRef(null),inFlight=useRef(false),retry=useRef(null),draft=useRef(null);
   useEffect(()=>{
    const gen=++generation.current;let closed=false,timer;const controllers=new Set();setData(null);setError(false);setDialog('');setBusy(false);inFlight.current=false;retry.current=null;setNotice('');setStageNotice(null);setGoalNotice(null);
+   const observeSetup=observeSetupWork();
    const observeStages=observeStageTransitions((from,to)=>{
     const key='notice:stage:'+sessionId+':'+from.id;
     markUnread(key);setStageNotice({sessionId,key,from:stageText(from,from.title),to:stageText(to,to.title)});
    });
    const observeGoal=observeGoalStop((key,goal)=>{if(goalNoticeEnabled.current)setGoalNotice({sessionId,key,goal});});
-   const load=async()=>{if(!sessionId)return;const seq=++sequence.current,ac=new AbortController();controllers.add(ac);try{const r=await api('snapshot',{sessionId},ac.signal);if(closed||gen!==generation.current||seq!==sequence.current)return;if(!r.ok)throw Error();anchor.current=performance.now();setData(r.value);setError(false);
+   const load=async()=>{if(!sessionId)return;const seq=++sequence.current,ac=new AbortController();controllers.add(ac);try{const r=await api('snapshot',{sessionId},ac.signal);if(closed||gen!==generation.current||seq!==sequence.current)return;if(!r.ok)throw Error();anchor.current=performance.now();setData({...r.value,setupWarning:observeSetup(r.value.stagesVisible===false?null:r.value.progress)});setError(false);
     const stageAlerts=readStageNotices(stageNoticeEnabled.current);
     if(stageAlerts!==stageNoticeEnabled.current)updateStageNotices(stageAlerts);
     observeStages(stageAlerts&&r.value?.stagesVisible!==false?r.value?.progress:null);
@@ -1291,7 +1350,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    return()=>controller.abort();
   },[sessionId,hasProgress]);
   const runningSubagents=fresh?data.runningSubagents:0;
-  const progressProps={value:data?.progress,t,showPercent:prefs.showPercent!==false,running:timing?.running===true,activeStageIds:fresh?data.activeStages:undefined,activeStageEstimates:fresh?data.activeStageEstimates:undefined,backgroundStages:fresh?data.backgroundStages:undefined,runningSubagents,unmarkedSubagents:fresh?data.unmarkedSubagents:undefined,chain:stageChain?.sessionId===sessionId?stageChain?.value:null};
+  const progressProps={value:data?.progress,t,setupWarning:data?.setupWarning,showPercent:prefs.showPercent!==false,running:timing?.running===true,activeStageIds:fresh?data.activeStages:undefined,activeStageEstimates:fresh?data.activeStageEstimates:undefined,backgroundStages:fresh?data.backgroundStages:undefined,runningSubagents,unmarkedSubagents:fresh?data.unmarkedSubagents:undefined,chain:stageChain?.sessionId===sessionId?stageChain?.value:null};
   const readinessView=hasProgress?(mode==='compact'?h('details',{className:'task-panel-readiness'},h('summary',{style:{cursor:'pointer'}},t.progress),h(Progress,progressProps)):h('div',{className:'task-panel-readiness'},h(Progress,{...progressProps,expandedDetails:mode==='detailed'}))):null;
   const requestTime=timing?.elapsedSeconds==null?null:timing.elapsedSeconds+(timing.running?age/1000:0);
   const elapsed=prefs.showTiming&&b?.disabledReason==='unbound'&&requestTime!==null?h('span',null,(timing.running?t.request:t.lastRequest)+' · '+duration(requestTime)):null;
@@ -1439,5 +1498,5 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
     inject:()=>({statusStore:ready.uiSession.sessionStatus,t:labels[language('auto')],titleOf,openQuestion})},QuickQuestionNotice));
   });
  }
- return {inject:['slots','connection'],apply,TaskPanel,Progress,ProgressDialog,Reports,SubagentRoutes,Settings,SettingsPages,Limits,LimitsMenu,DeferredBudget,ChainEditor,Alerts,Brief,IssueProposal,PanelHelp,QuickQuestionNotice,watchQuestionAlerts,answerQuickQuestion,formatBrief,briefSelection,catalogModels,chainRecommendations,serializeSelection,duration,language,appearance,timeReserve,labels,observeStageTransitions,watchStageNoticePreference,observeGoalStop};
+ return {inject:['slots','connection'],apply,TaskPanel,Progress,ProgressDialog,Reports,SubagentRoutes,Settings,SettingsPages,Limits,LimitsMenu,DeferredBudget,ChainEditor,Alerts,Brief,IssueProposal,PanelHelp,QuickQuestionNotice,watchQuestionAlerts,answerQuickQuestion,formatBrief,briefSelection,catalogModels,chainRecommendations,serializeSelection,duration,language,appearance,timeReserve,labels,observeSetupWork,observeStageTransitions,watchStageNoticePreference,observeGoalStop};
 }});

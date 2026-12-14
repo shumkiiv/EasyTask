@@ -44,6 +44,30 @@ test('reports open separately with chat navigation, date and text search, and re
  assert(f.find(dialog,node=>node.type==='button'&&node.children?.includes(t.reportOlder)));
 });
 
+test('test scope guidance is optional and preserves plan-only boundaries and user constraints',()=>{
+ const f=fixture(),t=f.api.labels.ru;
+ const task={goal:'Исправь журнал',limits:'Только локальные данные',mode:'plan',publishPlan:true};
+ const text=f.api.formatBrief(task,'ru');
+ for(const phrase of ['Только локальные данные','реализацию пока не начинай','Обязательные проверки сохрани','новые ВМ','expectedRevision'])assert(text.includes(phrase));
+ assert(!f.api.formatBrief({...task,guardEnvironment:false},'ru').includes('новые ВМ'));
+ const help=f.api.PanelHelp({t,onClose:()=>{}});
+ for(const phrase of [t.guardLabel,t.reports,'≈42%','Пример задачи'])assert(JSON.stringify(help).includes(phrase));
+});
+
+test('setup warning counts only changed reports and resets on feature progress',()=>{
+ const f=fixture(),watch=f.api.observeSetupWork();
+ const report=(n,status='planned')=>({available:true,basis:'current',scopeSource:'plan.md',stages:[
+  {id:'feature',title:'Log',note:'[Функция] Log',status},
+  {id:'setup',title:'VM',note:'[Стенд] '+n,status:'in_progress'},
+ ]});
+ for(const n of [0,0,1,1,2,2])assert.equal(watch(report(n)),false);
+ assert.equal(watch(report(3)),true);
+ assert.equal(watch(report(4,'in_progress')),false);
+ const details=f.api.ProgressDialog({kind:'details',value:report(5,'accepted'),t:f.api.labels.ru});
+ assert.match(JSON.stringify(details),/Функции · Принято 1\/1/);
+ assert.match(JSON.stringify(details),/Тестовая среда · Принято 0\/1/);
+});
+
 test('objective research is opt-in and keeps the supplied evidence and analysis requirements',()=>{
  const f=fixture(),t=f.api.labels.ru;
  f.states.length=0;
