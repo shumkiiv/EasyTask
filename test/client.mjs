@@ -234,7 +234,7 @@ test('each stage bar shows its evidence-based percentage, fixed status percentag
  f.find(view,node=>{if(node.props?.['data-task-stage-status'])segments.push(node.children[0]?.children[0]);return false;});
  assert.deepEqual(segments,['100%','0%','≈40%','—','≈50%']);
  const planned=f.find(view,node=>node.props?.role==='listitem'&&node.props?.key==='p');
- assert(JSON.stringify(planned).includes('○'));
+ assert(f.find(planned,node=>node.props?.['data-stage-icon']==='planned'));
  assert(!JSON.stringify(planned).includes('"–"'));
 });
 
@@ -294,6 +294,21 @@ test('detailed layout keeps the stage bar below the timer across the full width'
  const balanced=f.api.Progress({...progress.props,expandedDetails:false});
  assert.equal(f.find(balanced,x=>x.props?.['data-task-stage-status']==='accepted').props.style.height,18);
  assert(!f.find(balanced,x=>x.props?.['data-task-stage-summary']));
+});
+
+test('legend uses seven distinct scalable symbols in 24 pixel tiles',()=>{
+ const f=fixture(),t=f.api.labels.ru;
+ const legend=f.api.ProgressDialog({kind:'legend',t,value:{available:true,stages:[]}});
+ const paths=new Set();
+ for(const status of ['in_progress','partial','verification','accepted','blocked','planned','unknown']){
+  const item=f.find(legend,n=>n.props?.['data-task-status-legend-entry']===status);
+  const icon=f.find(item,n=>n.props?.['data-stage-icon']===status);
+  assert.equal(icon.props.width,20);
+  assert.equal(icon.props['aria-hidden'],true);
+  assert.equal(item.children[0].props.style.width,24);
+  paths.add(icon.children[0].props.d);
+ }
+ assert.equal(paths.size,7);
 });
 
 test('legend and stage details open distinct windows from their own group of buttons',()=>{
@@ -1122,7 +1137,7 @@ test('the legend window matches the displayed bars and keeps active stage visibl
  const active=f.find(view,node=>node.props?.['data-task-active-summary']);
  assert(active&&!f.find(legend,node=>node===active));
  assert(JSON.stringify(active).includes('Этап 2. Проверка'));
- assert(JSON.stringify(active).includes('▶'));
+ assert(f.find(active,node=>node.props?.['data-stage-icon']==='in_progress'));
  const entry=(id)=>f.find(legend,node=>node.props?.['data-task-status-legend-entry']===id);
  assert.equal(entry('in_progress').props['data-task-status-count'],1);
  assert.equal(entry('blocked').props['data-task-status-count'],1);

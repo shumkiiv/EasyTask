@@ -1,6 +1,6 @@
 window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  const React=require('react'),h=React.createElement,{useState,useEffect,useRef}=React;
- const panelVersion='0.3.49';
+ const panelVersion='0.3.50';
  const suggestionUrl='https://github.com/shumkiiv/EasyTask/issues/new';
  const labels={
   ru:{panelPage:'Панель',planStageName:'Этап',planStageRange:'Этапы',planStageTotal:'Всего',eventNames:{completed:'Ход завершён',waiting:'Модель ждёт ответа или подтверждения',error:'Ошибка выполнения'},eventChannels:{desktop:'Баннер в Windows',sound:'Звук'},toneNames:{'two-tone':'Короткий сигнал — две ноты','three-tone':'Звонкий сигнал — три ноты',arpeggio:'Перелив — четыре ноты',triangle:'Мягкий колокольчик','low-alert':'Низкий сигнал — две ноты вниз'},previewTone:'Прослушать',previousCustomTone:'Мой звук из настроек напоминаний',briefDeliveryHint:'«Выполнить» отправит сформулированную задачу с вложениями из чата.',briefSendPlan:'Отправить на планирование',briefSubmitUnavailable:'Из этого черновика нельзя отправить поручение напрямую. Можно вставить текст для проверки.',closeNotifications:'Закрыть',notificationAutosave:'Настройки сохраняются сразу',notificationPending:'Разрешение не выдано. Если запрос не появился, разрешите уведомления для этого сайта в браузере.',notificationInsecure:'Откройте Harness по HTTPS или через локальный адрес запуска.',notificationSent:'Тест передан браузеру. Если баннера нет, проверьте центр уведомлений Windows и режим «Не беспокоить».',notificationSendFailed:'Браузер не принял тестовое уведомление. Проверьте разрешение для этого сайта.',desktopOnCompletion:'Системное уведомление',soundOnCompletion:'Звуковой сигнал',inferBrief:'Необязательные детали можно оставить пустыми. Агент сверит их с контекстом перед работой.',briefLimits:'Лимиты (необязательно)',briefMinutes:'Время активной работы, мин',briefRounds:'Автоматические ходы цели',positiveLimit:'Укажите положительное целое число или оставьте поле пустым.',briefRoles:'Модели и усилия по ролям (необязательно)',inferRoles:'Укажите только нужные роли. Остальные наследуют текущую цепочку, сохранённый выбор или доступную модель по умолчанию.',plannerRole:'Планировщик',implementerRole:'Исполнитель',testerRole:'Тестировщик',reviewerRole:'Ревьюер',panel:'EasyTask — Лёгкая задача',progress:'Готовность по этапам',accepted:'Принято',verification:'Ждёт приёмки',in_progress:'В работе',partial:'Частично',planned:'Не начато',blocked:'Заблокировано',unknown:'Нет оценки',of:'из',noProgress:'Статусы этапов пока не сохранены. Это не означает нулевую готовность.',historical:'Сохранённая историческая оценка',updated:'Обновлено',review:'Источники или оценка требуют сверки.',details:'Этапы и основания',countNote:'Один сегмент соответствует этапу. Объём этапов может различаться; счётчик не заменяет итоговую приёмку.',scope:'План',proof:'Основания',settings:'Настройки',budget:'Бюджет',budgetUnknown:'Достоверный учёт пока недоступен',remaining:'Осталось времени',timeReserve:'Запас времени',cycles:'Проходы',request:'Текущий запрос',lastRequest:'Последний запрос',paused:'На паузе',running:'Работает',loading:'Загружаю…',connection:'Нет актуального ответа сервера. Сохранённые данные не изменены.',failed:'Действие не подтверждено. Состояние перечитано.',save:'Сохранить',cancel:'Отмена',language:'Язык',auto:'Автоматически',showProgress:'Показывать готовность',showBudget:'Показывать бюджет',showTiming:'Показывать время запроса',settingsHint:'Эти настройки меняют только отображение панели.',adjust:'Изменить лимиты',hours:'Лимит времени, часы',limitCycles:'Лимит проходов',adjustHint:'Фактические ограничения и разрешения проверяет подключённый адаптер.',defer:'Добавить после текущего шага',extraHours:'Добавить времени, часы',extraCycles:'Добавить проходов',resumeAfter:'Продолжить задачу после применения',deferred:'Отложенное изменение бюджета',deferredStatus:'Статус',shortHours:'ч',shortCycles:'проходов',deferredStates:{waiting:'Ожидает',queued:'В очереди',applying:'Применяется',applied:'Применено',cancelled:'Отменено',conflict:'Конфликт',suspended:'Приостановлено',failed:'Ошибка',uncertain:'Требует сверки',waitingBoundary:'Ожидает границы шага'},confirm:'Подтвердите действие с бюджетом текущей задачи.',brief:'Сформулировать задачу',goal:'Что нужно сделать?',context:'Где и с чем работать?',done:'Готово, когда…',limits:'Разрешения и ограничения',mode:'Результат',execute:'Выполнить',plan:'Только план',insert:'Вставить в сообщение',draftHint:'Текст попадёт в черновик. Отправите его сами.',draftChanged:'Черновик изменился. Откройте форму ещё раз.',sync:'Сверить по плану',draftReady:'Сообщение подготовлено в поле ввода.',stateChanged:'Настройки изменились в другой вкладке. Перечитайте состояние.',pending:'Выполняется…',unknownTime:'неизвестно'},
@@ -16,7 +16,22 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  Object.assign(labels.ru,{syncButton:'Сверить',legendButton:'Легенда',detailsButton:'Этапы'});
  Object.assign(labels.en,{syncButton:'Review',legendButton:'Legend',detailsButton:'Stages'});
  const colors={in_progress:'#1e50d0',partial:'#985400',verification:'#793cb3',accepted:'#11723f',blocked:'#b22242',planned:'#8592a4',unknown:'#56637a'};
- const stageSigns={in_progress:'▶',partial:'◐',verification:'◷',accepted:'✓',blocked:'!',planned:'○',unknown:'?'};
+ const stageIcons={
+  in_progress:{d:'M7 4 21 12 7 20Z',fill:true},
+  partial:{d:'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18Z M12 3v18a9 9 0 0 0 0-18Z',fill:true},
+  verification:{d:'M5 3h14M5 21h14M7 3v3c0 3 3 4 5 6-2 2-5 3-5 6v3M17 3v3c0 3-3 4-5 6 2 2 5 3 5 6v3M9 18h6'},
+  accepted:{d:'M4 12.5 9.5 18 20 6',weight:3.2},
+  blocked:{d:'M7 10V7a5 5 0 0 1 10 0v3M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2ZM12 14v3'},
+  planned:{d:'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18Z',dash:'3.1 3.18'},
+  unknown:{d:'M6.8 7.5a5.2 4.5 0 1 1 8 3.8C13 12.3 12 13 12 15M12 19.5v.1',weight:2.8},
+ };
+ function stageIcon(status,size){
+  const icon=stageIcons[status];
+  return h('svg',{'aria-hidden':true,'data-stage-icon':status,width:size,height:size,viewBox:'0 0 24 24',
+   style:{display:'inline-block',verticalAlign:'middle',flexShrink:0}},
+   h('path',{d:icon.d,stroke:'currentColor',strokeWidth:icon.weight??2.2,strokeLinecap:'round',strokeLinejoin:'round',
+    strokeDasharray:icon.dash,fill:icon.fill?'currentColor':'none',fillRule:'evenodd'}));
+ }
  const stagePaint=status=>status==='planned'
   ?'repeating-linear-gradient(135deg,#d2dbe6 0 3px,#f2f5f8 3px 6px)':colors[status];
  const validStagePercent=value=>Number.isInteger(value)&&value>=0&&value<=99;
@@ -121,17 +136,18 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    [data-task-panel] [data-task-stage-active]::after { content: none; animation: none; }
   }
  `;
- function stageSwatch(status){
-  return h('span',{'aria-hidden':true,style:{display:'inline-grid',placeItems:'center',flex:'0 0 18px',width:18,height:18,
-   borderRadius:5,fontSize:11,fontWeight:700,color:status==='planned'?'#324158':'#fff',background:stagePaint(status)}},stageSigns[status]);
+ function stageSwatch(status,size=20){
+  return h('span',{'aria-hidden':true,style:{display:'inline-grid',placeItems:'center',flexShrink:0,width:size,height:size,
+   borderRadius:6,color:status==='planned'?'#41516a':'#fff',background:stagePaint(status)}},
+   stageIcon(status,size-4));
  }
  function StageStatuses({t,statusCounts,summary=false}){
   const statuses=Object.keys(colors).filter(status=>!summary||statusCounts[status]);
   if(!statuses.length)return null;
-  const layout=summary?{display:'flex',flexWrap:'wrap',gap:6}:{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(158px,100%),1fr))',gap:'8px 12px'};
-  return h('ul',{[summary?'data-task-stage-summary':'data-task-stage-legend']:true,style:{...layout,fontSize:12,listStyle:'none',padding:0,margin:'8px 0'}},
+  const layout=summary?{display:'flex',flexWrap:'wrap',gap:6}:{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(158px,100%),1fr))',gap:'12px 14px'};
+  return h('ul',{[summary?'data-task-stage-summary':'data-task-stage-legend']:true,style:{...layout,fontSize:summary?12:13,listStyle:'none',padding:0,margin:'8px 0'}},
    ...statuses.map(status=>{const count=statusCounts[status]??0;return h('li',{key:status,'data-task-status-legend-entry':status,'data-task-status-count':count,
-    style:{display:'flex',gap:6,alignItems:'center',minWidth:0,padding:summary?'4px 7px':undefined,border:summary?'1px solid #8884':undefined,borderRadius:8}},stageSwatch(status),h('span',null,t[status]),count?h('strong',{style:{fontVariantNumeric:'tabular-nums'}},count):null);}));
+    style:{display:'flex',gap:6,alignItems:'center',minWidth:0,padding:summary?'4px 7px':undefined,border:summary?'1px solid #8884':undefined,borderRadius:8}},stageSwatch(status,summary?20:24),h('span',null,t[status]),count?h('strong',{style:{fontVariantNumeric:'tabular-nums'}},count):null);}));
  }
  function stageText(stage,text){
    const original=/^(?:stage)?(\d+)$/i.exec(stage.id)?.[1];
@@ -346,7 +362,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
         color:activeDash?'#ffe66d':status==='planned'?'#243145':'#fff',background:badge?'#142f82':undefined,
         borderRadius:badge?3:undefined,padding:badge?'0 2px':undefined,textShadow:activeDash?'0 1px 2px #142f82':undefined,
         fontSize:activeDash?13:'clamp(9px, 1.2vw, 11px)',fontWeight:750,whiteSpace:'nowrap'}},percentage):null),
-      h('div',{style:{fontSize:11,fontWeight:live?750:500,textAlign:'center',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',marginTop:4}},h('span',{'aria-hidden':true,style:{marginRight:3}},recorded?'◌':stageSigns[status]),index+1));
+      h('div',{style:{fontSize:11,fontWeight:live?750:500,textAlign:'center',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',marginTop:4}},h('span',{'aria-hidden':true,style:{marginRight:3}},stageIcon(recorded?'planned':status,14)),index+1));
     })),
     StageActivity({rows,t,running,runningSubagents,unmarkedSubagents,accepted:statusCounts.accepted??0,total:p.total}),
     expandedDetails?StageStatuses({t,statusCounts,summary:true}):null));
