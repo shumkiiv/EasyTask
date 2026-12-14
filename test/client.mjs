@@ -49,6 +49,8 @@ test('objective research is opt-in and keeps the supplied evidence and analysis 
  f.states.length=0;
  const form=f.component(f.api.Brief,{t,lang:'ru'});
  const row=f.find(form,node=>node.type==='label'&&node.children?.includes(t.objectiveResearch));
+ for(const hint of [t.simpleRepliesHint,t.objectiveResearchHint])assert(f.find(form,node=>node.type==='p'&&node.children?.includes(hint)));
+ assert.match(JSON.stringify(form),/шкала этапов/);
  assert.equal(f.find(row,node=>node.props?.type==='checkbox').props.checked,false);
  const ordinary=f.api.formatBrief({goal:'Собрать статистику'},'ru');
  assert(!ordinary.includes('нейтральные формулировки'));
