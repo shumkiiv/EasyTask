@@ -444,6 +444,20 @@ test('background work keeps its stage visible while the main request stays finis
  assert(f.find(unmarked,x=>x.children?.includes('Subagents · 2 · Stage not marked yet')));
  assert(!f.find(unmarked,x=>x.props?.['data-task-stage-active']));
 });
+test('a subagent revisiting an accepted stage shows current work and restores the saved acceptance when idle',()=>{
+ const f=fixture(),t=f.api.labels.ru;
+ const value={available:true,total:1,accepted:1,stages:[{id:'copy',title:'Controller',status:'accepted',estimatePercent:80}]};
+ const live=f.api.Progress({value,t,backgroundStages:{copy:1},runningSubagents:1});
+ const segment=f.find(live,x=>x.props?.['data-task-stage-active']===true);
+ assert.equal(segment.props['data-task-stage-status'],'in_progress');
+ assert.equal(segment.children[0].children[0],'—');
+ assert.match(JSON.stringify(live),/Ранее принят/);
+ assert.match(JSON.stringify(live),/Принято: 0/);
+ const idle=f.api.Progress({value,t});
+ assert(f.find(idle,x=>x.props?.['data-task-stage-status']==='accepted'));
+ assert.match(JSON.stringify(idle),/100%/);
+ assert.equal(value.stages[0].status,'accepted');
+});
 test('subagent list uses the latest recorded request and labels pending or missing routes',()=>{
  const f=fixture();
  const snapshot={projectionsBySession:{
