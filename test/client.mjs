@@ -315,7 +315,8 @@ test('legend and stage details open distinct windows from their own group of but
  assert.equal(legend?.props.kind,'legend');
  assert.equal(f.api.ProgressDialog(legend.props).props.title,t.stageLegend);
  legend.props.onClose();
- action(group('progress'),t.details).props.onClick();
+ assert(!action(menu,t.details));
+ action(group('work'),t.details).props.onClick();
  const details=f.find(f.render(),x=>x.type===f.api.ProgressDialog);
  assert.equal(details?.props.kind,'details');
  assert.equal(f.api.ProgressDialog(details.props).props.title,t.details);
