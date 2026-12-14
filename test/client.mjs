@@ -122,6 +122,7 @@ test('blank chats put the version beside the menu without an empty header',()=>{
  const f=fixture(),view=f.render();
  const toolbar=f.find(view,node=>node.props?.className==='task-panel-actions');
  assert.equal(toolbar.props.style.marginTop,0);
+ assert(f.find(toolbar,node=>node.type==='span'&&node.children?.includes('EasyTask')));
  assert(f.find(toolbar,node=>node.props?.['data-task-panel-version']));
  assert.equal(f.find(view,node=>node.props?.className==='task-panel-header'),null);
 });
