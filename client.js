@@ -1,6 +1,6 @@
 window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  const React=require('react'),h=React.createElement,{useState,useEffect,useRef}=React;
- const panelVersion='0.3.51';
+ const panelVersion='0.3.52';
  const suggestionUrl='https://github.com/shumkiiv/EasyTask/issues/new';
  const labels={
   ru:{panelPage:'Панель',planStageName:'Этап',planStageRange:'Этапы',planStageTotal:'Всего',eventNames:{completed:'Ход завершён',waiting:'Модель ждёт ответа или подтверждения',error:'Ошибка выполнения'},eventChannels:{desktop:'Баннер в Windows',sound:'Звук'},toneNames:{'two-tone':'Короткий сигнал — две ноты','three-tone':'Звонкий сигнал — три ноты',arpeggio:'Перелив — четыре ноты',triangle:'Мягкий колокольчик','low-alert':'Низкий сигнал — две ноты вниз'},previewTone:'Прослушать',previousCustomTone:'Мой звук из настроек напоминаний',briefDeliveryHint:'«Выполнить» отправит сформулированную задачу с вложениями из чата.',briefSendPlan:'Отправить на планирование',briefSubmitUnavailable:'Из этого черновика нельзя отправить поручение напрямую. Можно вставить текст для проверки.',closeNotifications:'Закрыть',notificationAutosave:'Настройки сохраняются сразу',notificationPending:'Разрешение не выдано. Если запрос не появился, разрешите уведомления для этого сайта в браузере.',notificationInsecure:'Откройте Harness по HTTPS или через локальный адрес запуска.',notificationSent:'Тест передан браузеру. Если баннера нет, проверьте центр уведомлений Windows и режим «Не беспокоить».',notificationSendFailed:'Браузер не принял тестовое уведомление. Проверьте разрешение для этого сайта.',desktopOnCompletion:'Системное уведомление',soundOnCompletion:'Звуковой сигнал',inferBrief:'Необязательные детали можно оставить пустыми. Агент сверит их с контекстом перед работой.',briefLimits:'Лимиты (необязательно)',briefMinutes:'Время активной работы, мин',briefRounds:'Автоматические ходы цели',positiveLimit:'Укажите положительное целое число или оставьте поле пустым.',briefRoles:'Модели и усилия по ролям (необязательно)',inferRoles:'Укажите только нужные роли. Остальные наследуют текущую цепочку, сохранённый выбор или доступную модель по умолчанию.',plannerRole:'Планировщик',implementerRole:'Исполнитель',testerRole:'Тестировщик',reviewerRole:'Ревьюер',panel:'EasyTask — Лёгкая задача',progress:'Готовность по этапам',accepted:'Принято',verification:'Ждёт приёмки',in_progress:'В работе',partial:'Частично',planned:'Не начато',blocked:'Заблокировано',unknown:'Нет оценки',of:'из',noProgress:'Статусы этапов пока не сохранены. Это не означает нулевую готовность.',historical:'Сохранённая историческая оценка',updated:'Обновлено',review:'Источники или оценка требуют сверки.',details:'Этапы и основания',countNote:'Один сегмент соответствует этапу. Объём этапов может различаться; счётчик не заменяет итоговую приёмку.',scope:'План',proof:'Основания',settings:'Настройки',budget:'Бюджет',budgetUnknown:'Достоверный учёт пока недоступен',remaining:'Осталось времени',timeReserve:'Запас времени',cycles:'Проходы',request:'Текущий запрос',lastRequest:'Последний запрос',paused:'На паузе',running:'Работает',loading:'Загружаю…',connection:'Нет актуального ответа сервера. Сохранённые данные не изменены.',failed:'Действие не подтверждено. Состояние перечитано.',save:'Сохранить',cancel:'Отмена',language:'Язык',auto:'Автоматически',showProgress:'Показывать готовность',showBudget:'Показывать бюджет',showTiming:'Показывать время запроса',settingsHint:'Эти настройки меняют только отображение панели.',adjust:'Изменить лимиты',hours:'Лимит времени, часы',limitCycles:'Лимит проходов',adjustHint:'Фактические ограничения и разрешения проверяет подключённый адаптер.',defer:'Добавить после текущего шага',extraHours:'Добавить времени, часы',extraCycles:'Добавить проходов',resumeAfter:'Продолжить задачу после применения',deferred:'Отложенное изменение бюджета',deferredStatus:'Статус',shortHours:'ч',shortCycles:'проходов',deferredStates:{waiting:'Ожидает',queued:'В очереди',applying:'Применяется',applied:'Применено',cancelled:'Отменено',conflict:'Конфликт',suspended:'Приостановлено',failed:'Ошибка',uncertain:'Требует сверки',waitingBoundary:'Ожидает границы шага'},confirm:'Подтвердите действие с бюджетом текущей задачи.',brief:'Сформулировать задачу',goal:'Что нужно сделать?',context:'Где и с чем работать?',done:'Готово, когда…',limits:'Разрешения и ограничения',mode:'Результат',execute:'Выполнить',plan:'Только план',insert:'Вставить в сообщение',draftHint:'Текст попадёт в черновик. Отправите его сами.',draftChanged:'Черновик изменился. Откройте форму ещё раз.',sync:'Сверить по плану',draftReady:'Сообщение подготовлено в поле ввода.',stateChanged:'Настройки изменились в другой вкладке. Перечитайте состояние.',pending:'Выполняется…',unknownTime:'неизвестно'},
@@ -445,6 +445,9 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
       h('div',{style:{background:stagePaint(status),color:i===2?'#243145':'white',padding:4,borderRadius:6}},['100%','≈42%','0%'][i]),t[status]))),
     h('p',null,t===labels.ru?'Пример. Блик показывает работу ведущего или субагента. При доработке принятого этапа появится пометка «Ранее принят».':'Example. A highlight shows lead or subagent activity. A reopened stage is marked “Previously accepted”.'),legend)),
    section(t.reports,t===labels.ru?'В меню ☰ откройте «Отчёты». Выберите чат и дату или найдите слова из запроса и ответа.':'Open Reports in ☰. Pick a chat and date or search requests and replies.'),
+   section(t.wholePlan,t.wholeHint,h('p',null,t===labels.ru?
+    'Например, из девяти этапов принят один, а все задачи первого раунда выполнены. Глобальная цель остаётся открытой. Для проверки агент указывает в цели [EasyTask:global] и список ID. Проверка действует для команды модели update_goal, когда цель помечена. Ручная остановка доступна.':
+    'One of nine stages is accepted and the first round is finished. The global goal stays open. The guard checks update_goal for goals marked [EasyTask:global] with required IDs. Manual stop remains available.')),
    section(t.guardLabel,t.guardHint,h('p',null,t===labels.ru?
     'Пример. Для проверки журнала достаточно тестового файла. Новую ВМ агент предложит отдельно. В «Этапах» видны отдельные счётчики для пометок [Функция] и [Стенд]. Если при открытом чате трижды менялась только сводка стенда, панель предложит сверить цель. Работа продолжится.':
     'A log test can use a sample file. A new VM needs a separate request. Stages counts [Feature] and [Test setup] separately. Three setup updates without feature changes in an open chat prompt a review. Work continues.')),
@@ -971,6 +974,12 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   briefLocked:'This chat already has an execution mode. Choose a different mode before the first message in a new chat.',
   briefStageDisplayFailed:'Could not save stage visibility for this chat.',
  });
+ Object.assign(labels.ru,{wholePlan:'Выполнять до завершения глобального плана',wholeHint:'Включает шкалу этапов. Агент сверяет весь план перед закрытием цели. Если часть работ недоступна, он объяснит причину по каждому пункту.'});
+ Object.assign(labels.en,{wholePlan:'Work through the entire plan',wholeHint:'Enables stage tracking. The agent checks the whole plan before closing the goal and explains each blocked item.'});
+ const globalInstruction={
+  ru:'Используй весь согласованный план. Проверь get_goal. Для новой цели вызови create_goal, для активной обнови цель по моему запросу. Начни objective с [EasyTask:global], затем перечисли обязательные ID в [stages:id1,id2] по фактическому плану. Завершение раунда не завершает цель. Сохраняй все этапы и основания. Перед complete сверь исходный план и get_task_progress. Пока доступны разрешённые шаги, выполняй их. По каждому препятствию укажи пункт, причину и минимальное решение. Если доступные шаги исчерпаны, используй blocked по правилам Harness. Соблюдай паузу, лимиты и границы доступа.',
+  en:'Use the entire agreed plan. Check get_goal. Create a new goal via create_goal or update the active one as requested. Start the objective with [EasyTask:global] and list required IDs in [stages:id1,id2] from the actual plan. Keep all stages and evidence. Before complete reconcile the original plan with get_task_progress. Continue permitted steps across rounds. For each blocker state the item, cause and minimum decision. When blocked use the native blocked action if allowed. Respect pauses, limits and access boundaries.',
+ };
  const emptyBrief={goal:'',context:'',done:'',limits:'',minutes:'',rounds:'',mode:'execute',publishPlan:false,objectiveResearch:false};
  const objectiveResearch={
   ru:[
@@ -1029,7 +1038,8 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  }
  function formatBrief(v,lang){
   const fields=v.goal||'';
-  const planRequest=v.publishPlan===true?briefPlan[lang==='ru'?'ru':'en'].request+
+  const wholePlan=v.wholePlan===true&&v.mode!=='plan';
+  const planRequest=wholePlan||v.publishPlan===true?briefPlan[lang==='ru'?'ru':'en'].request+
    (lang==='ru'?' Для функций и тестовой среды начинай note с [Функция] или [Стенд] соответственно.':'Prefix relevant stage notes with [Feature] or [Test setup].')
    :lang==='ru'?'Этапы на панели — по просьбе. Соблюдай правила проекта.'
     :'Track stages only on request. Follow project rules.';
@@ -1044,6 +1054,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    v.minutes?`Лимит активной работы для этого поручения — ${v.minutes} мин. Отслеживай расход, сохрани результат к границе лимита и остановись по её достижении.`:'',
    v.rounds?`Разрешаю штатную цель с максимумом ${v.rounds} автоматических ходов. Для настройки цели используй max_goal_rounds=${v.rounds}. Если действует контроллер прежней задачи, соблюдай также его ограничения.`:'',
    planRequest,
+   wholePlan?globalInstruction[lang==='ru'?'ru':'en']:'',
    researchRequest,
    v.guardEnvironment!==false?guardText[lang==='ru'?'ru':'en']:'',
    v.mode==='plan'?'Заверши готовым планом; реализацию пока не начинай.':'Самостоятельно выполни и проверь в пределах полномочий. При блокировке укажи нужное действие владельца.',
@@ -1056,6 +1067,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    v.minutes?`Active work limit: ${v.minutes} minutes. Track your work, save the result and stop when the limit is reached.`:'',
    v.rounds?`I authorize a native goal with up to ${v.rounds} automatic rounds. Set max_goal_rounds=${v.rounds}; keep existing task controller constraints.`:'',
    planRequest,
+   wholePlan?globalInstruction[lang==='ru'?'ru':'en']:'',
    researchRequest,
    v.guardEnvironment!==false?guardText[lang==='ru'?'ru':'en']:'',
    v.mode==='plan'?'Finish with the plan; do not begin implementation.':'Complete the necessary actions and checks within the authorized scope. If blocked, identify the specific action needed from the owner.',
@@ -1208,9 +1220,13 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    field('goal',3),
    h('details',{style:{marginTop:12}},h('summary',null,t.briefExtra,filled?' · '+t.briefFilled+' '+filled+'/3':''),
     h('p',null,t.inferBrief),...extraFields.map(key=>field(key,2))),
-   h('label',{style:{display:'block',marginTop:9}},t.mode,h('select',{style:input,value:v.mode,onChange:e=>setV({...v,mode:e.target.value,rounds:e.target.value==='plan'?'':v.rounds})},h('option',{value:'execute'},t.execute),h('option',{value:'plan'},t.plan))),
-   h('label',{style:{display:'block',marginTop:12}},h('input',{type:'checkbox',checked:v.publishPlan,onChange:e=>setV({...v,publishPlan:e.target.checked})}),' ',plan.label),
+   h('label',{style:{display:'block',marginTop:9}},t.mode,h('select',{style:input,value:v.mode,onChange:e=>setV({...v,mode:e.target.value,wholePlan:e.target.value==='plan'?false:v.wholePlan,rounds:e.target.value==='plan'?'':v.rounds})},h('option',{value:'execute'},t.execute),h('option',{value:'plan'},t.plan))),
+   h('label',{style:{display:'block',marginTop:12}},h('input',{type:'checkbox',checked:v.publishPlan,disabled:v.wholePlan===true,onChange:e=>setV({...v,publishPlan:e.target.checked})}),' ',plan.label),
    h('p',{style:{fontSize:12,opacity:.75,margin:'4px 0 0 23px'}},plan.hint),
+   v.mode==='plan'?null:h(React.Fragment,null,
+    h('label',{style:{display:'block',marginTop:12}},h('input',{type:'checkbox',checked:v.wholePlan===true,
+     onChange:e=>setV({...v,wholePlan:e.target.checked,publishPlan:e.target.checked||v.publishPlan})}),' ',t.wholePlan),
+    h('p',{style:{fontSize:12,opacity:.75,margin:'4px 0 0 23px'}},t.wholeHint)),
    h('label',{style:{display:'block',marginTop:12}},h('input',{type:'checkbox',checked:v.objectiveResearch===true,onChange:e=>setV({...v,objectiveResearch:e.target.checked})}),' ',t.objectiveResearch),
    h('p',{style:{fontSize:12,opacity:.75,margin:'4px 0 0 23px'}},t.objectiveResearchHint),
    h('label',{style:{display:'block',marginTop:12}},h('input',{type:'checkbox',checked:style?.preferences?.simpleReplies===true,disabled:!style||busy||savingStyle,onChange:e=>void saveStyle(e.target.checked)}),' ',t.simpleReplies),

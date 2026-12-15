@@ -1185,3 +1185,21 @@ test('only an estimate for a marked stage in the current request appears inside 
  assert(!f.find(newTurn,node=>node.props?.['data-task-stage-active']===true));
  assert(!JSON.stringify(newTurn).includes('≈42%'));
 });
+
+test('whole-plan execution enables stage tracking and respects plan-only mode',()=>{
+ const f=fixture(),t=f.api.labels.ru;
+ f.states.length=0;
+ const props={t,lang:'ru',hasContext:true,canSubmit:true};
+ const form=f.component(f.api.Brief,props);
+ const label=f.find(form,n=>n.type==='label'&&n.children?.includes(t.wholePlan));
+ const checkbox=f.find(label,n=>n.props?.type==='checkbox');
+ assert.equal(checkbox.props.checked,false);
+ checkbox.props.onChange({target:{checked:true}});
+ assert.equal(f.states[0].publishPlan,true);
+ for(const lang of ['ru','en']){
+  const text=f.api.formatBrief(f.states[0],lang);
+  assert(text.includes('[EasyTask:global]')&&text.includes('report_task_progress'));
+  assert(!f.api.formatBrief({...f.states[0],mode:'plan'},lang).includes('create_goal'));
+  assert(!f.api.formatBrief({goal:'plain'},lang).includes('[EasyTask:global]'));
+ }
+});

@@ -383,3 +383,27 @@ test('agent tools expose a short revision and reject mangled or stale updates wi
   await assert.rejects(() => report.execute({...input, expectedRevision:snapshot.revision}, exec), /stale-revision/);
   assert.equal((await panel.progress.read({taskId:agent.id,cwd})).stages[0].status,'in_progress');
 });
+
+test('whole plan checks required IDs, proof, ongoing work and preserves native controls',async()=>{
+ const {registerGlobalPlanGuard}=await import('../index.js');
+ let handler,objective='[EasyTask:global] [stages:0,1]';
+ const stage=id=>({id,status:'accepted',evidence:['proof.md']});
+ const snapshot={progress:{available:true,basis:'current',stages:[stage('0')]}};
+ const ctx={on:(name,fn)=>{assert.equal(name,'tools/execute');handler=fn;},goals:{get:()=>({objective})}};
+ registerGlobalPlanGuard(ctx,{snapshot:async()=>snapshot});
+ const invoke=(action='complete')=>handler({agent:{id:'s'},name:'update_goal',arguments:{action}},()=>true);
+ assert.equal((await invoke()).isError,true);
+ for(const action of ['pause','blocked','resume'])assert.equal(await invoke(action),true);
+ snapshot.progress.stages.push(stage('1'));
+ assert.equal(await invoke(),true);
+ snapshot.runningSubagents=1;
+ assert.equal((await invoke()).isError,true);
+ snapshot.runningSubagents=0;
+ snapshot.progress.stages[1].evidence=[];
+ assert.equal((await invoke()).isError,true);
+ snapshot.progress.stages[1]=stage('1');
+ snapshot.progress.basis='historical';
+ assert.equal((await invoke()).isError,true);
+ objective='ordinary goal';
+ assert.equal(await invoke(),true);
+});

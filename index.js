@@ -239,10 +239,36 @@ export async function handleRpc(panel, endpoint, payload, peer) {
   try { if (endpoint === 'snapshot' && validId(payload?.sessionId)) return {ok: true, value: await panel.snapshot(payload.sessionId)}; if (endpoint === 'settings') return {ok: true, value: await panel.saveSettings(payload)}; if (endpoint === 'budget') return {ok: true, value: await panel.budget(payload)}; if(endpoint==='activity'&&Number.isSafeInteger(payload?.expectedTurn)&&typeof payload?.expectedRevision==='string')return {ok:true,value:await panel.markStage(payload)}; throw error('invalid-request'); } catch (cause) { return {ok: false, error: {code: cause.code ?? 'task-panel-error', message: 'The panel action was not completed.', details: cause.details ?? {}}}; }
 }
 
+export function registerGlobalPlanGuard(ctx, panel) {
+  ctx.on('tools/execute', async (exec, next) => {
+    if (exec.name !== 'update_goal' || exec.arguments?.action !== 'complete' || !exec.agent) return next();
+    const goal = (ctx.get?.('goals', false) ?? ctx.goals)?.get(exec.agent);
+    const objective = goal?.objective?.trim();
+    if (!objective?.startsWith('[EasyTask:global]')) return next();
+    const reject = reason => {
+      const message = 'EasyTask · ' + reason + ' Сверь исходный план и get_task_progress. Продолжи доступные пункты. При блокировке объясни причины и соблюдай ограничения Harness.';
+      return {content:[{type:'text',text:message}],isError:true,error:{message,info:{name:'GlobalPlanError',code:'GLOBAL_PLAN_OPEN'}}};
+    };
+    const required = objective.match(/\[stages:([^\]]+)\]/u)?.[1].split(',').map(id=>id.trim());
+    if (!required?.length || required.some(id=>!id)) return reject('В цели нужен список обязательных ID [stages:…].');
+    const snapshot = await panel.snapshot(exec.agent.id);
+    const report = snapshot.progress;
+    if (!report?.available || report.source==='adapter-legacy' || report.basis!=='current' || !report.stages?.length)
+      return reject('Нет актуальной сводки этапов.');
+    const accepted = new Set(report.stages.filter(stage=>stage.status==='accepted' && !stage.needsReview && stage.evidence?.length).map(stage=>stage.id));
+    const remaining = [...new Set([...required,...report.stages.map(stage=>stage.id)])].filter(id=>!accepted.has(id));
+    if (remaining.length) return reject('Не приняты этапы ' + remaining.slice(0,12).join(', ') + '.');
+    if (report.needsReview || snapshot.runningSubagents || snapshot.activeStages?.length)
+      return reject('Проверь основания и заверши текущую работу агентов.');
+    return next();
+  });
+}
+
 export async function apply(ctx, config = {}) {
   const panel = createTaskPanel(ctx, config);
   const workspaces = config.continuationWorkspaces ?? [];
   if (!Array.isArray(workspaces) || workspaces.some(path => typeof path !== 'string' || !isAbsolute(path))) throw error('invalid-continuation-workspaces');
+  registerGlobalPlanGuard(ctx, panel);
   registerContinuationCheck(ctx, new Set(workspaces.map(path=>resolve(path))), panel.workingStageIds);
   ctx.effect?.(() => ctx.systemPrompt.section({
     name: 'task-panel-progress',
