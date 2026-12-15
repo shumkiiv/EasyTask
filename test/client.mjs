@@ -980,6 +980,14 @@ test('one model in the task form saves a single model and effort even when the c
  assert.deepEqual(actions[1],{selection:null,submit:false});
 });
 
+test('a removed provider in defaults requires an explicit replacement before saving the chain',()=>{
+ const f=fixture(),route={provider:'codex',model:'astra'};
+ const state={unavailableDefault:true,catalog:{default:route,groups:[{id:'codex',models:[{id:'astra'}]}]},
+  defaults:{mode:'chain',lead:route,roles:{implement:{provider:'removed',model:'old'}}}};
+ assert.throws(()=>f.api.briefSelection(state,{}),/missing-route/);
+ assert.deepEqual(f.api.briefSelection(state,{implement:route}).roles.implement,route);
+});
+
 test('explicit chain uses an available route when a saved role model is absent from the catalog',()=>{
  const f=fixture(),route={provider:'codex',model:'astra',reasoningEffort:'high'};
  const state={catalog:{default:route,groups:[{id:'codex',models:[{id:'astra',reasoning:{efforts:['high']}}]}]},
