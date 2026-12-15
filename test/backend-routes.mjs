@@ -129,6 +129,30 @@ test('agent tools bind cwd/session and reject subagent reporting', async () => {
   await assert.rejects(() => reportTool.execute({title: 'x', scopeSource: 'x', stages: [], expectedRevision: null}, {agent: {id: 'child', session: {header: {origin: 'subagent', cwd}}}}), /root-session-only/);
 });
 
+test('reload recovers a unique branch assignment from this turn and ignores compacted history',async()=>{
+ const cwd=await mkdtemp(join(tmpdir(),'panel-branch-'));
+ const stateDir=await mkdtemp(join(tmpdir(),'panel-branch-store-'));
+ await writeFile(join(cwd,'plan.md'),'Plan');
+ const root={id:'root',status:'idle',session:{id:'root',header:{cwd,origin:'root'}}};
+ const child={id:'child',status:'running',session:{id:'child',header:{cwd,origin:'subagent',parentSession:'root'}}};
+ let turn=10,reads=0;
+ const query={listEvents:async id=>id==='child'?[9,11,12].map(seq=>({type:'user/message',seq})):[],
+  readEvent:async({seq})=>{reads++;return {target:{type:'user/message',data:{
+   source:seq===12?{kind:'compact-checkpoint'}:{kind:'agent-message',form:'relay',senderSessionId:'root'},
+   content:[{type:'text',text:'Agent lead sent a message: '},{type:'text',text:seq===11?'Проверь codex/line-period-12':'[stage:wrong]'}]}}};}};
+ const ctx={agents:{get:id=>id==='child'?child:root,list:()=>[root,child],turnBoundaryOf:s=>({openTurnStartSeq:s===child.session?turn:null})},get:key=>key==='sessionQuery'?query:undefined};
+ const panel=createTaskPanel(ctx,{stateDir});
+ const stage={id:'task',title:'Task',status:'in_progress',note:'В работе на ветке codex/line-period-12: проверка',evidence:[]};
+ const input={title:'Plan',scopeSource:'plan.md',expectedRevision:null,stages:[stage]};
+ const first=await panel.progress.report({taskId:'root',cwd,input});
+ assert.deepEqual((await panel.snapshot('root')).branchStages,['task']);
+ assert.deepEqual((await panel.snapshot('root')).backgroundStages,{task:1});
+ assert.equal(reads,2);
+ await panel.progress.report({taskId:'root',cwd,input:{...input,expectedRevision:first.revision,stages:[stage,{...stage,id:'other'}]}});
+ assert.deepEqual((await panel.snapshot('root')).backgroundStages,{});
+ turn=13;
+ assert.deepEqual((await panel.snapshot('root')).backgroundStages,{});
+});
 test('a running subagent marks its own turn without changing the root report or the root timer',async()=>{
  const cwd=await mkdtemp(join(tmpdir(),'panel-background-project-'));
  const stateDir=await mkdtemp(join(tmpdir(),'panel-background-store-'));

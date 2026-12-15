@@ -140,50 +140,90 @@ export function createTaskPanel(ctx, config = {}) {
   // Keep the assignment for one child turn only. Never persist the prompt.
   const assignments = new WeakMap();
   const identity = stage => JSON.stringify([stage.id,stage.title,stage.role??null]);
-  function observeAssignment(session,event) {
-    if (session?.header?.origin !== 'subagent') return;
-    if (event.type === 'turn/end') { assignments.delete(session); return; }
-    if (event.type !== 'user/message') return;
+  function assignmentText(session,event) {
+    if (event?.type!=='user/message') return null;
     const source=event.data?.source;
     const relay=source?.kind==='agent-message' && source.form==='relay' &&
       source.senderSessionId===session.header.parentSession;
-    if (source?.kind!=='user' && !relay) return;
-    const turn = turnFor(session);
-    assignments.delete(session);
-    if (!Number.isSafeInteger(turn)) return;
-    const content = event.data.content;
-    // Harness prepends a separate sender attribution block to follow-up work.
+    if (source?.kind!=='user' && !relay) return null;
+    const content=event.data.content;
     const blocks=Array.isArray(content)?content.filter(block=>block?.type==='text'):[];
     const prefix=relay&&/^Agent .+ sent a message: *$/u.test(blocks[0]?.text??'');
-    const first = Array.isArray(content) ? blocks[prefix?1:0]?.text : content;
-    if (typeof first !== 'string') return;
-    const marker = /^\s*\[stages?:([^\]]{1,2700})\]/iu.exec(first);
-    const ids = marker?.[1].split(',').map(id=>id.trim());
-    if (!ids || ids.some(id=>!/^[A-Za-z0-9_.-]{1,40}$/.test(id))) return;
-    const parent = session.header.parentSession;
-    const taskId = rootOf(ctx,parent), {cwd} = sessionOf(ctx,taskId);
-    const pending = progress.read({taskId,cwd}).then(report=>{
-      if (!report.available || report.basis !== 'current') return null;
-      const selected = report.stages.filter(stage=>ids.includes(stage.id));
-      if (selected.length !== new Set(ids).size) return null;
-      return {turn,taskId,scope:report.scopeSource,stages:selected.map(identity)};
-    }).catch(()=>null);
-    assignments.set(session,pending);
+    const first=Array.isArray(content)?blocks[prefix?1:0]?.text:content;
+    return typeof first==='string'?first.slice(0,12000):'';
+  }
+  function linkAssignment(first,report,turn,taskId) {
+    if (!report.available || report.basis!=='current') return null;
+    const marker=/^\s*\[stages?:([^\]]{1,2700})\]/iu.exec(first);
+    let selected;
+    if (marker) {
+      const ids=marker[1].split(',').map(id=>id.trim());
+      selected=report.stages.filter(stage=>ids.includes(stage.id));
+      if (selected.length!==new Set(ids).size) return null;
+    } else {
+      if (/^\s*\[stages?:/iu.test(first)) return null;
+      const branches=new Set(first.match(/[a-zA-Z0-9_.-]+(?:\/[a-zA-Z0-9_.-]+)+/gu)??[]);
+      selected=report.stages.filter(stage=>{
+        if(stage.status!=='in_progress'||stage.needsReview)return false;
+        const name=/(?:на ветке|ветка|branch)\s*[:=]?\s*[\x60"«]?([a-zA-Z0-9_.-]+(?:\/[a-zA-Z0-9_.-]+)+)/iu.exec(stage.note??'')?.[1];
+        return name?.length>=8&&branches.has(name);
+      });
+      if(selected.length!==1)return null;
+    }
+    return {turn,taskId,scope:report.scopeSource,stages:selected.map(identity),byBranch:!marker,revision:report.revision};
+  }
+  function observeAssignment(session,event) {
+    if (session?.header?.origin !== 'subagent') return;
+    if (event.type === 'turn/end') { assignments.delete(session); return; }
+    const first=assignmentText(session,event);
+    if(first===null)return;
+    const turn=turnFor(session);
+    assignments.delete(session);
+    if(!Number.isSafeInteger(turn))return;
+    const taskId=rootOf(ctx,session.header.parentSession),{cwd}=sessionOf(ctx,taskId);
+    assignments.set(session,{turn,pending:progress.read({taskId,cwd}).then(report=>
+      linkAssignment(first,report,turn,taskId)).catch(()=>null)});
+  }
+  async function currentAssignment(agent,turn,rootId,report) {
+    if(!report.available||report.basis!=='current')return null;
+    const session=agent.session;
+    const cached=assignments.get(session);
+    if(cached?.turn===turn){
+      const value=await cached.pending;
+      if(value&&!value.byBranch||cached.revision===report.revision||value?.revision===report.revision)return value;
+    }
+    const query=ctx.get?.('sessionQuery');
+    if(!query?.listEvents||!query?.readEvent)return null;
+    const pending=(async()=>{
+      const events=await query.listEvents(agent.id);
+      const messages=events.filter(e=>e.seq>turn&&e.type==='user/message').slice(-16);
+      for(const {seq} of messages.reverse()){
+        const event=(await query.readEvent({sessionId:agent.id,seq,before:0,after:0})).target;
+        const first=assignmentText(session,event);
+        if(first!==null)return linkAssignment(first,report,turn,rootId);
+      }
+      return null;
+    })().catch(()=>null);
+    assignments.set(session,{turn,revision:report.revision,pending});
+    return pending;
   }
   async function backgroundFor(rootId, root, report) {
     const subagents = (ctx.agents?.list?.() ?? []).filter(agent => {
       if (agent.status !== 'running' || agent.session?.header?.origin !== 'subagent') return false;
       try { return rootOf(ctx, agent.id) === rootId; } catch { return false; }
     });
+    const branches=new Set();
     const marks = await Promise.all(subagents.map(async agent => {
       const turn = turnFor(agent.session);
       if (!Number.isSafeInteger(turn)) return [];
       const activityForTurn = await activity.read(agent.id, root.cwd, turn, report, true);
-      const assignment = activityForTurn.marked ? null : await assignments.get(agent.session);
+      const assignment = activityForTurn.marked ? null : await currentAssignment(agent,turn,rootId,report);
       if (turnFor(agent.session) !== turn) return [];
       if (assignment?.turn === turn && assignment.taskId === rootId && report.available &&
           report.basis === 'current' && assignment.scope === report.scopeSource) {
-        return report.stages.filter(stage=>assignment.stages.includes(identity(stage))).map(stage=>stage.id);
+        const ids=report.stages.filter(stage=>assignment.stages.includes(identity(stage))).map(stage=>stage.id);
+        if(assignment.byBranch)for(const id of ids)branches.add(id);
+        return ids;
       }
       return activityForTurn.stageIds;
     }));
@@ -192,7 +232,7 @@ export function createTaskPanel(ctx, config = {}) {
       const count = runningMarks.filter(ids => ids.includes(stage.id)).length;
       return count ? [[stage.id, count]] : [];
     }) : []);
-    return {runningSubagents:runningMarks.length, unmarkedSubagents:runningMarks.filter(ids => !ids.length).length, backgroundAssignments:runningMarks.filter(ids=>ids.length), backgroundStages};
+    return {runningSubagents:runningMarks.length, unmarkedSubagents:runningMarks.filter(ids => !ids.length).length, backgroundAssignments:runningMarks.filter(ids=>ids.length), branchStages:[...branches], backgroundStages};
   }
   async function snapshot(sessionId) {
     const rootId = rootOf(ctx, sessionId), root = sessionOf(ctx, rootId);
