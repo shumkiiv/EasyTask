@@ -115,7 +115,10 @@ export function createTaskPanel(ctx, config = {}) {
       if (typeof goals?.get !== 'function') return undefined;
       const goal = goals.get(agent);
       if (!goal) return null;
-      return {id:goal.id,revision:goal.revision,phase:goal.phase,activation:goal.activation};
+      return {id:goal.id,revision:goal.revision,phase:goal.phase,activation:goal.activation,
+        ...(goal.phase==='blocked' && typeof goal.blockedReason?.message==='string' ?
+          {reason:goal.blockedReason.message.slice(0,320)} : {}),
+        ...(goal.objective?.trim().startsWith('[EasyTask:global]')?{global:true}:{})};
     } catch { return undefined; }
   };
   async function activeFor(id, root, turn, report, timing) {
@@ -134,6 +137,32 @@ export function createTaskPanel(ctx, config = {}) {
     const [report, timing] = await Promise.all([progress.read({taskId:id,cwd:root.cwd}), readTiming(id)]);
     return (await activeFor(id, root, turn, report, timing)).stageIds;
   }
+  // Keep the assignment for one child turn only. Never persist the prompt.
+  const assignments = new WeakMap();
+  const identity = stage => JSON.stringify([stage.id,stage.title,stage.role??null]);
+  function observeAssignment(session,event) {
+    if (session?.header?.origin !== 'subagent') return;
+    if (event.type === 'turn/end') { assignments.delete(session); return; }
+    if (event.type !== 'user/message' || event.data?.source?.kind !== 'user') return;
+    const turn = turnFor(session);
+    assignments.delete(session);
+    if (!Number.isSafeInteger(turn)) return;
+    const content = event.data.content;
+    const first = Array.isArray(content) ? content.find(block=>block?.type==='text')?.text : content;
+    if (typeof first !== 'string') return;
+    const marker = /^\s*\[stages?:([^\]]{1,2700})\]/iu.exec(first);
+    const ids = marker?.[1].split(',').map(id=>id.trim());
+    if (!ids || ids.some(id=>!/^[A-Za-z0-9_.-]{1,40}$/.test(id))) return;
+    const parent = session.header.parentSession;
+    const taskId = rootOf(ctx,parent), {cwd} = sessionOf(ctx,taskId);
+    const pending = progress.read({taskId,cwd}).then(report=>{
+      if (!report.available || report.basis !== 'current') return null;
+      const selected = report.stages.filter(stage=>ids.includes(stage.id));
+      if (selected.length !== new Set(ids).size) return null;
+      return {turn,taskId,scope:report.scopeSource,stages:selected.map(identity)};
+    }).catch(()=>null);
+    assignments.set(session,pending);
+  }
   async function backgroundFor(rootId, root, report) {
     const subagents = (ctx.agents?.list?.() ?? []).filter(agent => {
       if (agent.status !== 'running' || agent.session?.header?.origin !== 'subagent') return false;
@@ -143,7 +172,13 @@ export function createTaskPanel(ctx, config = {}) {
       const turn = turnFor(agent.session);
       if (!Number.isSafeInteger(turn)) return [];
       const activityForTurn = await activity.read(agent.id, root.cwd, turn, report, true);
-      return turnFor(agent.session) === turn ? activityForTurn.stageIds : [];
+      const assignment = activityForTurn.marked ? null : await assignments.get(agent.session);
+      if (turnFor(agent.session) !== turn) return [];
+      if (assignment?.turn === turn && assignment.taskId === rootId && report.available &&
+          report.basis === 'current' && assignment.scope === report.scopeSource) {
+        return report.stages.filter(stage=>assignment.stages.includes(identity(stage))).map(stage=>stage.id);
+      }
+      return activityForTurn.stageIds;
     }));
     const runningMarks = marks.filter((_,index) => subagents[index].status === 'running');
     const backgroundStages = Object.fromEntries(report.available ? report.stages.flatMap(stage => {
@@ -217,7 +252,7 @@ export function createTaskPanel(ctx, config = {}) {
       async execute(args,exec){const agent=exec?.agent;if(!agent?.session?.header)throw error('unknown-session');return text(await markStage({sessionId:agent.id,stageIds:args?.stageIds,stageEstimates:args?.stageEstimates},true));}});
     registration({name: 'report_task_progress', description: 'Save the full agreed stage list with project-relative evidence. For scopeSource and evidence use existing relative files (.md, .txt, .json, .log), e.g. docs/plan.md. invalid-scope means fix a file path, not missing owner approval. Use mark_task_stage for current focus without rewriting progress.', parameters: {type: 'object', additionalProperties: false, properties: {title: {type: 'string'}, scopeSource: {type: 'string'}, basis: {type: 'string', enum: ['current', 'historical']}, expectedRevision: {type: ['string', 'null'], description: 'Use null for the first report. For updates, copy the exact r- revision returned by get_task_progress, including the prefix.'}, replaceStages: {type: 'boolean', description: 'Set only when the owner agreed to remove stages from the plan.'}, stages: {type: 'array', description: 'Complete list. Keep the saved status and evidence for unchanged stages.', minItems: 1, maxItems: 64, items: {type: 'object', additionalProperties: false, properties: {id: {type: 'string'}, title: {type: 'string'}, status: {type: 'string', enum: ['accepted', 'verification', 'in_progress', 'partial', 'planned', 'blocked', 'unknown']}, role: {type: 'string', enum: STAGE_ROLES, description: 'Responsible role in the active execution chain, when known.'}, note: {type: 'string', description: 'Short note, at most 800 UTF-8 bytes.'}, estimatePercent: {type: ['integer', 'null'], minimum: 0, maximum: 99, description: 'Optional estimate supported by verifiable completed substeps. Explain the basis in note. Use null to remove an estimate.'}, evidence: {type: 'array', description: 'Required array, use [] when there is no evidence.', maxItems: 3, items: {type: 'string'}}}, required: ['id', 'title', 'status', 'evidence']}}}, required: ['title', 'scopeSource', 'stages', 'expectedRevision']}, output: toolOutput, async execute(args, exec) { const {taskId, cwd} = execScope(ctx, exec, true); const input = args?.expectedRevision === 'null' ? {...args, expectedRevision: null} : args; return progressToolText(await progress.report({taskId, cwd, input})); }});
   }
-  return {snapshot, reports, preferences: () => settings.get(adapterIds), saveSettings, saveStageDisplay, budget, markStage, registerTools, progress, workingStageIds};
+  return {snapshot, reports, preferences: () => settings.get(adapterIds), saveSettings, saveStageDisplay, budget, markStage, registerTools, progress, workingStageIds, observeAssignment};
 }
 
 export function registerTaskPanelRoutes(ctx, panel) {
@@ -274,12 +309,15 @@ export async function apply(ctx, config = {}) {
   const panel = createTaskPanel(ctx, config);
   const workspaces = config.continuationWorkspaces ?? [];
   if (!Array.isArray(workspaces) || workspaces.some(path => typeof path !== 'string' || !isAbsolute(path))) throw error('invalid-continuation-workspaces');
+  ctx.on('session/event',(session,event)=>{
+    try { panel.observeAssignment(session,event); } catch { /* Missing parent: leave the stage unassigned. */ }
+  });
   registerGlobalPlanGuard(ctx, panel);
   registerContinuationCheck(ctx, new Set(workspaces.map(path=>resolve(path))), panel.workingStageIds);
   ctx.effect?.(() => ctx.systemPrompt.section({
     name: 'task-panel-progress',
     order: 10360,
-    text: 'Если ты субагент, прочитай get_task_progress и вызови mark_task_stage для подтверждённого этапа своего поручения. Смена этапа в подзадаче обновляет только эту отметку. Общую сводку и приёмку ведёт ведущий. Если ты ведущий, укажи ID этапа в поручении субагенту, когда он известен. В каждом рабочем запросе по согласованному плану сначала прочитай get_task_progress и сверь следующий шаг с планом. До начала работы вызови mark_task_stage с подтверждёнными ID текущих этапов. Когда меняешь план или переходишь к другому пункту, сначала отметь новый пункт, даже если его статус «Ждёт приёмки» и ты сейчас проводишь ревью. Поле stageEstimates необязательно: передай [{stageId, percent}] (целое 0–99) только если можешь объяснить оценку по выполненным проверяемым подпунктам. Иначе оставь только ID. В ходе работы и перед ответом при изменении статусов или оснований вызови report_task_progress с точной ревизией и полным списком этапов; сохрани остальные статусы и укажи evidence для каждого этапа ([] при отсутствии). После записи отметь этап заново, если работа продолжается. В report_task_progress передавай estimatePercent (0–99) для этапа, только если можешь объяснить оценку по проверяемым подпунктам. Приёмку подтверждай по её критериям. Для обычного вопроса без работы по плану пропусти эти действия. Не меняй план без согласования, не меняй бюджет и не запускай проверки только ради панели.',
+    text: 'Если ты субагент, прочитай get_task_progress и вызови mark_task_stage для подтверждённого этапа своего поручения. Смена этапа в подзадаче обновляет только эту отметку. Общую сводку и приёмку ведёт ведущий. Если ты ведущий и знаешь ID из get_task_progress, начни текст поручения субагенту с [stage:ID] или [stages:ID1,ID2] для автоматической привязки. Не подставляй порядковые номера вместо ID. В смешанном плане помечай общие этапы в начале note меткой [Глобальный], подзадачи — [Задача]. Существующие метки [Функция] и [Стенд] сохраняй. В каждом рабочем запросе по согласованному плану сначала прочитай get_task_progress и сверь следующий шаг с планом. До начала работы вызови mark_task_stage с подтверждёнными ID текущих этапов. Когда меняешь план или переходишь к другому пункту, сначала отметь новый пункт, даже если его статус «Ждёт приёмки» и ты сейчас проводишь ревью. Поле stageEstimates необязательно: передай [{stageId, percent}] (целое 0–99) только если можешь объяснить оценку по выполненным проверяемым подпунктам. Иначе оставь только ID. В ходе работы и перед ответом при изменении статусов или оснований вызови report_task_progress с точной ревизией и полным списком этапов; сохрани остальные статусы и укажи evidence для каждого этапа ([] при отсутствии). После записи отметь этап заново, если работа продолжается. В report_task_progress передавай estimatePercent (0–99) для этапа, только если можешь объяснить оценку по проверяемым подпунктам. Приёмку подтверждай по её критериям. Для обычного вопроса без работы по плану пропусти эти действия. Не меняй план без согласования, не меняй бюджет и не запускай проверки только ради панели.',
   }), 'task panel guidance');
   await panel.registerTools();
   registerTaskPanelRoutes(ctx, panel);

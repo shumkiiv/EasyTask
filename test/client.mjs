@@ -344,6 +344,34 @@ test('detailed layout keeps the stage bar below the timer across the full width'
  assert(!f.find(balanced,x=>x.props?.['data-task-stage-summary']));
 });
 
+test('plan growth and new acceptances are measured separately by stage ID',()=>{
+ const watch=fixture().api.observePlanDelta();
+ const report=(scopeSource,stages)=>({available:true,scopeSource,stages});
+ const one={id:'a',status:'partial'},two={id:'b',status:'accepted'};
+ assert.equal(watch(report('p',[one])),null);
+ const delta=watch(report('p',[two,{...one,status:'accepted'}]));
+ assert.equal(delta.added,1);
+ assert.equal(delta.accepted,2);
+ assert.equal(watch(report('other',[two])),null);
+});
+test('mixed plan separates levels, preserves prior acceptance and counts one agent across multiple stages',()=>{
+ const f=fixture(),t=f.api.labels.ru;
+ const value={available:true,scopeSource:'PLAN.md',accepted:0,total:3,stages:[
+  {id:'0',title:'Этап 0. Основа',status:'partial'},
+  {id:'1',title:'Этап 1. Проверка',status:'unknown',reportedStatus:'accepted',needsReview:true,reviewSources:[{path:'roadmap.md',savedHash:'123456789abc'}]},
+  {id:'work',title:'Подзадача',status:'planned'}]};
+ const props={value,t,runningSubagents:1,backgroundStages:{'0':1,work:1},goal:{phase:'complete'},onLevel:()=>{},onStageFilter:()=>{}};
+ const bar=f.api.Progress(props),body=JSON.stringify(bar);
+ assert.match(body,/Принято по сводке 1 · Подтверждено сейчас 0/);
+ assert.match(body,/Субагенты в работе · 1 · Этапов с субагентами · 2/);
+ assert.match(body,/Текущая цель завершена · Без актуальной приёмки 3 \/ 3/);
+ assert(f.find(bar,n=>n.props?.['aria-label']===t.level));
+ const table=level=>f.api.ProgressDialog({...props,kind:'details',stageLevel:level,stageFilter:'recheck'});
+ assert.match(JSON.stringify(table('global')),/roadmap.md · SHA-256 123456789abc/);
+ assert(!f.find(table('local'),n=>n.props?.['data-task-stage-row']==='1'));
+ assert.match(JSON.stringify(f.api.Progress({...props,goal:{phase:'blocked',reason:'Нет входных данных'}})),/Нет входных данных/);
+});
+
 test('pending stages allow a prefilter before the first report',()=>{
  const snapshot={...budgetSnapshot(),taskStarted:true,progress:{available:false,reason:'not-recorded'}};
  const f=fixture({snapshot}),t=f.api.labels.en;

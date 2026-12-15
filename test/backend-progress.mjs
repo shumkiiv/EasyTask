@@ -51,6 +51,9 @@ test('stores reports by task and canonical cwd, hashes evidence, and detects cha
   await writeFile(join(cwd, 'proof.md'), 'changed');
   const stale = await store.read({taskId: 'root-1', cwd});
   assert.equal(stale.stages[0].status, 'unknown'); assert.equal(stale.stages[0].reportedStatus, 'accepted');
+  assert.equal(stale.accepted,0);
+  assert.equal(stale.stages[0].reviewSources[0].path,'proof.md');
+  assert.match(stale.stages[0].reviewSources[0].savedHash,/^[a-f0-9]{12}$/);
 });
 
 test('rejects scope escape and stale concurrent revisions', async () => {
