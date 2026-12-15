@@ -1,6 +1,6 @@
 window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  const React=require('react'),h=React.createElement,{useState,useEffect,useRef}=React;
- const panelVersion='0.3.52';
+ const panelVersion='0.3.53';
  const suggestionUrl='https://github.com/shumkiiv/EasyTask/issues/new';
  const labels={
   ru:{panelPage:'Панель',planStageName:'Этап',planStageRange:'Этапы',planStageTotal:'Всего',eventNames:{completed:'Ход завершён',waiting:'Модель ждёт ответа или подтверждения',error:'Ошибка выполнения'},eventChannels:{desktop:'Баннер в Windows',sound:'Звук'},toneNames:{'two-tone':'Короткий сигнал — две ноты','three-tone':'Звонкий сигнал — три ноты',arpeggio:'Перелив — четыре ноты',triangle:'Мягкий колокольчик','low-alert':'Низкий сигнал — две ноты вниз'},previewTone:'Прослушать',previousCustomTone:'Мой звук из настроек напоминаний',briefDeliveryHint:'«Выполнить» отправит сформулированную задачу с вложениями из чата.',briefSendPlan:'Отправить на планирование',briefSubmitUnavailable:'Из этого черновика нельзя отправить поручение напрямую. Можно вставить текст для проверки.',closeNotifications:'Закрыть',notificationAutosave:'Настройки сохраняются сразу',notificationPending:'Разрешение не выдано. Если запрос не появился, разрешите уведомления для этого сайта в браузере.',notificationInsecure:'Откройте Harness по HTTPS или через локальный адрес запуска.',notificationSent:'Тест передан браузеру. Если баннера нет, проверьте центр уведомлений Windows и режим «Не беспокоить».',notificationSendFailed:'Браузер не принял тестовое уведомление. Проверьте разрешение для этого сайта.',desktopOnCompletion:'Системное уведомление',soundOnCompletion:'Звуковой сигнал',inferBrief:'Необязательные детали можно оставить пустыми. Агент сверит их с контекстом перед работой.',briefLimits:'Лимиты (необязательно)',briefMinutes:'Время активной работы, мин',briefRounds:'Автоматические ходы цели',positiveLimit:'Укажите положительное целое число или оставьте поле пустым.',briefRoles:'Модели и усилия по ролям (необязательно)',inferRoles:'Укажите только нужные роли. Остальные наследуют текущую цепочку, сохранённый выбор или доступную модель по умолчанию.',plannerRole:'Планировщик',implementerRole:'Исполнитель',testerRole:'Тестировщик',reviewerRole:'Ревьюер',panel:'EasyTask — Лёгкая задача',progress:'Готовность по этапам',accepted:'Принято',verification:'Ждёт приёмки',in_progress:'В работе',partial:'Частично',planned:'Не начато',blocked:'Заблокировано',unknown:'Нет оценки',of:'из',noProgress:'Статусы этапов пока не сохранены. Это не означает нулевую готовность.',historical:'Сохранённая историческая оценка',updated:'Обновлено',review:'Источники или оценка требуют сверки.',details:'Этапы и основания',countNote:'Один сегмент соответствует этапу. Объём этапов может различаться; счётчик не заменяет итоговую приёмку.',scope:'План',proof:'Основания',settings:'Настройки',budget:'Бюджет',budgetUnknown:'Достоверный учёт пока недоступен',remaining:'Осталось времени',timeReserve:'Запас времени',cycles:'Проходы',request:'Текущий запрос',lastRequest:'Последний запрос',paused:'На паузе',running:'Работает',loading:'Загружаю…',connection:'Нет актуального ответа сервера. Сохранённые данные не изменены.',failed:'Действие не подтверждено. Состояние перечитано.',save:'Сохранить',cancel:'Отмена',language:'Язык',auto:'Автоматически',showProgress:'Показывать готовность',showBudget:'Показывать бюджет',showTiming:'Показывать время запроса',settingsHint:'Эти настройки меняют только отображение панели.',adjust:'Изменить лимиты',hours:'Лимит времени, часы',limitCycles:'Лимит проходов',adjustHint:'Фактические ограничения и разрешения проверяет подключённый адаптер.',defer:'Добавить после текущего шага',extraHours:'Добавить времени, часы',extraCycles:'Добавить проходов',resumeAfter:'Продолжить задачу после применения',deferred:'Отложенное изменение бюджета',deferredStatus:'Статус',shortHours:'ч',shortCycles:'проходов',deferredStates:{waiting:'Ожидает',queued:'В очереди',applying:'Применяется',applied:'Применено',cancelled:'Отменено',conflict:'Конфликт',suspended:'Приостановлено',failed:'Ошибка',uncertain:'Требует сверки',waitingBoundary:'Ожидает границы шага'},confirm:'Подтвердите действие с бюджетом текущей задачи.',brief:'Сформулировать задачу',goal:'Что нужно сделать?',context:'Где и с чем работать?',done:'Готово, когда…',limits:'Разрешения и ограничения',mode:'Результат',execute:'Выполнить',plan:'Только план',insert:'Вставить в сообщение',draftHint:'Текст попадёт в черновик. Отправите его сами.',draftChanged:'Черновик изменился. Откройте форму ещё раз.',sync:'Сверить по плану',draftReady:'Сообщение подготовлено в поле ввода.',stateChanged:'Настройки изменились в другой вкладке. Перечитайте состояние.',pending:'Выполняется…',unknownTime:'неизвестно'},
@@ -232,14 +232,33 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    return changes>=3;
   };
  }
+ Object.assign(labels.ru,{filterStages:'Фильтр этапов',allStages:'Все этапы',remainingStages:'Скрыть принятые',onlyAccepted:'Только принятые',shownStages:'Показано',emptyStages:'Нет этапов с таким статусом.',resetStages:'Показать все',
+  filterHint:'Фильтр над шкалой и в «Этапах» работает одновременно. Выберите «Скрыть принятые», «Только принятые» или нужный статус. Номера этапов и итог по плану сохраняются. «Все этапы» сбрасывает отбор.'});
+ Object.assign(labels.en,{filterStages:'Filter stages',allStages:'All stages',remainingStages:'Hide accepted',onlyAccepted:'Accepted only',shownStages:'Showing',emptyStages:'No stages match this filter.',resetStages:'Show all',
+  filterHint:'Filter the bar and table together. Hide accepted stages, show only accepted ones or select a status. Stage numbers and overall totals are preserved. Select All stages to reset.'});
+ function filteredStages(props){
+  const {rows:all,statusCounts}=progressRows(props);
+  const {stageFilter='all',onStageFilter,t}=props;
+  const rows=all.filter(row=>stageFilter==='all'||(stageFilter==='remaining'?row.status!=='accepted':row.status===stageFilter));
+  const options=[['all',t.allStages,all.length],['remaining',t.remainingStages,all.length-(statusCounts.accepted??0)],
+   ...Object.keys(colors).map(status=>[status,status==='accepted'?t.onlyAccepted:t[status],statusCounts[status]??0])];
+  const control=onStageFilter?h('div',{style:{display:'flex',gap:6,alignItems:'center',marginInlineStart:'auto',maxWidth:'100%',flexWrap:'wrap'}},
+   stageFilter!=='all'?h('span',{role:'status',style:{fontSize:12}},t.shownStages+' '+rows.length+'/'+all.length):null,
+   h('select',{'aria-label':t.filterStages,title:t.filterStages,value:stageFilter,onChange:e=>onStageFilter(e.target.value),
+    style:{...button,padding:'4px 6px',maxWidth:'100%',borderColor:stageFilter==='all'?'#8885':'#5685ef',background:'light-dark(#fff,#212326)'}},
+    ...options.map(([id,label,count])=>h('option',{key:id,value:id},label+' ('+count+')')))):null;
+  const empty=h('div',{style:{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap',marginTop:8}},
+   t.emptyStages,h('button',{type:'button',style:button,onClick:()=>onStageFilter('all')},t.resetStages));
+  return {all,rows,statusCounts,control,empty};
+ }
  function ProgressDialog(props){
   const {kind,value:p,t,chain,onClose}=props;
-  const {rows,statusCounts}=progressRows(props);
+  const {all,rows,statusCounts,control,empty}=filteredStages(props);
   const legend=kind==='legend';
   const detailBody=!legend&&p?.available?h(React.Fragment,null,
    h('p',null,t.countNote),p.scopeSource?h('p',{style:{overflowWrap:'anywhere'}},t.scope+': '+p.scopeSource):null,
    p.needsReview?h('p',{role:'status',style:{padding:'7px 9px',border:'1px solid #8885',borderRadius:6}},t.review):null,
-   workBreakdown(rows,t),StageTable({rows,chain,t})):null;
+   workBreakdown(all,t),control,rows.length?StageTable({rows,chain,t}):empty):null;
   return h(Modal,{title:legend?t.stageLegend:t.details,onClose,maxWidth:legend?undefined:940},
    legend?StageStatuses({t,statusCounts}):h('section',{'data-task-stage-details':true,style:{fontSize:13}},detailBody),
    h('div',{style:{display:'flex',justifyContent:'flex-end',marginTop:14}},h('button',{type:'button',style:button,onClick:onClose},t.closeNotifications)));
@@ -373,15 +392,15 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  }
  function Progress(props){
   const {value:p,t,running=false,showPercent=true,expandedDetails=false,runningSubagents=0,unmarkedSubagents}=props;
-  const {rows,statusCounts}=progressRows(props);
+  const {all,rows,statusCounts,control,empty}=filteredStages(props);
   const counts=p?.available?
-    [rows.length>1?t.planStageRange+' 1–'+rows.length:null,
+    [all.length>1&&all.length===rows.length?t.planStageRange+' 1–'+all.length:null,
      t.planStageTotal+': '+p.total,expandedDetails?null:t.accepted+': '+(statusCounts.accepted??0)].filter(Boolean).join(' · '):null;
   const stageHeight=showPercent?(expandedDetails?24:18):8;
   return h('section',{'aria-label':t.progress,style:{marginTop:10,paddingTop:9,borderTop:'1px solid #8883'}},
-   h('div',{style:{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}},h('strong',null,t.progress),counts?h('span',null,counts):null),
+   h('div',{style:{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}},h('strong',null,t.progress),counts?h('span',null,counts):null,p?.available?control:null),
    !p?.available?h('p',{style:{fontSize:12,opacity:.75}},t.noProgress):h(React.Fragment,null,
-    h('div',{role:'list','aria-label':t.progress,style:{display:'grid',gridTemplateColumns:'repeat('+Math.max(1,Math.min(p.total,12))+',minmax(0,1fr))',gap:5,marginTop:9}},rows.map(({stage,index,active,backgroundCount,status,recorded,title,estimate})=>{
+    !rows.length?empty:h('div',{role:'list','aria-label':t.progress,style:{display:'grid',gridTemplateColumns:'repeat('+Math.max(1,Math.min(rows.length,12))+',minmax(0,1fr))',gap:5,marginTop:9}},rows.map(({stage,index,active,backgroundCount,status,recorded,title,estimate})=>{
      const {text:percentage,label:amount}=stagePercentage(status,estimate,t);
      const live=active||backgroundCount>0;
      const activeDash=live&&percentage==='—';
@@ -395,7 +414,9 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
         fontSize:activeDash?13:'clamp(9px, 1.2vw, 11px)',fontWeight:750,whiteSpace:'nowrap'}},percentage):null),
       h('div',{style:{fontSize:11,fontWeight:live?750:500,textAlign:'center',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',marginTop:4}},h('span',{'aria-hidden':true,style:{marginRight:3}},stageIcon(recorded?'planned':status,14)),index+1));
     })),
-    StageActivity({rows,t,running,runningSubagents,unmarkedSubagents,accepted:statusCounts.accepted??0,total:p.total}),
+    rows.length?StageActivity({rows,t,running:running&&rows.length===all.length,
+     runningSubagents:rows.length===all.length?runningSubagents:0,unmarkedSubagents:rows.length===all.length?unmarkedSubagents:0,
+     accepted:statusCounts.accepted??0,total:p.total}):null,
     props.setupWarning?h('p',{role:'status',style:{margin:'6px 0',fontSize:12}},t===labels.ru?
      'Три обновления стенда без изменений в сводке функций. Сверьте, какую проверку продукта это разблокирует.':
      'Three test setup updates with no change in reported features. Check which product test this enables.'):null,
@@ -440,6 +461,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
     ...[[t.guardLabel,t.guardHint],[t.objectiveResearch,t.objectiveResearchHint],[t.simpleReplies,t.simpleRepliesHint]].map(([label,hint])=>
      h('div',{key:label},h('strong',null,label),h('div',{style:{opacity:.84,marginTop:3}},hint)))),true),
    section(t.progress,t.helpProgress,h('div',null,
+    h('p',{style:{lineHeight:1.55}},t.filterHint),
     h('div',{style:{display:'flex',gap:5,marginTop:10}},...['accepted','in_progress','planned'].map((status,i)=>
      h('div',{key:status,style:{flex:1,textAlign:'center',fontSize:12}},
       h('div',{style:{background:stagePaint(status),color:i===2?'#243145':'white',padding:4,borderRadius:6}},['100%','≈42%','0%'][i]),t[status]))),
@@ -1366,7 +1388,11 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    return()=>controller.abort();
   },[sessionId,hasProgress]);
   const runningSubagents=fresh?data.runningSubagents:0;
-  const progressProps={value:data?.progress,t,setupWarning:data?.setupWarning,showPercent:prefs.showPercent!==false,running:timing?.running===true,activeStageIds:fresh?data.activeStages:undefined,activeStageEstimates:fresh?data.activeStageEstimates:undefined,backgroundStages:fresh?data.backgroundStages:undefined,runningSubagents,unmarkedSubagents:fresh?data.unmarkedSubagents:undefined,chain:stageChain?.sessionId===sessionId?stageChain?.value:null};
+  const [filterChoice,setFilterChoice]=useState(null);
+  const scope=data?.progress?.scopeSource;
+  const stageFilter=filterChoice?.sessionId===sessionId&&filterChoice?.scope===scope?filterChoice?.value??'all':'all';
+  const onStageFilter=value=>setFilterChoice({sessionId,scope,value});
+  const progressProps={value:data?.progress,t,stageFilter,onStageFilter,setupWarning:data?.setupWarning,showPercent:prefs.showPercent!==false,running:timing?.running===true,activeStageIds:fresh?data.activeStages:undefined,activeStageEstimates:fresh?data.activeStageEstimates:undefined,backgroundStages:fresh?data.backgroundStages:undefined,runningSubagents,unmarkedSubagents:fresh?data.unmarkedSubagents:undefined,chain:stageChain?.sessionId===sessionId?stageChain?.value:null};
   const readinessView=hasProgress?(mode==='compact'?h('details',{className:'task-panel-readiness'},h('summary',{style:{cursor:'pointer'}},t.progress),h(Progress,progressProps)):h('div',{className:'task-panel-readiness'},h(Progress,{...progressProps,expandedDetails:mode==='detailed'}))):null;
   const requestTime=timing?.elapsedSeconds==null?null:timing.elapsedSeconds+(timing.running?age/1000:0);
   const elapsed=prefs.showTiming&&b?.disabledReason==='unbound'&&requestTime!==null?h('span',null,(timing.running?t.request:t.lastRequest)+' · '+duration(requestTime)):null;

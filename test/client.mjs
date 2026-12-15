@@ -320,6 +320,35 @@ test('detailed layout keeps the stage bar below the timer across the full width'
  assert(!f.find(balanced,x=>x.props?.['data-task-stage-summary']));
 });
 
+test('stage filter is shared by the toolbar and the table and preserves plan numbers',()=>{
+ const snapshot=budgetSnapshot();
+ snapshot.progress={available:true,scopeSource:'PLAN.md',total:3,accepted:1,stages:[
+  {id:'a',title:'First',status:'accepted'},{id:'b',title:'Second',status:'blocked'},{id:'c',title:'Third',status:'planned'}]};
+ const f=fixture({snapshot}),t=f.api.labels.en;
+ const bar=()=>f.api.Progress(f.find(f.render(),n=>n.type===f.api.Progress).props);
+ const select=view=>f.find(view,n=>n.type==='select'&&n.props['aria-label']===t.filterStages);
+ const choose=(view,value)=>select(view).props.onChange({target:{value}});
+ const row=(view,id)=>f.find(view,n=>n.props?.['data-task-stage-row']===id);
+ choose(bar(),'remaining');
+ assert.equal(select(bar()).props.value,'remaining');
+ assert(!f.find(bar(),n=>n.props?.role==='listitem'&&n.props.key==='a'));
+ assert(f.find(bar(),n=>n.props?.role==='listitem'&&n.props.title.includes('Stage 3. Third')));
+ f.find(f.render(),n=>n.props?.['data-task-action']==='stages').props.onClick();
+ const table=()=>f.api.ProgressDialog(f.find(f.render(),n=>n.type===f.api.ProgressDialog).props);
+ assert.equal(select(table()).props.value,'remaining');
+ assert(!row(table(),'a')&&row(table(),'b')&&row(table(),'c'));
+ choose(table(),'accepted');
+ assert(row(table(),'a')&&!row(table(),'b'));
+ assert.equal(select(bar()).props.value,'accepted');
+ choose(table(),'blocked');
+ assert(row(table(),'b')&&!row(table(),'c'));
+ choose(table(),'verification');
+ assert(!row(table(),'a'));
+ f.find(table(),n=>n.type==='button'&&n.children.includes(t.resetStages)).props.onClick();
+ assert.equal(select(bar()).props.value,'all');
+ assert.equal(snapshot.progress.stages.length,3);
+});
+
 test('legend uses seven distinct scalable symbols in 24 pixel tiles',()=>{
  const f=fixture(),t=f.api.labels.ru;
  const legend=f.api.ProgressDialog({kind:'legend',t,value:{available:true,stages:[]}});
