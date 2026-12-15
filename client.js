@@ -1,6 +1,6 @@
 window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  const React=require('react'),h=React.createElement,{useState,useEffect,useRef}=React;
- const panelVersion='0.3.60';
+ const panelVersion='0.3.61';
  const suggestionUrl='https://github.com/shumkiiv/EasyTask/issues/new';
  const labels={
   ru:{panelPage:'Панель',planStageName:'Этап',planStageRange:'Этапы',planStageTotal:'Всего',eventNames:{completed:'Ход завершён',waiting:'Модель ждёт ответа или подтверждения',error:'Ошибка выполнения'},eventChannels:{desktop:'На рабочем столе',sound:'Звук'},toneNames:{'two-tone':'Короткий сигнал — две ноты','three-tone':'Звонкий сигнал — три ноты',arpeggio:'Перелив — четыре ноты',triangle:'Мягкий колокольчик','low-alert':'Низкий сигнал — две ноты вниз'},previewTone:'Прослушать',previousCustomTone:'Мой звук из настроек напоминаний',briefDeliveryHint:'«Выполнить» отправит сформулированную задачу с вложениями из чата.',briefSendPlan:'Отправить на планирование',briefSubmitUnavailable:'Из этого черновика нельзя отправить поручение напрямую. Можно вставить текст для проверки.',closeNotifications:'Закрыть',notificationAutosave:'Настройки сохраняются сразу',notificationPending:'Разрешение не выдано. Если запрос не появился, разрешите уведомления для этого сайта в браузере.',notificationInsecure:'Откройте Harness по HTTPS или через локальный адрес запуска.',notificationSent:'Тест передан браузеру. Если баннера нет, проверьте центр уведомлений Windows и режим «Не беспокоить».',notificationSendFailed:'Браузер не принял тестовое уведомление. Проверьте разрешение для этого сайта.',desktopOnCompletion:'Системное уведомление',soundOnCompletion:'Звуковой сигнал',inferBrief:'Необязательные детали можно оставить пустыми. Агент сверит их с контекстом перед работой.',briefLimits:'Лимиты (необязательно)',briefMinutes:'Время активной работы, мин',briefRounds:'Автоматические ходы цели',positiveLimit:'Укажите положительное целое число или оставьте поле пустым.',briefRoles:'Модели и усилия по ролям (необязательно)',inferRoles:'Укажите только нужные роли. Остальные наследуют текущую цепочку, сохранённый выбор или доступную модель по умолчанию.',plannerRole:'Планировщик',implementerRole:'Исполнитель',testerRole:'Тестировщик',reviewerRole:'Ревьюер',panel:'EasyTask — Лёгкая задача',progress:'Готовность по этапам',accepted:'Принято',verification:'Ждёт приёмки',in_progress:'В работе',partial:'Частично',planned:'Не начато',blocked:'Заблокировано',unknown:'Нет оценки',of:'из',noProgress:'Статусы этапов пока не сохранены. Это не означает нулевую готовность.',historical:'Сохранённая историческая оценка',updated:'Обновлено',review:'Источники или оценка требуют сверки.',details:'Этапы и основания',countNote:'Один сегмент соответствует этапу. Объём этапов может различаться; счётчик не заменяет итоговую приёмку.',scope:'План',proof:'Основания',settings:'Настройки',budget:'Бюджет',budgetUnknown:'Достоверный учёт пока недоступен',remaining:'Осталось времени',timeReserve:'Запас времени',cycles:'Проходы',request:'Текущий запрос',lastRequest:'Последний запрос',paused:'На паузе',running:'Работает',loading:'Загружаю…',connection:'Нет актуального ответа сервера. Сохранённые данные не изменены.',failed:'Действие не подтверждено. Состояние перечитано.',save:'Сохранить',cancel:'Отмена',language:'Язык',auto:'Автоматически',showProgress:'Показывать готовность',showBudget:'Показывать бюджет',showTiming:'Показывать время запроса',settingsHint:'Эти настройки меняют только отображение панели.',adjust:'Изменить лимиты',hours:'Лимит времени, часы',limitCycles:'Лимит проходов',adjustHint:'Фактические ограничения и разрешения проверяет подключённый адаптер.',defer:'Добавить после текущего шага',extraHours:'Добавить времени, часы',extraCycles:'Добавить проходов',resumeAfter:'Продолжить задачу после применения',deferred:'Отложенное изменение бюджета',deferredStatus:'Статус',shortHours:'ч',shortCycles:'проходов',deferredStates:{waiting:'Ожидает',queued:'В очереди',applying:'Применяется',applied:'Применено',cancelled:'Отменено',conflict:'Конфликт',suspended:'Приостановлено',failed:'Ошибка',uncertain:'Требует сверки',waitingBoundary:'Ожидает границы шага'},confirm:'Подтвердите действие с бюджетом текущей задачи.',brief:'Сформулировать задачу',goal:'Что нужно сделать?',context:'Где и с чем работать?',done:'Готово, когда…',limits:'Разрешения и ограничения',mode:'Результат',execute:'Выполнить',plan:'Только план',insert:'Вставить в сообщение',draftHint:'Текст попадёт в черновик. Отправите его сами.',draftChanged:'Черновик изменился. Откройте форму ещё раз.',sync:'Сверить по плану',draftReady:'Сообщение подготовлено в поле ввода.',stateChanged:'Настройки изменились в другой вкладке. Перечитайте состояние.',pending:'Выполняется…',unknownTime:'неизвестно'},
@@ -297,11 +297,11 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  Object.assign(labels.ru,{filterStages:'Фильтр этапов',allStages:'Все этапы',remainingStages:'Скрыть принятые',onlyAccepted:'Только принятые',shownStages:'Показано',emptyStages:'Нет этапов с таким статусом.',resetStages:'Показать все',
   pendingStages:'Этапы ещё не записаны. Когда агент сохранит план в EasyTask, таблица обновится автоматически. Фильтр можно выбрать заранее.',
   badStages:'Не удалось прочитать сводку. Попросите агента проверить файл плана и пути к подтверждающим материалам.',requestStages:'Подготовить запрос в чате',
-  filterHint:'После начала задачи откройте «Этапы». Если таблицы ещё нет, подготовьте запрос и отправьте его из чата. На панели фильтр появится вместе со шкалой. Когда подзадача в работе, на шкале виден её основной этап, даже если подзадачи скрыты. Под шкалой указана связь. В режиме «Все уровни» общий план и подзадачи разделены на две шкалы. Счётчик каждого блока учитывает все его пункты, даже если часть скрыта фильтром. «Нужна сверка» покажет пункты с изменившимися основаниями. Прежняя приёмка видна в таблице, актуальная проверяется отдельно. Он связан с фильтром в «Этапах». Выберите «Скрыть принятые», «Только принятые» или нужный статус. Номера этапов и итог по плану сохраняются. «Все этапы» сбрасывает отбор.'});
+  filterHint:'После начала задачи откройте «Этапы». Если таблицы ещё нет, подготовьте запрос и отправьте его из чата. На панели фильтр появится вместе со шкалой. Когда подзадача в работе, на шкале виден её основной этап, даже если подзадачи скрыты. Под шкалой указана связь. В режиме «Все уровни» общий план и подзадачи разделены на две шкалы. Счётчик каждого блока учитывает все его пункты, даже если часть скрыта фильтром. «Нужна сверка» покажет пункты с изменившимися основаниями. Прежняя приёмка видна в таблице, актуальная проверяется отдельно. Он связан с фильтром в «Этапах». Выберите «Скрыть принятые», «Только принятые» или нужный статус. Номера этапов и итог по плану сохраняются. Оба фильтра запоминаются в этом браузере для каждого чата и плана. Для полного сброса выберите «Все уровни» и «Все этапы».'});
  Object.assign(labels.en,{filterStages:'Filter stages',allStages:'All stages',remainingStages:'Hide accepted',onlyAccepted:'Accepted only',shownStages:'Showing',emptyStages:'No stages match this filter.',resetStages:'Show all',
   pendingStages:'No stages saved yet. The table will update when the agent reports the plan. You can select a filter now.',
   badStages:'Cannot read the report. Ask the agent to check the plan and evidence paths.',requestStages:'Prepare a chat request',
-  filterHint:'Open Stages after starting a task. If the table is missing, prepare and send a request in chat. Active subtasks identify their visible parent even when subtasks are hidden. All levels separates the overall plan and subtasks into two bars. Each count covers the full group, including filtered items. Review needed shows stale evidence and the table keeps the last reported status. The panel filter appears with the stage bar and also filters the table. Hide accepted stages, show only accepted ones or select a status. Stage numbers and overall totals are preserved. Select All stages to reset.'});
+  filterHint:'Open Stages after starting a task. If the table is missing, prepare and send a request in chat. Active subtasks identify their visible parent even when subtasks are hidden. All levels separates the overall plan and subtasks into two bars. Each count covers the full group, including filtered items. Review needed shows stale evidence and the table keeps the last reported status. The panel filter appears with the stage bar and also filters the table. Hide accepted stages, show only accepted ones or select a status. Stage numbers and overall totals are preserved. Both filters are remembered in this browser for each chat and plan. Select All levels and All stages to reset.'});
  function observePlanDelta(){
   let baseline;
   return report=>{
@@ -333,6 +333,32 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   if(message)parts.push(message+(incomplete?' · '+t.remainingCount+' '+incomplete+' / '+all.length:''));
   return parts.length?h('div',{'data-task-context':true,style:{display:'grid',gap:4,fontSize:12,marginBlock:6,overflowWrap:'anywhere'}},
     ...parts.map((part,index)=>h('div',{key:index},part))):null;
+ }
+ function stageFilterKey(sessionId,scope){
+  if(!sessionId)return null;
+  // Do not store chat titles, paths or plan content in browser preferences.
+  const source=JSON.stringify([sessionId,scope??null]);
+  let a=2166136261,b=5381;
+  for(let i=0;i<source.length;i++){
+   a=Math.imul(a^source.charCodeAt(i),16777619);
+   b=Math.imul(b,33)^source.charCodeAt(i);
+  }
+  return 'easytask.filters.v1.'+(a>>>0).toString(36)+'.'+(b>>>0).toString(36);
+ }
+ function readStageFilter(key){
+  if(!key)return null;
+  try{
+   const saved=JSON.parse(window.localStorage.getItem(key));
+   if(!['global','local','all'].includes(saved?.level)||!['all','remaining','recheck',...Object.keys(colors)].includes(saved?.value))return null;
+   return saved;
+  }catch{return null;}
+ }
+ function storeStageFilter(key,level,value){
+  if(!key)return;
+  try{
+   if(level==='all'&&value==='all')window.localStorage.removeItem(key);
+   else window.localStorage.setItem(key,JSON.stringify({level,value}));
+  }catch{/* The selection still works in memory when browser storage is disabled. */}
  }
  function filteredStages(props){
   const {rows:all,statusCounts,explicit}=progressRows(props);
@@ -370,7 +396,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
     style:{...button,padding:'4px 6px',maxWidth:'100%',borderColor:stageFilter==='all'?'#8885':'#5685ef',background:'light-dark(#fff,#212326)'}},
     ...options.map(([id,label,count])=>h('option',{key:id,value:id},all.length?label+' ('+count+')':id==='all'?t.filterStages:label)))):null;
   const empty=h('div',{style:{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap',marginTop:8}},
-   t.emptyStages,h('button',{type:'button',style:button,onClick:()=>{props.onLevel?.('all');onStageFilter('all');}},t.resetStages));
+   t.emptyStages,h('button',{type:'button',style:button,onClick:()=>{if(props.onResetFilters)props.onResetFilters();else{props.onLevel?.('all');onStageFilter('all');}}},t.resetStages));
   return {all,rows,groups,statusCounts,control,empty};
  }
  function ProgressDialog(props){
@@ -1558,16 +1584,27 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   },[sessionId,hasProgress]);
   const runningSubagents=fresh?data.runningSubagents:0;
   const [filterChoice,setFilterChoice]=useState(null);
-  const scope=data?.progress?.scopeSource;
-  const pendingFilter=filterChoice?.sessionId===sessionId&&filterChoice?.scope==null;
+  const scope=fresh?data?.progress?.scopeSource:undefined;
+  const filterKey=stageFilterKey(sessionId,scope);
+  const pendingKey=stageFilterKey(sessionId,null);
+  const pendingFilter=!!scope&&filterChoice?.key===pendingKey;
+  const selectedFilter=filterChoice?.key===filterKey||pendingFilter?filterChoice:
+   readStageFilter(filterKey)??(scope?readStageFilter(pendingKey):null);
+  const stageFilter=selectedFilter?.value??'all',stageLevel=selectedFilter?.level??'all';
+  const saveFilter=(level,value)=>{
+   storeStageFilter(filterKey,level,value);
+   setFilterChoice({key:filterKey,level,value});
+  };
   useEffect(()=>{
-   if(pendingFilter&&scope)setFilterChoice(previous=>previous?.sessionId===sessionId&&previous.scope==null?{...previous,scope}:previous);
-  },[pendingFilter,scope,sessionId]);
-  const stageFilter=filterChoice?.sessionId===sessionId&&(pendingFilter||filterChoice?.scope===scope)?filterChoice?.value??'all':'all';
-  const stageLevel=filterChoice?.sessionId===sessionId&&filterChoice?.scope===scope?filterChoice?.level??'all':'all';
-  const onLevel=level=>setFilterChoice({sessionId,scope,level,value:stageFilter});
-  const onStageFilter=value=>setFilterChoice(old=>({sessionId,scope,value,level:old?.sessionId===sessionId&&old.scope===scope?old.level:'all'}));
-  const progressProps={value:data?.progress,t,goal:data?.goal,delta:data?.delta,stageLevel,onLevel,stageFilter,onStageFilter,setupWarning:data?.setupWarning,showPercent:prefs.showPercent!==false,running:timing?.running===true,activeStageIds:fresh?data.activeStages:undefined,activeStageEstimates:fresh?data.activeStageEstimates:undefined,backgroundStages:fresh?data.backgroundStages:undefined,runningSubagents,unmarkedSubagents:fresh?data.unmarkedSubagents:undefined,chain:stageChain?.sessionId===sessionId?stageChain?.value:null};
+   if(!scope||!filterKey)return;
+   const pending=readStageFilter(pendingKey);
+   if(pendingFilter||pending&&!readStageFilter(filterKey))saveFilter(stageLevel,stageFilter);
+   if(pending)storeStageFilter(pendingKey,'all','all');
+  },[filterKey,pendingKey,pendingFilter]);
+  const onLevel=level=>saveFilter(level,stageFilter);
+  const onStageFilter=value=>saveFilter(stageLevel,value);
+  const onResetFilters=()=>saveFilter('all','all');
+  const progressProps={value:data?.progress,t,goal:data?.goal,delta:data?.delta,stageLevel,onLevel,stageFilter,onStageFilter,onResetFilters,setupWarning:data?.setupWarning,showPercent:prefs.showPercent!==false,running:timing?.running===true,activeStageIds:fresh?data.activeStages:undefined,activeStageEstimates:fresh?data.activeStageEstimates:undefined,backgroundStages:fresh?data.backgroundStages:undefined,runningSubagents,unmarkedSubagents:fresh?data.unmarkedSubagents:undefined,chain:stageChain?.sessionId===sessionId?stageChain?.value:null};
   const readinessView=hasProgress?(mode==='compact'?h('details',{className:'task-panel-readiness'},h('summary',{style:{cursor:'pointer'}},t.progress),h(Progress,progressProps)):h('div',{className:'task-panel-readiness'},h(Progress,{...progressProps,expandedDetails:mode==='detailed'}))):null;
   const requestTime=timing?.elapsedSeconds==null?null:timing.elapsedSeconds+(timing.running?age/1000:0);
   const elapsed=prefs.showTiming&&b?.disabledReason==='unbound'&&requestTime!==null?h('span',null,(timing.running?t.request:t.lastRequest)+' · '+duration(requestTime)):null;

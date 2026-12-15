@@ -425,6 +425,32 @@ test('all levels groups both surfaces, retaining source numbers and full filtere
  assert.equal(collect(f.api.Progress(props),'role').filter(r=>r==='list').length,2);
 });
 
+test('both filters survive reopening by chat and plan and reset together on empty results',()=>{
+ const storage=new Map();
+ const browserFeatures={localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,v)=>storage.set(key,v),removeItem:key=>storage.delete(key)}};
+ const open=(sessionId='s1',scopeSource='work/private.md')=>{
+  const snapshot={...budgetSnapshot(),sessionId,progress:{available:true,scopeSource,total:2,accepted:1,stages:[
+   {id:'0',title:'Этап 0. Основа',status:'partial'},{id:'a',title:'Проверка',status:'accepted'}]}};
+  const f=fixture({snapshot,browserFeatures});
+  const props=()=>f.find(f.render({sessionId}),n=>n.type===f.api.Progress).props;
+  return {props,f};
+ };
+ const {props}=open();
+ props().onLevel('global');
+ props().onStageFilter('remaining');
+ assert.equal(open().props().stageLevel,'global');
+ assert.equal(open().props().stageFilter,'remaining');
+ assert.equal(open('s2').props().stageLevel,'all');
+ assert.equal(open('s1','another.md').props().stageFilter,'all');
+ assert(!JSON.stringify([...storage]).includes('private.md'));
+ const resumed=open();
+ resumed.props().onStageFilter('blocked');
+ const view=resumed.f.api.Progress(resumed.props());
+ resumed.f.find(view,n=>n.type==='button'&&n.children.includes(resumed.f.api.labels.en.resetStages)).props.onClick();
+ assert.equal(open().props().stageFilter,'all');
+ assert.equal(open().props().stageLevel,'all');
+ assert.equal(storage.size,0);
+});
 test('pending stages allow a prefilter before the first report',()=>{
  const snapshot={...budgetSnapshot(),taskStarted:true,progress:{available:false,reason:'not-recorded'}};
  const f=fixture({snapshot}),t=f.api.labels.en;
