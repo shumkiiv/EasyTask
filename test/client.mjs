@@ -372,6 +372,20 @@ test('mixed plan separates levels, preserves prior acceptance and counts one age
  assert.match(JSON.stringify(f.api.Progress({...props,goal:{phase:'blocked',reason:'Нет входных данных'}})),/Нет входных данных/);
 });
 
+test('agent badges count a worker once on a parent even when two linked children are hidden',()=>{
+ const f=fixture(),t=f.api.labels.ru;
+ const value={available:true,basis:'current',total:3,stages:[
+  {id:'p',title:'Parent',status:'partial'},
+  {id:'a',title:'Child A',status:'in_progress',parentStageId:'p'},
+  {id:'b',title:'Child B',status:'in_progress',parentStageId:'p'}]};
+ const props={value,t,runningSubagents:2,backgroundStages:{a:2,b:1},backgroundAssignments:[['a','b'],['a']]};
+ const badge=(view,key)=>f.find(f.find(view,n=>n.props?.key===key&&n.props?.role==='listitem'),n=>n.props?.['data-task-agent-count'])?.props['data-task-agent-count'];
+ const both=f.api.Progress(props);
+ assert.equal(badge(both,'a'),2);
+ assert.equal(badge(both,'b'),1);
+ assert.equal(badge(f.api.Progress({...props,stageLevel:'global'}),'p'),2);
+ assert(!badge(f.api.Progress({value,t,runningSubagents:1}),'p'));
+});
 test('the visible overall stage keeps linked activity when subtasks are filtered out',()=>{
  const f=fixture(),t=f.api.labels.ru;
  const stages=[

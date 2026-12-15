@@ -143,12 +143,19 @@ export function createTaskPanel(ctx, config = {}) {
   function observeAssignment(session,event) {
     if (session?.header?.origin !== 'subagent') return;
     if (event.type === 'turn/end') { assignments.delete(session); return; }
-    if (event.type !== 'user/message' || event.data?.source?.kind !== 'user') return;
+    if (event.type !== 'user/message') return;
+    const source=event.data?.source;
+    const relay=source?.kind==='agent-message' && source.form==='relay' &&
+      source.senderSessionId===session.header.parentSession;
+    if (source?.kind!=='user' && !relay) return;
     const turn = turnFor(session);
     assignments.delete(session);
     if (!Number.isSafeInteger(turn)) return;
     const content = event.data.content;
-    const first = Array.isArray(content) ? content.find(block=>block?.type==='text')?.text : content;
+    // Harness prepends a separate sender attribution block to follow-up work.
+    const blocks=Array.isArray(content)?content.filter(block=>block?.type==='text'):[];
+    const prefix=relay&&/^Agent .+ sent a message: *$/u.test(blocks[0]?.text??'');
+    const first = Array.isArray(content) ? blocks[prefix?1:0]?.text : content;
     if (typeof first !== 'string') return;
     const marker = /^\s*\[stages?:([^\]]{1,2700})\]/iu.exec(first);
     const ids = marker?.[1].split(',').map(id=>id.trim());
@@ -185,7 +192,7 @@ export function createTaskPanel(ctx, config = {}) {
       const count = runningMarks.filter(ids => ids.includes(stage.id)).length;
       return count ? [[stage.id, count]] : [];
     }) : []);
-    return {runningSubagents:runningMarks.length, unmarkedSubagents:runningMarks.filter(ids => !ids.length).length, backgroundStages};
+    return {runningSubagents:runningMarks.length, unmarkedSubagents:runningMarks.filter(ids => !ids.length).length, backgroundAssignments:runningMarks.filter(ids=>ids.length), backgroundStages};
   }
   async function snapshot(sessionId) {
     const rootId = rootOf(ctx, sessionId), root = sessionOf(ctx, rootId);
@@ -317,7 +324,7 @@ export async function apply(ctx, config = {}) {
   ctx.effect?.(() => ctx.systemPrompt.section({
     name: 'task-panel-progress',
     order: 10360,
-    text: 'Если ты субагент, прочитай get_task_progress и вызови mark_task_stage для подтверждённого этапа своего поручения. Смена этапа в подзадаче обновляет только эту отметку. Общую сводку и приёмку ведёт ведущий. Если ты ведущий и знаешь ID из get_task_progress, начни текст поручения субагенту с [stage:ID] или [stages:ID1,ID2] для автоматической привязки. Не подставляй порядковые номера вместо ID. При записи подзадачи укажи parentStageId — точный ID её основного этапа из этой же сводки, если связь подтверждена. Не угадывай его. В смешанном плане помечай общие этапы в начале note меткой [Глобальный], подзадачи — [Задача]. Существующие метки [Функция] и [Стенд] сохраняй. В каждом рабочем запросе по согласованному плану сначала прочитай get_task_progress и сверь следующий шаг с планом. До начала работы вызови mark_task_stage с подтверждёнными ID текущих этапов. Когда меняешь план или переходишь к другому пункту, сначала отметь новый пункт, даже если его статус «Ждёт приёмки» и ты сейчас проводишь ревью. Поле stageEstimates необязательно: передай [{stageId, percent}] (целое 0–99) только если можешь объяснить оценку по выполненным проверяемым подпунктам. Иначе оставь только ID. В ходе работы и перед ответом при изменении статусов или оснований вызови report_task_progress с точной ревизией и полным списком этапов; сохрани остальные статусы и укажи evidence для каждого этапа ([] при отсутствии). После записи отметь этап заново, если работа продолжается. В report_task_progress передавай estimatePercent (0–99) для этапа, только если можешь объяснить оценку по проверяемым подпунктам. Приёмку подтверждай по её критериям. Для обычного вопроса без работы по плану пропусти эти действия. Не меняй план без согласования, не меняй бюджет и не запускай проверки только ради панели.',
+    text: 'Если ты субагент, прочитай get_task_progress и вызови mark_task_stage для подтверждённого этапа своего поручения. Смена этапа в подзадаче обновляет только эту отметку. Общую сводку и приёмку ведёт ведущий. Если ты ведущий и знаешь ID из get_task_progress, начинай каждое поручение субагенту, в том числе повторное, с [stage:ID] или [stages:ID1,ID2] для автоматической привязки. Не подставляй порядковые номера вместо ID. При записи подзадачи укажи parentStageId — точный ID её основного этапа из этой же сводки, если связь подтверждена. Не угадывай его. В смешанном плане помечай общие этапы в начале note меткой [Глобальный], подзадачи — [Задача]. Существующие метки [Функция] и [Стенд] сохраняй. В каждом рабочем запросе по согласованному плану сначала прочитай get_task_progress и сверь следующий шаг с планом. До начала работы вызови mark_task_stage с подтверждёнными ID текущих этапов. Когда меняешь план или переходишь к другому пункту, сначала отметь новый пункт, даже если его статус «Ждёт приёмки» и ты сейчас проводишь ревью. Поле stageEstimates необязательно: передай [{stageId, percent}] (целое 0–99) только если можешь объяснить оценку по выполненным проверяемым подпунктам. Иначе оставь только ID. В ходе работы и перед ответом при изменении статусов или оснований вызови report_task_progress с точной ревизией и полным списком этапов; сохрани остальные статусы и укажи evidence для каждого этапа ([] при отсутствии). После записи отметь этап заново, если работа продолжается. В report_task_progress передавай estimatePercent (0–99) для этапа, только если можешь объяснить оценку по проверяемым подпунктам. Приёмку подтверждай по её критериям. Для обычного вопроса без работы по плану пропусти эти действия. Не меняй план без согласования, не меняй бюджет и не запускай проверки только ради панели.',
   }), 'task panel guidance');
   await panel.registerTools();
   registerTaskPanelRoutes(ctx, panel);

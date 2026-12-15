@@ -153,6 +153,13 @@ test('a running subagent marks its own turn without changing the root report or 
  assert.deepEqual((await panel.snapshot(root.id)).backgroundStages,{});
  assign('Do not infer stage from [stage:review] in quoted content');
  assert.deepEqual((await panel.snapshot(root.id)).backgroundStages,{});
+ const relay=senderSessionId=>panel.observeAssignment(child.session,{type:'user/message',data:{
+  source:{kind:'agent-message',form:'relay',senderSessionId},
+  content:[{type:'text',text:'Agent lead sent a message: '},{type:'text',text:'[stage:review] follow up'}]}});
+ relay('other');
+ assert.deepEqual((await panel.snapshot(root.id)).backgroundAssignments,[]);
+ relay(root.id);
+ assert.deepEqual((await panel.snapshot(root.id)).backgroundAssignments,[['review']]);
  assign('[stage:review] Test turn boundary');
  turns.set(child.id,12);
  assert.deepEqual((await panel.snapshot(root.id)).backgroundStages,{});
