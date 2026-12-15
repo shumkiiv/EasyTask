@@ -286,6 +286,31 @@ test('each stage bar shows its evidence-based percentage, fixed status percentag
  assert(!JSON.stringify(planned).includes('"–"'));
 });
 
+test('a delegated planned stage drops placeholder zero, keeps real zero and restores the idle stripe',()=>{
+ const f=fixture(),t=f.api.labels.ru;
+ const stage={id:'pair',title:'Проверить пары',status:'planned'};
+ const value={available:true,total:1,accepted:0,stages:[stage]};
+ const props={value,t,running:false,backgroundStages:{pair:1},runningSubagents:1,agentBadges:[{number:1,stageIds:['pair']}]};
+ const bar=view=>f.find(view,n=>n.props?.['data-task-stage-status']);
+ const live=bar(f.api.Progress(props));
+ assert.equal(live.props['data-task-stage-status'],'in_progress');
+ assert.equal(live.props['data-task-stage-active'],true);
+ assert.equal(live.children[0].children[0],'—');
+ assert(!live.props.style.background.includes('repeating'));
+ assert(!bar(f.api.Progress({...props,stageFilter:'planned'})));
+ assert(bar(f.api.Progress({...props,stageFilter:'in_progress'})));
+ const row=f.find(f.api.ProgressDialog({...props,kind:'details'}),n=>n.props?.['data-task-stage-row']==='pair');
+ assert.equal(row.children[2].children[0].children[0],'—');
+ stage.estimatePercent=0;
+ const actual=bar(f.api.Progress(props)).children[0];
+ assert.equal(actual.children[0],'≈0%');
+ assert.equal(actual.props.style.color,'#fff');
+ assert.equal(actual.props.style.background,undefined);
+ const idle=bar(f.api.Progress({value,t}));
+ assert.equal(idle.children[0].children[0],'0%');
+ assert(idle.props.style.background.includes('repeating'));
+ assert.equal(stage.status,'planned');
+});
 test('a working stage with no estimate has a bright dash without a badge',()=>{
  const f=fixture(),t=f.api.labels.ru;
  const value={available:true,total:1,accepted:0,stages:[{id:'one',title:'Проверка',status:'in_progress'}]};
