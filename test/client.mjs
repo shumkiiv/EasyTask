@@ -286,6 +286,26 @@ test('each stage bar shows its evidence-based percentage, fixed status percentag
  assert(!JSON.stringify(planned).includes('"–"'));
 });
 
+test('short bars stay compact across filters and focus rows show every assigned worker once',()=>{
+ const f=fixture(),t=f.api.labels.ru;
+ const stages=[{id:'p',title:'Проект',status:'partial'},{id:'child',title:'Данные',parentStageId:'p',status:'verification'},{id:'done',title:'Проверки',status:'accepted'}];
+ const props={value:{available:true,total:3,stages},t,runningSubagents:2,backgroundStages:{child:2},
+  agentBadges:[{number:1,stageIds:['child']},{number:2,stageIds:['child']}]};
+ const list=view=>f.find(view,n=>n.props?.role==='list');
+ assert.equal(list(f.api.Progress(props)).props.style.maxWidth,116);
+ assert.equal(list(f.api.Progress({...props,stageLevel:'local'})).props.style.maxWidth,237);
+ assert.equal(list(f.api.Progress({...props,stageFilter:'accepted'})).props.style.maxWidth,116);
+ for(const [stageLevel,id] of [['global','p'],['local','child']]){
+  const view=f.api.Progress({...props,stageLevel,stageFilter:'in_progress'});
+  const item=f.find(view,n=>n.props?.role==='listitem');
+  assert.match(item.props.style.gridTemplateColumns,/116px/);
+  const caption=f.find(item,n=>n.props?.['data-task-activity-stage']===id);
+  assert(caption);
+  assert(f.find(caption,n=>n.props?.['data-task-agent-slot']===1));
+  assert(f.find(caption,n=>n.props?.['data-task-agent-slot']===2));
+  assert(!f.find(view,n=>n.props?.['data-task-active-summary']));
+ }
+});
 test('a delegated planned stage drops placeholder zero, keeps real zero and restores the idle stripe',()=>{
  const f=fixture(),t=f.api.labels.ru;
  const stage={id:'pair',title:'Проверить пары',status:'planned'};
