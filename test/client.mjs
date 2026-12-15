@@ -372,6 +372,26 @@ test('mixed plan separates levels, preserves prior acceptance and counts one age
  assert.match(JSON.stringify(f.api.Progress({...props,goal:{phase:'blocked',reason:'Нет входных данных'}})),/Нет входных данных/);
 });
 
+test('all levels groups both surfaces, retaining source numbers and full filtered totals',()=>{
+ const f=fixture(),t=f.api.labels.ru;
+ const stages=[{id:'a',title:'A',status:'accepted'},{id:'0',title:'Этап 0. Решения',status:'partial'},
+  {id:'b',title:'B',status:'planned'},{id:'g',title:'Релиз',note:'[Глобальный]',status:'accepted'}];
+ const props={value:{available:true,total:4,accepted:2,stages},t,stageLevel:'all',kind:'details'};
+ const collect=(tree,key)=>{const a=[];f.find(tree,n=>{if(n.props?.[key])a.push(n.props[key]);return false;});return a;};
+ for(const draw of [f.api.Progress,f.api.ProgressDialog]){
+  const both=draw(props);
+  assert.deepEqual(collect(both,'data-stage-level'),['global','local']);
+  const filtered=draw({...props,stageFilter:'planned'});
+  assert.deepEqual(collect(filtered,'data-stage-level'),['local']);
+  assert.match(JSON.stringify(filtered),/Принято 1 \/ 2/);
+  assert.match(JSON.stringify(filtered),/Этап 3. B/);
+  assert.deepEqual(collect(draw({...props,stageLevel:'global'}),'data-stage-level'),[]);
+  assert.deepEqual(collect(draw({...props,stageFilter:'blocked'}),'data-stage-level'),[]);
+ }
+ assert.deepEqual(collect(f.api.ProgressDialog(props),'data-task-stage-row'),['0','g','a','b']);
+ assert.equal(collect(f.api.Progress(props),'role').filter(r=>r==='list').length,2);
+});
+
 test('pending stages allow a prefilter before the first report',()=>{
  const snapshot={...budgetSnapshot(),taskStarted:true,progress:{available:false,reason:'not-recorded'}};
  const f=fixture({snapshot}),t=f.api.labels.en;
