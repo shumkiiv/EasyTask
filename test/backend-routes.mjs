@@ -22,6 +22,38 @@ import {mkdtemp, mkdir, readFile, realpath, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 
+test('a continued goal recovers only the recent matching branch and clears it on a new request',async()=>{
+ const {assignmentFocus}=await import('../lib/assignment-focus.js');
+ const cwd=await realpath(await mkdtemp(join(tmpdir(),'panel-goal-branch-')));
+ await mkdir(join(cwd,'.git'));
+ const head=join(cwd,'.git','HEAD');
+ const select=name=>writeFile(head,'ref: refs/heads/'+name+'\n');
+ await select('codex/power');
+ const session={id:'root',header:{cwd,origin:'root'},seq:900};
+ const agent={id:session.id,session,status:'running'};
+ const report={available:true,basis:'current',revision:'r1',updatedAt:new Date(100).toISOString(),
+  stages:['3','7'].map(id=>({id,title:'Этап '+id+'. Проверка',status:'partial'}))};
+ const goal={id:'goal1',phase:'active'};
+ const events=[
+  {seq:12,type:'tool/call',time:200,data:{name:'chain_implement',arguments:JSON.stringify({prompt:'Задача №41 (этапы 3/7 — настройка). Проект, ветка codex/power от main, файлы apps/server и docs/plan.md'})}},
+  {seq:302,type:'turn/start'},{seq:733,type:'turn/start'},
+  {seq:736,type:'user/message',data:{source:{kind:'subagent-settled'}}},
+  {seq:850,type:'tool/call',data:{name:'edit'}}];
+ const query={listEvents:async()=>events,readEvent:async({seq,before})=>({events:events.filter(e=>e.seq>=seq-before&&e.seq<=seq)})};
+ const ctx={agents:{turnBoundaryOf:()=>({openTurnStartSeq:733})},get:()=>query};
+ const read=assignmentFocus(ctx,{});
+ const check=()=>read(agent,733,report,goal);
+ assert.deepEqual(await check(),{ids:['3','7'],task:'41',continued:true});
+ await select('codex/power-extra');
+ assert.equal(await check(),null);
+ await select('codex/power');
+ assert.equal(await read(agent,733,report,{id:'goal1',phase:'paused'}),null);
+ assert.equal(await read(agent,733,{...report,revision:'r2',updatedAt:new Date(300).toISOString()},goal),null);
+ events.push({seq:901,type:'user/message',data:{source:{kind:'user'}}});session.seq++;
+ assert.equal(await check(),null);
+ events.pop();events.push({seq:902,type:'goal/change'});session.seq++;
+ assert.equal(await read(agent,733,report,{id:'goal2',phase:'active'}),null);
+});
 test('the current assignment can explain stale progress but can never mark or accept a stage',async()=>{
  const cwd=await realpath(process.cwd());
  const stateDir=await mkdtemp(join(tmpdir(),'panel-hint-'));

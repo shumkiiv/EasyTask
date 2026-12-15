@@ -277,7 +277,7 @@ export function createTaskPanel(ctx, config = {}) {
     const hint=stagesVisible!==false&&rootTiming.running&&rootTiming.turnStartSeq===turn&&
       !active.marked&&!active.stageIds.length&&!Object.keys(background.backgroundStages).length&&
       Date.parse(ownProgress.updatedAt)<rootTiming.startedAt?
-      await readAssignment(root.agent,turn,ownProgress):null;
+      await readAssignment(root.agent,turn,ownProgress,goalState(root.agent)):null;
     const assignmentHint=hint&&turnFor(root.session)===turn?hint:null;
     return {sessionId, taskStarted, stagesVisible, assignmentHint, progress: ownProgress.available ? ownProgress : fallback ?? ownProgress, activeStages: active.stageIds, activeStageEstimates: active.stageEstimates, ...background, goal:sessionId===rootId?goalState(root.agent):undefined, activeTurn: boundary?.openTurnStartSeq ?? null, budget, requestTiming, preferences: saved.preferences, settingsRevision: saved.revision, adapters: adapters.map(({id, label}) => ({id, label})), ...(fallback ? {fallbackTaskProgress: fallback} : {})};
   }

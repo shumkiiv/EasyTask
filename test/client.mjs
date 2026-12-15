@@ -292,6 +292,10 @@ test('an unsaved task highlights only referenced plan rows and leaves counts and
  const props={value,t,running:true,assignmentHint:{ids:['3','7'],task:'41'},stageFilter:'in_progress'};
  const bar=f.api.Progress(props);
  assert.match(JSON.stringify(bar),/По поручению №41/);
+ const continued=f.api.Progress({...props,assignmentHint:{...props.assignmentHint,continued:true},stageFilter:'all'});
+ assert.match(JSON.stringify(continued),/По ветке задачи №41/);
+ assert.match(JSON.stringify(continued),/Продолжение по ветке/);
+ assert(!JSON.stringify(continued).includes('Поручение текущего хода'));
  assert(f.find(bar,n=>n.props?.['data-task-activity-stage']==='3'));
  assert(!f.find(bar,n=>n.props?.['data-task-activity-stage']==='4'));
  assert(f.find(bar,n=>n.props?.['data-task-activity-stage']==='7'));
