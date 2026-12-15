@@ -14,6 +14,15 @@ async function fixture() {
 const report = {title: 'Portable panel', scopeSource: 'plan.md', basis: 'current', expectedRevision: null,
   stages: [{id: 'build', title: 'Build', status: 'accepted', evidence: ['proof.md']}]};
 
+test('invalid-scope identifies the path field without exposing supplied values',async()=>{
+ const {cwd,store}=await fixture();
+ for(const [field,input] of [['scopeSource',{...report,scopeSource:'../private.md'}],
+  ['stages[0].evidence[0]',{...report,stages:[{...report.stages[0],evidence:['private.md:12']}]}]]){
+  await assert.rejects(store.report({taskId:'root-1',cwd,input}),e=>e.code==='invalid-scope'&&e.message.includes(field)&&!e.message.includes('private'));
+ }
+ assert.equal((await store.read({taskId:'root-1',cwd})).available,false);
+});
+
 test('stage estimates survive unchanged reports and clear on evidence changes or explicit removal', async () => {
   const {cwd, store} = await fixture();
   const edit={id:'build',title:'Build',status:'partial',note:'Three of five checks passed',evidence:['proof.md']};

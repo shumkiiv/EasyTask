@@ -320,6 +320,21 @@ test('detailed layout keeps the stage bar below the timer across the full width'
  assert(!f.find(balanced,x=>x.props?.['data-task-stage-summary']));
 });
 
+test('pending stages allow a prefilter before the first report',()=>{
+ const snapshot={...budgetSnapshot(),taskStarted:true,progress:{available:false,reason:'not-recorded'}};
+ const f=fixture({snapshot}),t=f.api.labels.en;
+ const select=view=>f.find(view,n=>n.type==='select'&&n.props['aria-label']===t.filterStages);
+ select(f.render()).props.onChange({target:{value:'remaining'}});
+ f.find(f.render(),n=>n.props?.['data-task-action']==='stages').props.onClick();
+ const table=()=>f.api.ProgressDialog(f.find(f.render(),n=>n.type===f.api.ProgressDialog).props);
+ assert.equal(select(table()).props.value,'remaining');
+ assert(f.find(table(),n=>n.props?.role==='status'&&n.children.includes(t.pendingStages)));
+ f.states[0]={...snapshot,progress:{available:true,scopeSource:'plan.md',total:2,accepted:1,stages:[
+  {id:'a',title:'First',status:'accepted'},{id:'b',title:'Second',status:'blocked'}]}};
+ assert(!f.find(table(),n=>n.props?.['data-task-stage-row']==='a'));
+ assert(f.find(table(),n=>n.props?.['data-task-stage-row']==='b'));
+});
+
 test('stage filter is shared by the toolbar and the table and preserves plan numbers',()=>{
  const snapshot=budgetSnapshot();
  snapshot.progress={available:true,scopeSource:'PLAN.md',total:3,accepted:1,stages:[
