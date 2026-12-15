@@ -372,6 +372,22 @@ test('mixed plan separates levels, preserves prior acceptance and counts one age
  assert.match(JSON.stringify(f.api.Progress({...props,goal:{phase:'blocked',reason:'Нет входных данных'}})),/Нет входных данных/);
 });
 
+test('agent colors and numbers follow workers across filtering, table, and shared parent',()=>{
+ const f=fixture(),t=f.api.labels.ru;
+ const value={available:true,basis:'current',total:3,stages:[
+  {id:'p',title:'Parent',status:'partial'},
+  {id:'a',title:'First',status:'in_progress',parentStageId:'p'},
+  {id:'b',title:'Second',status:'in_progress',parentStageId:'p'}]};
+ const props={value,t,runningSubagents:2,backgroundStages:{a:1,b:1},agentBadges:[{number:1,stageIds:['a']},{number:2,stageIds:['b']}]};
+ const badge=(view,key,num)=>f.find(f.find(view,n=>n.props?.['data-task-stage-row']===key||n.props?.role==='listitem'&&n.props.key===key),n=>n.props?.['data-task-agent-slot']===num);
+ const view=f.api.Progress(props),parent=f.api.Progress({...props,stageLevel:'global'}),table=f.api.ProgressDialog({...props,kind:'details'});
+ const color=(v,id,num)=>badge(v,id,num).props.style.background;
+ assert.notEqual(color(view,'a',1),color(view,'b',2));
+ assert.equal(color(view,'a',1),color(parent,'p',1));
+ assert.equal(color(view,'b',2),color(table,'p',2));
+ assert.equal(color(view,'b',2),color(f.api.Progress({...props,stageLevel:'local'}),'b',2));
+ assert.equal(badge(view,'a',2),null);
+});
 test('agent badges count a worker once on a parent even when two linked children are hidden',()=>{
  const f=fixture(),t=f.api.labels.ru;
  const value={available:true,basis:'current',total:3,stages:[
@@ -525,7 +541,8 @@ test('legend uses seven distinct scalable symbols in 24 pixel tiles',()=>{
  }
  assert.equal(paths.size,7);
  const agents=f.find(legend,n=>n.props?.['data-task-agent-legend']);
- assert(f.find(agents,n=>n.props?.['data-task-agent-count']===1));
+ assert(f.find(agents,n=>n.props?.['data-task-agent-slot']===1));
+ assert(f.find(agents,n=>n.props?.['data-task-agent-slot']===2));
  assert.match(JSON.stringify(agents),/учитывается один раз/);
  assert.match(JSON.stringify(agents),/По ветке/);
  assert(!f.find(f.api.ProgressDialog({kind:'details',t,value:{available:true,stages:[]}}),n=>n.props?.['data-task-agent-legend']));

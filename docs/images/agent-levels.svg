@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="366" viewBox="0 0 960 366" role="img" aria-labelledby="name desc">
+<title id="name">Одна задача, два субагента</title>
+<desc id="desc">Синий A1 сверяет цены на этапах 2 и 5. Малиновый A2 ищет дубликаты на этапах 3 и 6.</desc>
+<defs><pattern id="stripes" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#edf1f7"/><path d="M-2 2L2 -2M0 8L8 0M6 10L10 6" stroke="#c5cfde" stroke-width="3"/></pattern></defs>
+<rect x="1" y="1" width="958" height="364" rx="18" fill="#f7f9fc" stroke="#cbd5e1"/>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#19283c" font-size="16">
+<text x="28" y="37" text-anchor="start" font-size="21" font-weight="700" fill="#19283c">Готовность по этапам</text>
+<text x="930" y="36" text-anchor="end" font-size="16" font-weight="400" fill="#19283c">Все уровни     ·     Принято 2 из 7</text>
+<text x="28" y="74" text-anchor="start" font-size="17" font-weight="600" fill="#19283c">Общий план</text>
+<text x="176" y="74" text-anchor="start" font-size="15" font-weight="400" fill="#506075">Принято 1 / 3</text>
+<rect x="28.0" y="86" width="296.0" height="25" rx="5" fill="#11723f"/>
+<text x="176.0" y="104" text-anchor="middle" font-size="15" font-weight="600" fill="white">100%</text>
+<text x="176.0" y="135" text-anchor="middle" font-size="16" font-weight="600" fill="#19283c">1</text>
+<rect x="332.0" y="86" width="296.0" height="25" rx="5" fill="#1e50d0"/>
+<text x="480.0" y="104" text-anchor="middle" font-size="15" font-weight="600" fill="white">≈ 70%</text>
+<text x="449.0" y="135" text-anchor="middle" font-size="16" font-weight="600" fill="#19283c">2</text>
+<rect x="463.0" y="117" width="54" height="24" rx="11" fill="#1d4ed8"/><g transform="translate(469.0,120)" stroke="white" fill="none" stroke-width="1.5"><circle cx="7" cy="5" r="3"/><path d="M1 16Q1 10 7 10T13 16M12 2Q17 5 12 8M14 10Q18 11 18 16"/></g>
+<text x="500.0" y="134" text-anchor="middle" font-size="14" font-weight="700" fill="white">A1</text>
+<rect x="636.0" y="86" width="296.0" height="25" rx="5" fill="#1e50d0"/>
+<text x="784.0" y="104" text-anchor="middle" font-size="15" font-weight="600" fill="white">≈ 40%</text>
+<text x="753.0" y="135" text-anchor="middle" font-size="16" font-weight="600" fill="#19283c">3</text>
+<rect x="767.0" y="117" width="54" height="24" rx="11" fill="#a21caf"/><g transform="translate(773.0,120)" stroke="white" fill="none" stroke-width="1.5"><circle cx="7" cy="5" r="3"/><path d="M1 16Q1 10 7 10T13 16M12 2Q17 5 12 8M14 10Q18 11 18 16"/></g>
+<text x="804.0" y="134" text-anchor="middle" font-size="14" font-weight="700" fill="white">A2</text>
+<text x="28" y="185" text-anchor="start" font-size="17" font-weight="600" fill="#19283c">Подзадачи</text>
+<text x="176" y="185" text-anchor="start" font-size="15" font-weight="400" fill="#506075">Принято 1 / 4</text>
+<rect x="28.0" y="197" width="220.0" height="25" rx="5" fill="#11723f"/>
+<text x="138.0" y="215" text-anchor="middle" font-size="15" font-weight="600" fill="white">100%</text>
+<text x="138.0" y="246" text-anchor="middle" font-size="16" font-weight="600" fill="#19283c">4</text>
+<rect x="256.0" y="197" width="220.0" height="25" rx="5" fill="#1e50d0"/>
+<text x="366.0" y="215" text-anchor="middle" font-size="15" font-weight="600" fill="white">≈ 70%</text>
+<text x="335.0" y="246" text-anchor="middle" font-size="16" font-weight="600" fill="#19283c">5</text>
+<rect x="349.0" y="228" width="54" height="24" rx="11" fill="#1d4ed8"/><g transform="translate(355.0,231)" stroke="white" fill="none" stroke-width="1.5"><circle cx="7" cy="5" r="3"/><path d="M1 16Q1 10 7 10T13 16M12 2Q17 5 12 8M14 10Q18 11 18 16"/></g>
+<text x="386.0" y="245" text-anchor="middle" font-size="14" font-weight="700" fill="white">A1</text>
+<rect x="484.0" y="197" width="220.0" height="25" rx="5" fill="#1e50d0"/>
+<text x="594.0" y="215" text-anchor="middle" font-size="15" font-weight="600" fill="white">≈ 40%</text>
+<text x="563.0" y="246" text-anchor="middle" font-size="16" font-weight="600" fill="#19283c">6</text>
+<rect x="577.0" y="228" width="54" height="24" rx="11" fill="#a21caf"/><g transform="translate(583.0,231)" stroke="white" fill="none" stroke-width="1.5"><circle cx="7" cy="5" r="3"/><path d="M1 16Q1 10 7 10T13 16M12 2Q17 5 12 8M14 10Q18 11 18 16"/></g>
+<text x="614.0" y="245" text-anchor="middle" font-size="14" font-weight="700" fill="white">A2</text>
+<rect x="712.0" y="197" width="220.0" height="25" rx="5" fill="url(#stripes)"/>
+<text x="822.0" y="215" text-anchor="middle" font-size="15" font-weight="600" fill="#172033">0%</text>
+<text x="822.0" y="246" text-anchor="middle" font-size="16" font-weight="600" fill="#19283c">7</text>
+<path d="M28 157H932" stroke="#cbd5e1"/>
+<path d="M28 268H932" stroke="#cbd5e1"/>
+<text x="28" y="298" text-anchor="start" font-size="17" font-weight="600" fill="#19283c">Сейчас в работе</text>
+<rect x="28" y="314" width="54" height="24" rx="11" fill="#1d4ed8"/><g transform="translate(34,317)" stroke="white" fill="none" stroke-width="1.5"><circle cx="7" cy="5" r="3"/><path d="M1 16Q1 10 7 10T13 16M12 2Q17 5 12 8M14 10Q18 11 18 16"/></g>
+<text x="65" y="331" text-anchor="middle" font-size="14" font-weight="700" fill="white">A1</text>
+<text x="94" y="332" text-anchor="start" font-size="16" font-weight="400" fill="#19283c">2 → 5   Сверка цен</text>
+<rect x="480" y="314" width="54" height="24" rx="11" fill="#a21caf"/><g transform="translate(486,317)" stroke="white" fill="none" stroke-width="1.5"><circle cx="7" cy="5" r="3"/><path d="M1 16Q1 10 7 10T13 16M12 2Q17 5 12 8M14 10Q18 11 18 16"/></g>
+<text x="517" y="331" text-anchor="middle" font-size="14" font-weight="700" fill="white">A2</text>
+<text x="546" y="332" text-anchor="start" font-size="16" font-weight="400" fill="#19283c">3 → 6   Поиск дубликатов</text>
+</g></svg>

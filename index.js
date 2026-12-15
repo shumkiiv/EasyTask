@@ -207,6 +207,23 @@ export function createTaskPanel(ctx, config = {}) {
     assignments.set(session,{turn,revision:report.revision,pending});
     return pending;
   }
+  // Slots belong to live agents, not stage positions. Keep IDs on the server.
+  const agentSlots = new WeakMap();
+  function slotsFor(session,agents) {
+    const slots=agentSlots.get(session)??new Map();
+    const ids=new Set(agents.map(agent=>agent.id));
+    for(const id of slots.keys())if(!ids.has(id))slots.delete(id);
+    const used=new Set(slots.values());
+    let next=1;
+    for(const id of [...ids].sort()){
+      if(slots.has(id))continue;
+      while(used.has(next))next++;
+      slots.set(id,next);
+      used.add(next);
+    }
+    agentSlots.set(session,slots);
+    return slots;
+  }
   async function backgroundFor(rootId, root, report) {
     const subagents = (ctx.agents?.list?.() ?? []).filter(agent => {
       if (agent.status !== 'running' || agent.session?.header?.origin !== 'subagent') return false;
@@ -227,12 +244,16 @@ export function createTaskPanel(ctx, config = {}) {
       }
       return activityForTurn.stageIds;
     }));
-    const runningMarks = marks.filter((_,index) => subagents[index].status === 'running');
+    const live=subagents.filter(agent=>agent.status==='running');
+    const slots=slotsFor(root.session,live);
+    const runningMarks=marks.filter((_,index)=>subagents[index].status==='running');
+    const agentBadges=live.map((agent,index)=>({number:slots.get(agent.id),stageIds:runningMarks[index]}))
+      .sort((a,b)=>a.number-b.number);
     const backgroundStages = Object.fromEntries(report.available ? report.stages.flatMap(stage => {
       const count = runningMarks.filter(ids => ids.includes(stage.id)).length;
       return count ? [[stage.id, count]] : [];
     }) : []);
-    return {runningSubagents:runningMarks.length, unmarkedSubagents:runningMarks.filter(ids => !ids.length).length, backgroundAssignments:runningMarks.filter(ids=>ids.length), branchStages:[...branches], backgroundStages};
+    return {agentBadges,runningSubagents:runningMarks.length, unmarkedSubagents:runningMarks.filter(ids => !ids.length).length, backgroundAssignments:runningMarks.filter(ids=>ids.length), branchStages:[...branches], backgroundStages};
   }
   async function snapshot(sessionId) {
     const rootId = rootOf(ctx, sessionId), root = sessionOf(ctx, rootId);

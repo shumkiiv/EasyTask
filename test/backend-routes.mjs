@@ -170,6 +170,11 @@ test('a running subagent marks its own turn without changing the root report or 
  await panel.progress.report({taskId:other.id,cwd,input});
  const before=await panel.snapshot(root.id);
  assert.equal(before.runningSubagents,2);
+ assert.deepEqual(before.agentBadges.map(a=>a.number),[1,2]);
+ const originalList=ctx.agents.list;
+ ctx.agents.list=()=>originalList().reverse();
+ assert.deepEqual((await panel.snapshot(root.id)).agentBadges,before.agentBadges);
+ ctx.agents.list=originalList;
  const assign=text=>panel.observeAssignment(child.session,{type:'user/message',data:{source:{kind:'user'},content:[{type:'text',text}]}});
  assign('[stage:review] Check');
  assert.deepEqual((await panel.snapshot(root.id)).backgroundStages,{review:1});
@@ -202,6 +207,10 @@ test('a running subagent marks its own turn without changing the root report or 
  await mark.execute({stageIds:['review']},{agent:unrelated});
  const current=await panel.snapshot(root.id);
  assert.deepEqual(current.backgroundStages,{review:1});
+ assert.deepEqual(current.agentBadges,[{number:1,stageIds:['review']},{number:2,stageIds:[]}]);
+ child.status='idle';
+ assert.deepEqual((await panel.snapshot(root.id)).agentBadges,[{number:2,stageIds:[]}]);
+ child.status='running';
  assert.equal(current.progress.revision,before.progress.revision);
  assert.equal(current.progress.stages[0].status,'verification');
  assert.equal(current.requestTiming.running,false);
