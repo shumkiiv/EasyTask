@@ -1,10 +1,10 @@
 window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  const React=require('react'),h=React.createElement,{useState,useEffect,useRef}=React;
- const panelVersion='0.3.56';
+ const panelVersion='0.3.57';
  const suggestionUrl='https://github.com/shumkiiv/EasyTask/issues/new';
  const labels={
-  ru:{panelPage:'Панель',planStageName:'Этап',planStageRange:'Этапы',planStageTotal:'Всего',eventNames:{completed:'Ход завершён',waiting:'Модель ждёт ответа или подтверждения',error:'Ошибка выполнения'},eventChannels:{desktop:'Баннер в Windows',sound:'Звук'},toneNames:{'two-tone':'Короткий сигнал — две ноты','three-tone':'Звонкий сигнал — три ноты',arpeggio:'Перелив — четыре ноты',triangle:'Мягкий колокольчик','low-alert':'Низкий сигнал — две ноты вниз'},previewTone:'Прослушать',previousCustomTone:'Мой звук из настроек напоминаний',briefDeliveryHint:'«Выполнить» отправит сформулированную задачу с вложениями из чата.',briefSendPlan:'Отправить на планирование',briefSubmitUnavailable:'Из этого черновика нельзя отправить поручение напрямую. Можно вставить текст для проверки.',closeNotifications:'Закрыть',notificationAutosave:'Настройки сохраняются сразу',notificationPending:'Разрешение не выдано. Если запрос не появился, разрешите уведомления для этого сайта в браузере.',notificationInsecure:'Откройте Harness по HTTPS или через локальный адрес запуска.',notificationSent:'Тест передан браузеру. Если баннера нет, проверьте центр уведомлений Windows и режим «Не беспокоить».',notificationSendFailed:'Браузер не принял тестовое уведомление. Проверьте разрешение для этого сайта.',desktopOnCompletion:'Системное уведомление',soundOnCompletion:'Звуковой сигнал',inferBrief:'Необязательные детали можно оставить пустыми. Агент сверит их с контекстом перед работой.',briefLimits:'Лимиты (необязательно)',briefMinutes:'Время активной работы, мин',briefRounds:'Автоматические ходы цели',positiveLimit:'Укажите положительное целое число или оставьте поле пустым.',briefRoles:'Модели и усилия по ролям (необязательно)',inferRoles:'Укажите только нужные роли. Остальные наследуют текущую цепочку, сохранённый выбор или доступную модель по умолчанию.',plannerRole:'Планировщик',implementerRole:'Исполнитель',testerRole:'Тестировщик',reviewerRole:'Ревьюер',panel:'EasyTask — Лёгкая задача',progress:'Готовность по этапам',accepted:'Принято',verification:'Ждёт приёмки',in_progress:'В работе',partial:'Частично',planned:'Не начато',blocked:'Заблокировано',unknown:'Нет оценки',of:'из',noProgress:'Статусы этапов пока не сохранены. Это не означает нулевую готовность.',historical:'Сохранённая историческая оценка',updated:'Обновлено',review:'Источники или оценка требуют сверки.',details:'Этапы и основания',countNote:'Один сегмент соответствует этапу. Объём этапов может различаться; счётчик не заменяет итоговую приёмку.',scope:'План',proof:'Основания',settings:'Настройки',budget:'Бюджет',budgetUnknown:'Достоверный учёт пока недоступен',remaining:'Осталось времени',timeReserve:'Запас времени',cycles:'Проходы',request:'Текущий запрос',lastRequest:'Последний запрос',paused:'На паузе',running:'Работает',loading:'Загружаю…',connection:'Нет актуального ответа сервера. Сохранённые данные не изменены.',failed:'Действие не подтверждено. Состояние перечитано.',save:'Сохранить',cancel:'Отмена',language:'Язык',auto:'Автоматически',showProgress:'Показывать готовность',showBudget:'Показывать бюджет',showTiming:'Показывать время запроса',settingsHint:'Эти настройки меняют только отображение панели.',adjust:'Изменить лимиты',hours:'Лимит времени, часы',limitCycles:'Лимит проходов',adjustHint:'Фактические ограничения и разрешения проверяет подключённый адаптер.',defer:'Добавить после текущего шага',extraHours:'Добавить времени, часы',extraCycles:'Добавить проходов',resumeAfter:'Продолжить задачу после применения',deferred:'Отложенное изменение бюджета',deferredStatus:'Статус',shortHours:'ч',shortCycles:'проходов',deferredStates:{waiting:'Ожидает',queued:'В очереди',applying:'Применяется',applied:'Применено',cancelled:'Отменено',conflict:'Конфликт',suspended:'Приостановлено',failed:'Ошибка',uncertain:'Требует сверки',waitingBoundary:'Ожидает границы шага'},confirm:'Подтвердите действие с бюджетом текущей задачи.',brief:'Сформулировать задачу',goal:'Что нужно сделать?',context:'Где и с чем работать?',done:'Готово, когда…',limits:'Разрешения и ограничения',mode:'Результат',execute:'Выполнить',plan:'Только план',insert:'Вставить в сообщение',draftHint:'Текст попадёт в черновик. Отправите его сами.',draftChanged:'Черновик изменился. Откройте форму ещё раз.',sync:'Сверить по плану',draftReady:'Сообщение подготовлено в поле ввода.',stateChanged:'Настройки изменились в другой вкладке. Перечитайте состояние.',pending:'Выполняется…',unknownTime:'неизвестно'},
-  en:{panelPage:'Panel',planStageName:'Stage',planStageRange:'Stages',planStageTotal:'Total',eventNames:{completed:'Turn complete',waiting:'Waiting for an answer or approval',error:'Execution error'},eventChannels:{desktop:'Desktop banner',sound:'Sound'},toneNames:{'two-tone':'Short two-note chime','three-tone':'Bright three-note chime',arpeggio:'Four-note ripple',triangle:'Soft bell','low-alert':'Low descending alert'},previewTone:'Preview',previousCustomTone:'My custom sound from reminder settings',briefDeliveryHint:'Execute sends the prepared task with your chat attachments.',briefSendPlan:'Send for planning',briefSubmitUnavailable:'This draft cannot be submitted directly. Insert the text to review it first.',closeNotifications:'Close',notificationAutosave:'Settings save automatically',notificationPending:'Permission is pending. If no prompt appears, allow notifications for this site in your browser.',notificationInsecure:'Open Harness over HTTPS or through the local launcher address.',notificationSent:'Test sent to the browser. If no banner appears, check Windows Notification Center and Do not disturb.',notificationSendFailed:'The browser did not accept the test notification. Check site permissions.',desktopOnCompletion:'Desktop notification',soundOnCompletion:'Play a sound',inferBrief:'Leave optional details blank to infer them from context.',briefLimits:'Limits (optional)',briefMinutes:'Active work, minutes',briefRounds:'Automatic goal rounds',positiveLimit:'Enter a positive whole number or leave the field blank.',briefRoles:'Role models and effort (optional)',inferRoles:'Choose any roles. The rest inherit the current chain, saved defaults, or an available default model.',plannerRole:'Plan',implementerRole:'Implementation',testerRole:'Testing',reviewerRole:'Review',panel:'EasyTask',progress:'Stage progress',accepted:'Accepted',verification:'Awaiting acceptance',in_progress:'In progress',partial:'Partial',planned:'Not started',blocked:'Blocked',unknown:'Unassessed',of:'of',noProgress:'Stage status has not been reported. This does not mean zero progress.',historical:'Saved historical assessment',updated:'Updated',review:'The assessment or its sources need review.',details:'Stages and evidence',countNote:'One segment represents one stage. Stages may differ in size; this count is not final task acceptance.',scope:'Scope',proof:'Evidence',settings:'Settings',budget:'Budget',budgetUnknown:'Reliable accounting is not available yet',remaining:'Time remaining',timeReserve:'Time reserve',cycles:'Cycles',request:'Current request',lastRequest:'Last request',paused:'Paused',running:'Running',loading:'Loading…',connection:'No current server response. Saved data has not changed.',failed:'Action not confirmed. State was refreshed.',save:'Save',cancel:'Cancel',language:'Language',auto:'Automatic',showProgress:'Show progress',showBudget:'Show budget',showTiming:'Show request time',settingsHint:'These settings control the panel display.',adjust:'Set limits',limitsMenu:'Limits',newPeriod:'New period',add:'Add',hours:'Time limit, hours',limitCycles:'Cycle limit',adjustHint:'The connected adapter enforces actual limits and permissions.',defer:'Add after current step',extraHours:'Extra time, hours',extraCycles:'Extra cycles',resumeAfter:'Resume task after applying',deferred:'Deferred budget change',deferredStatus:'Status',shortHours:'h',shortCycles:'cycles',deferredStates:{waiting:'Waiting',queued:'Queued',applying:'Applying',applied:'Applied',cancelled:'Cancelled',conflict:'Conflict',suspended:'Suspended',failed:'Failed',uncertain:'Needs reconciliation',waitingBoundary:'Waiting for step boundary'},confirm:'Confirm this budget action for the current task.',brief:'Prepare task request',agents:'Agents',agentSetup:'Agent configuration',single:'Single route',chain:'Chain',lead:'Lead',implement:'Implementation',test:'Testing',check:'Acceptance',provider:'Provider',model:'Model',reasoning:'Reasoning',defaultEffort:'Default',saveDefault:'Save as default for future tasks',applyCurrent:'Apply to current task',lockedCurrent:'Only future defaults can be changed right now. Reopen settings in the main chat after all agents finish.',capabilityMissing:'Agent configuration is unavailable in this host.',agentLoadFailed:'Agent configuration could not be loaded.',invalidAgentChoice:'Choose an available provider and model for every route.',brief:'Prepare task request',goal:'What should be done?',context:'Where and with what?',done:'Done when…',limits:'Permissions and constraints',mode:'Result',execute:'Execute',plan:'Plan only',insert:'Insert into draft',draftHint:'Text goes into the draft. You send it yourself.',draftChanged:'The draft changed. Reopen this form.',sync:'Review plan status',draftReady:'Message prepared in the input field.',stateChanged:'Settings changed in another tab. Refresh the state.',pending:'Working…',unknownTime:'unknown'}
+  ru:{panelPage:'Панель',planStageName:'Этап',planStageRange:'Этапы',planStageTotal:'Всего',eventNames:{completed:'Ход завершён',waiting:'Модель ждёт ответа или подтверждения',error:'Ошибка выполнения'},eventChannels:{desktop:'На рабочем столе',sound:'Звук'},toneNames:{'two-tone':'Короткий сигнал — две ноты','three-tone':'Звонкий сигнал — три ноты',arpeggio:'Перелив — четыре ноты',triangle:'Мягкий колокольчик','low-alert':'Низкий сигнал — две ноты вниз'},previewTone:'Прослушать',previousCustomTone:'Мой звук из настроек напоминаний',briefDeliveryHint:'«Выполнить» отправит сформулированную задачу с вложениями из чата.',briefSendPlan:'Отправить на планирование',briefSubmitUnavailable:'Из этого черновика нельзя отправить поручение напрямую. Можно вставить текст для проверки.',closeNotifications:'Закрыть',notificationAutosave:'Настройки сохраняются сразу',notificationPending:'Разрешение не выдано. Если запрос не появился, разрешите уведомления для этого сайта в браузере.',notificationInsecure:'Откройте Harness по HTTPS или через локальный адрес запуска.',notificationSent:'Тест передан браузеру. Если баннера нет, проверьте центр уведомлений Windows и режим «Не беспокоить».',notificationSendFailed:'Браузер не принял тестовое уведомление. Проверьте разрешение для этого сайта.',desktopOnCompletion:'Системное уведомление',soundOnCompletion:'Звуковой сигнал',inferBrief:'Необязательные детали можно оставить пустыми. Агент сверит их с контекстом перед работой.',briefLimits:'Лимиты (необязательно)',briefMinutes:'Время активной работы, мин',briefRounds:'Автоматические ходы цели',positiveLimit:'Укажите положительное целое число или оставьте поле пустым.',briefRoles:'Модели и усилия по ролям (необязательно)',inferRoles:'Укажите только нужные роли. Остальные наследуют текущую цепочку, сохранённый выбор или доступную модель по умолчанию.',plannerRole:'Планировщик',implementerRole:'Исполнитель',testerRole:'Тестировщик',reviewerRole:'Ревьюер',panel:'EasyTask — Лёгкая задача',progress:'Готовность по этапам',accepted:'Принято',verification:'Ждёт приёмки',in_progress:'В работе',partial:'Частично',planned:'Не начато',blocked:'Заблокировано',unknown:'Нет оценки',of:'из',noProgress:'Статусы этапов пока не сохранены. Это не означает нулевую готовность.',historical:'Сохранённая историческая оценка',updated:'Обновлено',review:'Источники или оценка требуют сверки.',details:'Этапы и основания',countNote:'Один сегмент соответствует этапу. Объём этапов может различаться; счётчик не заменяет итоговую приёмку.',scope:'План',proof:'Основания',settings:'Настройки',budget:'Бюджет',budgetUnknown:'Достоверный учёт пока недоступен',remaining:'Осталось времени',timeReserve:'Запас времени',cycles:'Проходы',request:'Текущий запрос',lastRequest:'Последний запрос',paused:'На паузе',running:'Работает',loading:'Загружаю…',connection:'Нет актуального ответа сервера. Сохранённые данные не изменены.',failed:'Действие не подтверждено. Состояние перечитано.',save:'Сохранить',cancel:'Отмена',language:'Язык',auto:'Автоматически',showProgress:'Показывать готовность',showBudget:'Показывать бюджет',showTiming:'Показывать время запроса',settingsHint:'Эти настройки меняют только отображение панели.',adjust:'Изменить лимиты',hours:'Лимит времени, часы',limitCycles:'Лимит проходов',adjustHint:'Фактические ограничения и разрешения проверяет подключённый адаптер.',defer:'Добавить после текущего шага',extraHours:'Добавить времени, часы',extraCycles:'Добавить проходов',resumeAfter:'Продолжить задачу после применения',deferred:'Отложенное изменение бюджета',deferredStatus:'Статус',shortHours:'ч',shortCycles:'проходов',deferredStates:{waiting:'Ожидает',queued:'В очереди',applying:'Применяется',applied:'Применено',cancelled:'Отменено',conflict:'Конфликт',suspended:'Приостановлено',failed:'Ошибка',uncertain:'Требует сверки',waitingBoundary:'Ожидает границы шага'},confirm:'Подтвердите действие с бюджетом текущей задачи.',brief:'Сформулировать задачу',goal:'Что нужно сделать?',context:'Где и с чем работать?',done:'Готово, когда…',limits:'Разрешения и ограничения',mode:'Результат',execute:'Выполнить',plan:'Только план',insert:'Вставить в сообщение',draftHint:'Текст попадёт в черновик. Отправите его сами.',draftChanged:'Черновик изменился. Откройте форму ещё раз.',sync:'Сверить по плану',draftReady:'Сообщение подготовлено в поле ввода.',stateChanged:'Настройки изменились в другой вкладке. Перечитайте состояние.',pending:'Выполняется…',unknownTime:'неизвестно'},
+  en:{panelPage:'Panel',planStageName:'Stage',planStageRange:'Stages',planStageTotal:'Total',eventNames:{completed:'Turn complete',waiting:'Waiting for an answer or approval',error:'Execution error'},eventChannels:{desktop:'On the desktop',sound:'Sound'},toneNames:{'two-tone':'Short two-note chime','three-tone':'Bright three-note chime',arpeggio:'Four-note ripple',triangle:'Soft bell','low-alert':'Low descending alert'},previewTone:'Preview',previousCustomTone:'My custom sound from reminder settings',briefDeliveryHint:'Execute sends the prepared task with your chat attachments.',briefSendPlan:'Send for planning',briefSubmitUnavailable:'This draft cannot be submitted directly. Insert the text to review it first.',closeNotifications:'Close',notificationAutosave:'Settings save automatically',notificationPending:'Permission is pending. If no prompt appears, allow notifications for this site in your browser.',notificationInsecure:'Open Harness over HTTPS or through the local launcher address.',notificationSent:'Test sent to the browser. If no banner appears, check Windows Notification Center and Do not disturb.',notificationSendFailed:'The browser did not accept the test notification. Check site permissions.',desktopOnCompletion:'Desktop notification',soundOnCompletion:'Play a sound',inferBrief:'Leave optional details blank to infer them from context.',briefLimits:'Limits (optional)',briefMinutes:'Active work, minutes',briefRounds:'Automatic goal rounds',positiveLimit:'Enter a positive whole number or leave the field blank.',briefRoles:'Role models and effort (optional)',inferRoles:'Choose any roles. The rest inherit the current chain, saved defaults, or an available default model.',plannerRole:'Plan',implementerRole:'Implementation',testerRole:'Testing',reviewerRole:'Review',panel:'EasyTask',progress:'Stage progress',accepted:'Accepted',verification:'Awaiting acceptance',in_progress:'In progress',partial:'Partial',planned:'Not started',blocked:'Blocked',unknown:'Unassessed',of:'of',noProgress:'Stage status has not been reported. This does not mean zero progress.',historical:'Saved historical assessment',updated:'Updated',review:'The assessment or its sources need review.',details:'Stages and evidence',countNote:'One segment represents one stage. Stages may differ in size; this count is not final task acceptance.',scope:'Scope',proof:'Evidence',settings:'Settings',budget:'Budget',budgetUnknown:'Reliable accounting is not available yet',remaining:'Time remaining',timeReserve:'Time reserve',cycles:'Cycles',request:'Current request',lastRequest:'Last request',paused:'Paused',running:'Running',loading:'Loading…',connection:'No current server response. Saved data has not changed.',failed:'Action not confirmed. State was refreshed.',save:'Save',cancel:'Cancel',language:'Language',auto:'Automatic',showProgress:'Show progress',showBudget:'Show budget',showTiming:'Show request time',settingsHint:'These settings control the panel display.',adjust:'Set limits',limitsMenu:'Limits',newPeriod:'New period',add:'Add',hours:'Time limit, hours',limitCycles:'Cycle limit',adjustHint:'The connected adapter enforces actual limits and permissions.',defer:'Add after current step',extraHours:'Extra time, hours',extraCycles:'Extra cycles',resumeAfter:'Resume task after applying',deferred:'Deferred budget change',deferredStatus:'Status',shortHours:'h',shortCycles:'cycles',deferredStates:{waiting:'Waiting',queued:'Queued',applying:'Applying',applied:'Applied',cancelled:'Cancelled',conflict:'Conflict',suspended:'Suspended',failed:'Failed',uncertain:'Needs reconciliation',waitingBoundary:'Waiting for step boundary'},confirm:'Confirm this budget action for the current task.',brief:'Prepare task request',agents:'Agents',agentSetup:'Agent configuration',single:'Single route',chain:'Chain',lead:'Lead',implement:'Implementation',test:'Testing',check:'Acceptance',provider:'Provider',model:'Model',reasoning:'Reasoning',defaultEffort:'Default',saveDefault:'Save as default for future tasks',applyCurrent:'Apply to current task',lockedCurrent:'Only future defaults can be changed right now. Reopen settings in the main chat after all agents finish.',capabilityMissing:'Agent configuration is unavailable in this host.',agentLoadFailed:'Agent configuration could not be loaded.',invalidAgentChoice:'Choose an available provider and model for every route.',brief:'Prepare task request',goal:'What should be done?',context:'Where and with what?',done:'Done when…',limits:'Permissions and constraints',mode:'Result',execute:'Execute',plan:'Plan only',insert:'Insert into draft',draftHint:'Text goes into the draft. You send it yourself.',draftChanged:'The draft changed. Reopen this form.',sync:'Review plan status',draftReady:'Message prepared in the input field.',stateChanged:'Settings changed in another tab. Refresh the state.',pending:'Working…',unknownTime:'unknown'}
  };
  Object.assign(labels.ru,{appearance:'Внешний вид',balanced:'Сбалансированный',compact:'Компактный',detailed:'Подробный',remainingUnknown:'Остаток времени неизвестен',timeExhausted:'Лимит исчерпан',usedThisPeriod:'Использовано в этом периоде',limitUsed:'Лимит использован',accountingRunning:'Учёт идёт',accountingPaused:'Учёт на паузе',actions:'Действия',budgetActions:'Действия с бюджетом',limitsMenu:'Лимиты',newPeriod:'Новый период',add:'Добавить',agents:'Агенты',agentSetup:'Настройка агентов',single:'Один маршрут',chain:'Цепочка',lead:'Ведущий',implement:'Реализация',test:'Тестирование',check:'Приёмка',provider:'Провайдер',model:'Модель',reasoning:'Рассуждение',defaultEffort:'По умолчанию',saveDefault:'Сохранить как настройку будущих задач',applyCurrent:'Применить к текущей задаче',lockedCurrent:'Сейчас доступны только настройки будущих задач. После завершения работы откройте настройки заново в основном чате.',capabilityMissing:'Настройка агентов недоступна в этом хосте.',agentLoadFailed:'Не удалось получить или сохранить настройку агентов.',invalidAgentChoice:'Выберите доступный провайдер и модель для каждого маршрута.'});
  Object.assign(labels.en,{appearance:'Appearance',balanced:'Balanced',compact:'Compact',detailed:'Detailed',remainingUnknown:'Time remaining unknown',timeExhausted:'Time limit exhausted',usedThisPeriod:'Used this period',limitUsed:'Time limit used',accountingRunning:'Accounting active',accountingPaused:'Accounting paused',actions:'Actions',budgetActions:'Budget actions',notifications:'Notifications',notificationPermission:'Notification permission',notificationUnsupported:'Notifications are not supported by this browser.',reminderMissing:'No reminder plugin is available.',testSound:'Test sound',testNotification:'Test notification',allowNotifications:'Allow notifications',notificationDenied:'Notifications are blocked. Change this site permission in your browser settings.',notificationReady:'Browser notifications are available.',diagnosticFailed:'The diagnostic did not complete.'});
@@ -64,9 +64,10 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   .task-more-list button{justify-content:flex-start;display:flex!important;align-items:center;gap:9px;min-height:34px;text-align:left;width:100%;border:0!important;white-space:normal!important;font-size:13px!important}
   .task-more-list button:is(:hover,:focus-visible),[data-task-question-popup] button:is(:hover,:focus-visible){background:color-mix(in srgb,#5685ef 14%,transparent)!important}
   @container (max-width:290px){
-   .task-empty-brand .task-panel-release-meta{display:none!important}
+   .task-empty-brand [data-task-panel-version]{display:none!important}
    [data-task-action="sync"]{--task-action-font:0px;--task-action-gap:0px}
   }
+  @container (max-width:580px){.task-empty-brand .task-subtitle{display:none}}
   @container (max-width:455px){
    [data-task-action="brief"]{--task-action-font:0px;--task-action-gap:0px}
   }
@@ -235,11 +236,11 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  Object.assign(labels.ru,{filterStages:'Фильтр этапов',allStages:'Все этапы',remainingStages:'Скрыть принятые',onlyAccepted:'Только принятые',shownStages:'Показано',emptyStages:'Нет этапов с таким статусом.',resetStages:'Показать все',
   pendingStages:'Этапы ещё не записаны. Когда агент сохранит план в EasyTask, таблица обновится автоматически. Фильтр можно выбрать заранее.',
   badStages:'Не удалось прочитать сводку. Попросите агента проверить файл плана и пути к подтверждающим материалам.',requestStages:'Подготовить запрос в чате',
-  filterHint:'После начала задачи откройте «Этапы». Если таблицы ещё нет, подготовьте запрос и отправьте его из чата. Фильтр над шкалой и в «Этапах» работает одновременно. Выберите «Скрыть принятые», «Только принятые» или нужный статус. Номера этапов и итог по плану сохраняются. «Все этапы» сбрасывает отбор.'});
+  filterHint:'После начала задачи откройте «Этапы». Если таблицы ещё нет, подготовьте запрос и отправьте его из чата. На панели фильтр появится вместе со шкалой. Он связан с фильтром в «Этапах». Выберите «Скрыть принятые», «Только принятые» или нужный статус. Номера этапов и итог по плану сохраняются. «Все этапы» сбрасывает отбор.'});
  Object.assign(labels.en,{filterStages:'Filter stages',allStages:'All stages',remainingStages:'Hide accepted',onlyAccepted:'Accepted only',shownStages:'Showing',emptyStages:'No stages match this filter.',resetStages:'Show all',
   pendingStages:'No stages saved yet. The table will update when the agent reports the plan. You can select a filter now.',
   badStages:'Cannot read the report. Ask the agent to check the plan and evidence paths.',requestStages:'Prepare a chat request',
-  filterHint:'Open Stages after starting a task. If the table is missing, prepare and send a request in chat. Filter the bar and table together. Hide accepted stages, show only accepted ones or select a status. Stage numbers and overall totals are preserved. Select All stages to reset.'});
+  filterHint:'Open Stages after starting a task. If the table is missing, prepare and send a request in chat. The panel filter appears with the stage bar and also filters the table. Hide accepted stages, show only accepted ones or select a status. Stage numbers and overall totals are preserved. Select All stages to reset.'});
  function filteredStages(props){
   const {rows:all,statusCounts}=progressRows(props);
   const {stageFilter='all',onStageFilter,t}=props;
@@ -437,7 +438,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   helpAlerts:'В «Настройки → Оповещения» есть тест баннера и настройки доступных событий. Системные баннеры зависят от разрешения браузера. Звук и дополнительные настройки зависят от плагина напоминаний.',
   helpInApp:'«Тест в Harness» проверяет всплывающее сообщение внутри приложения без разрешения браузера.',
   stageNoticeSetting:'Уведомлять о завершении этапа',
-  stageNoticeDetail:'Показывает в Harness сообщение «Этап принят», когда начинается следующий этап.',
+  stageNoticeDetail:'Когда принят этап и начат следующий, в Harness появится сообщение. Уведомление на рабочем столе можно включить отдельно.',
   stageNoticeTitle:'Этап принят',
   stageNoticeNext:'Следующий в работе',
   helpLimits:'Счётчик и кнопки лимитов появляются при подключённом адаптере. Запас времени и проходы относятся к бюджету, а автоматические ходы — к цели. Завершение запроса не означает завершение цели.',
@@ -481,14 +482,25 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
     'Пример. Для проверки журнала достаточно тестового файла. Новую ВМ агент предложит отдельно. В «Этапах» видны отдельные счётчики для пометок [Функция] и [Стенд]. Если при открытом чате трижды менялась только сводка стенда, панель предложит сверить цель. Работа продолжится.':
     'A log test can use a sample file. A new VM needs a separate request. Stages counts [Feature] and [Test setup] separately. Three setup updates without feature changes in an open chat prompt a review. Work continues.')),
    section(t.agents,t.helpAgents,h('p',null,t===labels.ru?'Между запросами можно переключаться между одной моделью и цепочкой. История и этапы сохраняются. «Вставить в сообщение» тоже применяет выбранный режим сразу. «Текущая настройка» показывает ведущего и состав цепочки.':'Switch between one model and a chain between turns. History and stages are preserved. Inserting a draft also applies the selection immediately. Current configuration shows the lead and roles.')),
-   section(t.notifications,t.helpAlerts,h('p',{style:{lineHeight:1.55}},t.stageNoticeDetail,t.inAppTest?' '+t.helpInApp:'')),
+   section(t.notifications,t.helpAlerts,h('p',{style:{lineHeight:1.55}},t.stageNoticeDetail,' ',t.deskHint,t.inAppTest?' '+t.helpInApp:'')),
    section(t.limitsMenu,t.helpLimits),
    h('div',{style:{display:'flex',justifyContent:'flex-end',marginTop:10}},h('button',{type:'button',style:button,onClick:onClose},t.closeNotifications)));
  }
  const stageNoticeKey='task-panel.stage-notices';
+ Object.assign(labels.ru,{deskHint:'В Windows откройте центр уведомлений клавишами Win + N. Для баннеров и истории разрешите уведомления сайта и браузера. Оставьте вкладку Harness открытой.',bellSound:'Звук «Колокол»',deskGoalTest:'Проверить уведомление о цели',deskStageTest:'Проверить уведомление об этапе',deskQuestionTest:'Проверить вопрос',desktopExample:'Проверка уведомлений EasyTask. Задача не изменена.'});
+ Object.assign(labels.en,{deskHint:'Press Win + N to open Windows Notification Center. Allow notifications for both the site and the browser. Keep the Harness tab open.',bellSound:'Bell sound',deskGoalTest:'Test goal notification',deskStageTest:'Test stage notification',deskQuestionTest:'Test question',desktopExample:'EasyTask notification test. Your task was not changed.'});
+ const eventPreference=(id,fallback)=>{try{return (window.localStorage.getItem('task-panel.'+id)??(fallback?'on':'off'))==='on';}catch{return fallback;}};
+ function desktopAlert(title,body,tag,workspace){
+  if(window.isSecureContext===false||typeof Notification==='undefined'||Notification.permission!=='granted')return false;
+  try{
+   const notice=new Notification((workspace||'EasyTask')+' · '+title,{body,tag,silent:true});
+   notice.onclick=()=>{window.focus?.();notice.close?.();};
+   return true;
+  }catch{return false;}
+ }
  const goalNoticeKey='task-panel.goal-stop-notices';
- Object.assign(labels.ru,{goalNoticeSetting:'Уведомлять об остановке цели',goalNoticeDetail:'Баннер и звук «Колокол» при паузе, блокировке или отключении автопродолжения.',goalNoticeTitle:'Цель остановилась',goalPaused:'Цель поставлена на паузу.',goalBlocked:'Продолжение цели заблокировано.',goalInactive:'Автоматическое продолжение цели отключилось.',testBell:'Проверить колокол',bellUnavailable:'Браузер не воспроизвёл звук.'});
- Object.assign(labels.en,{goalNoticeSetting:'Notify when the goal stops',goalNoticeDetail:'A banner and a bell when the goal pauses, is blocked, or stops continuing automatically.',goalNoticeTitle:'Goal stopped',goalPaused:'The goal was paused.',goalBlocked:'The goal was blocked.',goalInactive:'Automatic continuation was disarmed.',testBell:'Test bell',bellUnavailable:'The browser did not play the sound.'});
+ Object.assign(labels.ru,{goalNoticeSetting:'Уведомлять об остановке цели',goalNoticeDetail:'При паузе, блокировке или отключении автопродолжения появится сообщение в Harness.',goalNoticeTitle:'Цель остановилась',goalPaused:'Цель поставлена на паузу.',goalBlocked:'Продолжение цели заблокировано.',goalInactive:'Автоматическое продолжение цели отключилось.',testBell:'Проверить колокол',bellUnavailable:'Браузер не воспроизвёл звук.'});
+ Object.assign(labels.en,{goalNoticeSetting:'Notify when the goal stops',goalNoticeDetail:'Show a message in Harness when the goal pauses, is blocked or loses automatic continuation.',goalNoticeTitle:'Goal stopped',goalPaused:'The goal was paused.',goalBlocked:'The goal was blocked.',goalInactive:'Automatic continuation was disarmed.',testBell:'Test bell',bellUnavailable:'The browser did not play the sound.'});
  const readGoalNotices=()=>{try{return window.localStorage.getItem(goalNoticeKey)==='on';}catch{return false;}};
  function observeGoalStop(onNotice){
   let previous=null;
@@ -524,16 +536,15 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    return true;
   }catch{return false;}
  }
- function notifyGoalStop(t,key,goal){
+ function notifyGoalStop(t,key,goal,workspace){
   const tag='easytask-goal-'+goal.id+'-'+goal.revision+'-'+key;
   try{
    const storage=window.localStorage, seen=JSON.parse(storage.getItem(goalNoticeKey+'.seen')??'[]');
    if(Array.isArray(seen)&&seen.includes(tag))return;
    storage.setItem(goalNoticeKey+'.seen',JSON.stringify([...(Array.isArray(seen)?seen:[]).slice(-31),tag]));
   }catch{/* Notifications can work without local storage. */}
-  void goalBell(true);
-  try{if(typeof Notification!=='undefined'&&Notification.permission==='granted')new Notification(t.goalNoticeTitle,{body:t[key],tag,silent:true});}
-  catch{/* The panel also shows this notice. */}
+  if(eventPreference('goal-bell',true))void goalBell(true);
+  if(eventPreference('goal-desktop',true))desktopAlert(t.goalNoticeTitle,t[key],tag,workspace);
  }
  function readStageNotices(fallback=false){
   try{return window.localStorage.getItem(stageNoticeKey)==='on';}catch{return fallback;}
@@ -707,7 +718,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  let titleObserver;
  Object.assign(labels.ru,{questionPopup:'Всплывающее окно с вопросом',questionTitle:'Вопрос агента',openQuestion:'Открыть вопрос',questionUnavailable:'Вопрос уже закрыт или сейчас недоступен.'});
  Object.assign(labels.en,{questionPopup:'Pop up when the agent asks a question',questionTitle:'Question from the agent',openQuestion:'Open question',questionUnavailable:'The question has closed or is currently unavailable.'});
- Object.assign(labels.ru,{questionDesktop:'Системные уведомления о вопросах',tabUnread:'Отмечать непрочитанные уведомления на вкладке'});
+ Object.assign(labels.ru,{questionDesktop:'Вопросы агента на рабочем столе',tabUnread:'Отмечать непрочитанные уведомления на вкладке'});
  Object.assign(labels.en,{questionDesktop:'Desktop notifications for questions',tabUnread:'Mark unread notifications in the tab'});
  function enabledPreference(key){
   try{return window.localStorage.getItem(key)!=='off';}catch{return true;}
@@ -877,7 +888,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
     h('button',{type:'button',style:button,disabled:sending,onClick:close},t.closeNotifications)),
    failed===pending.key?h('p',{role:'alert'},t.questionUnavailable):null);
  }
- function Alerts({t,navigation,sessionId,stageNotices,onStageNoticesChange,goalNotices,onGoalNoticesChange,onClose}){
+ function Alerts({t,navigation,sessionId,stageNotices,onStageNoticesChange,goalNotices,onGoalNoticesChange,workspace,onClose}){
   const secure=window.isSecureContext!==false;
   const browserPermission=()=>secure&&typeof Notification!=='undefined'&&typeof Notification.permission==='string'?Notification.permission:null;
   const reminder=()=>window.__dshTaskReminder;
@@ -890,6 +901,15 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    catch{/* Keep the current preference when storage is unavailable. */return;}
    setQuestionPopups(checked);
   };
+  const [delivery,setDelivery]=useState(()=>({'stage-desktop':eventPreference('stage-desktop',false),'goal-desktop':eventPreference('goal-desktop',true),'goal-bell':eventPreference('goal-bell',true)}));
+  const deliveryOption=(id,label,enabled)=>h('label',{style:{display:'inline-flex',alignItems:'center',gap:4,margin:'4px 12px 6px 0'}},
+   h('input',{type:'checkbox',checked:delivery[id],disabled:!enabled,onChange:e=>{
+    const checked=e.target.checked;
+    try{window.localStorage.setItem('task-panel.'+id,checked?'on':'off');}catch{setStatus(t.diagnosticFailed);return;}
+    setDelivery(previous=>({...previous,[id]:checked}));
+    if(checked&&id.endsWith('-desktop'))void runDesktop(false);
+    if(checked&&id==='goal-bell')void goalBell(false);
+   }}),label);
   const desktopBusy=useRef(false);
   useEffect(()=>{
    const refreshPermission=()=>setPermission(browserPermission());
@@ -908,7 +928,8 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
     setPermission(value);
     if(value!=='granted'||!sendTest){setStatus(value==='granted'?'':browserMessage(value));return;}
     const hook=reminder();
-    const sent=typeof hook?.testDesktop==='function'?await hook.testDesktop(kind,sessionId):Boolean(new Notification('Harness',{body:t.eventNames[kind],silent:true}));
+    const title={stage:t.stageNoticeTitle,goal:t.goalNoticeTitle,question:t.questionTitle}[kind];
+    const sent=title?desktopAlert(title,t.desktopExample,'easytask-test-'+kind,workspace):typeof hook?.testDesktop==='function'?await hook.testDesktop(kind,sessionId):Boolean(new Notification('Harness',{body:t.eventNames[kind],silent:true}));
     setStatus(sent?t.notificationSent:t.notificationSendFailed);
    }catch{setStatus(t.notificationSendFailed);}
    finally{desktopBusy.current=false;}
@@ -946,14 +967,25 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
      h('button',{type:'button',style:button,onClick:()=>runDesktop(true,kind)},t.testNotification)));
   };
   return h(Modal,{title:t.notifications,onClose},navigation,
-   onStageNoticesChange?h(StageNoticeSetting,{t,enabled:stageNotices,onChange:onStageNoticesChange}):null,
+   h('p',{style:{fontSize:12,lineHeight:1.5}},t.deskHint),
+   onStageNoticesChange?h('fieldset',{style:{margin:'0 0 10px',padding:'8px 10px 10px',border:'1px solid #8885',borderRadius:8}},
+    h('legend',null,t.stageNoticeTitle),
+    h(StageNoticeSetting,{t,enabled:stageNotices,onChange:enabled=>{onStageNoticesChange(enabled);if(enabled&&delivery['stage-desktop'])void runDesktop(false);}}),
+    deliveryOption('stage-desktop',t.eventChannels.desktop,stageNotices),
+    h('button',{type:'button',style:button,onClick:()=>runDesktop(true,'stage')},t.deskStageTest)):null,
    onGoalNoticesChange?h('fieldset',{style:{margin:'0 0 10px',padding:'8px 10px 10px',border:'1px solid #8885',borderRadius:8}},
     h('legend',{style:{fontWeight:600}},t.goalNoticeTitle),
-    h('label',null,h('input',{type:'checkbox',checked:goalNotices,onChange:e=>onGoalNoticesChange(e.target.checked)}),' '+t.goalNoticeSetting),
+    h('label',null,h('input',{type:'checkbox',checked:goalNotices,onChange:e=>{onGoalNoticesChange(e.target.checked);if(e.target.checked&&delivery['goal-desktop'])void runDesktop(false);}}),' '+t.goalNoticeSetting),
     h('p',{style:{margin:'4px 0 8px',opacity:.8}},t.goalNoticeDetail),
-    h('button',{type:'button',style:button,onClick:async()=>{await goalBell(false);setStatus(await goalBell(true)?'':t.bellUnavailable);}},t.testBell)):null,
+    deliveryOption('goal-desktop',t.eventChannels.desktop,goalNotices),
+    deliveryOption('goal-bell',t.bellSound,goalNotices),
+    h('div',{style:{display:'flex',gap:6,flexWrap:'wrap'}},
+     h('button',{type:'button',style:button,onClick:()=>runDesktop(true,'goal')},t.deskGoalTest),
+     h('button',{type:'button',style:button,onClick:async()=>{await goalBell(false);setStatus(await goalBell(true)?'':t.bellUnavailable);}},t.testBell))):null,
    h('label',{style:{display:'block',margin:'8px 0'}},h('input',{type:'checkbox',checked:questionPopups,onChange:e=>toggleQuestionPopups(e.target.checked)}),' '+t.questionPopup),
-   h('label',{style:{display:'block',margin:'8px 0'}},h('input',{type:'checkbox',checked:desktopQuestions,onChange:e=>setQuestionPreference(questionDesktopKey,e.target.checked,setDesktopQuestions)}),' '+t.questionDesktop),
+   h('div',{style:{margin:'8px 0'}},
+    h('label',null,h('input',{type:'checkbox',checked:desktopQuestions,onChange:e=>setQuestionPreference(questionDesktopKey,e.target.checked,setDesktopQuestions)}),' '+t.questionDesktop),
+    h('button',{type:'button',style:{...button,marginInlineStart:8},onClick:()=>runDesktop(true,'question')},t.deskQuestionTest)),
    h('label',{style:{display:'block',margin:'8px 0'}},h('input',{type:'checkbox',checked:unreadTab,onChange:e=>setQuestionPreference(unreadTabKey,e.target.checked,setUnreadTab)}),' '+t.tabUnread),
    events?notificationKinds.map(eventSettings):channels?h('div',{style:{display:'grid',gap:8}},...['desktop','sound'].map(key=>h('label',{key},h('input',{type:'checkbox',checked:channels[key],onChange:e=>setChannel(key,e.target.checked)}),' '+t[key==='desktop'?'desktopOnCompletion':'soundOnCompletion']))):null,
    h('p',{role:'status'},t.notificationPermission+': '+browserMessage(permission)),
@@ -987,7 +1019,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   en:'Use existing tools and focused tests. Expand test infrastructure only when requested. If repeating without new evidence, flag the blocker and continue independent work. Keep required checks.',
  };
  Object.assign(labels.ru,{
-  objectiveResearch:'Объективное исследование',objectiveResearchHint:'Агент сравнит независимые источники, проверит доводы за и против и покажет расчёты.',
+  objectiveResearch:'Объективное исследование',objectiveResearchHint:'Включите, если ищете причину сбоя, проверяете спорное утверждение или сравниваете цены. Агент сопоставит независимые источники, проверит альтернативные версии и покажет расчёты. Для поиска одного факта обычно не нужно.',
   briefExecution:'Режим исполнения',briefInherit:'Текущая настройка',briefSingle:'Одна модель',briefChain:'Цепочка агентов',
   briefExtra:'Дополнительные условия',briefFilled:'Заполнено',briefChatModel:'Модель чата',briefRoleModels:'Модели по ролям',
   briefInherited:'Подставлено',briefModelUnknown:'Модель не определена',
@@ -996,7 +1028,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   briefStageDisplayFailed:'Не удалось сохранить показ этапов для этого чата.',
  });
  Object.assign(labels.en,{
-  objectiveResearch:'Objective research',objectiveResearchHint:'The agent compares independent sources, checks opposing evidence and shows the calculations.',
+  objectiveResearch:'Objective research',objectiveResearchHint:'Use this to investigate a failure, verify a disputed claim or compare prices. The agent checks independent sources and alternative explanations and shows the calculations. Skip it for a simple lookup.',
   briefExecution:'Execution mode',briefInherit:'Current configuration',briefSingle:'One model',briefChain:'Agent chain',
   briefExtra:'Additional details',briefFilled:'Filled in',briefChatModel:'Chat model',briefRoleModels:'Models by role',
   briefInherited:'Suggested default',briefModelUnknown:'Model unavailable',
@@ -1318,7 +1350,9 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    const observeSetup=observeSetupWork();
    const observeStages=observeStageTransitions((from,to)=>{
     const key='notice:stage:'+sessionId+':'+from.id;
-    markUnread(key);setStageNotice({sessionId,key,from:stageText(from,from.title),to:stageText(to,to.title)});
+    const accepted=stageText(from,from.title),next=stageText(to,to.title);
+    markUnread(key);setStageNotice({sessionId,key,from:accepted,to:next});
+    if(eventPreference('stage-desktop',false))desktopAlert(t.stageNoticeTitle,accepted+' · '+t.stageNoticeNext+' · '+next,key,getWorkspaceTitle?.(sessionId));
    });
    const observeGoal=observeGoalStop((key,goal)=>{if(goalNoticeEnabled.current)setGoalNotice({sessionId,key,goal});});
    const load=async()=>{if(!sessionId)return;const seq=++sequence.current,ac=new AbortController();controllers.add(ac);try{const r=await api('snapshot',{sessionId},ac.signal);if(closed||gen!==generation.current||seq!==sequence.current)return;if(!r.ok)throw Error();anchor.current=performance.now();setData({...r.value,setupWarning:observeSetup(r.value.stagesVisible===false?null:r.value.progress)});setError(false);
@@ -1340,7 +1374,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    window.addEventListener('keydown',unlock,{once:true,capture:true});
    return()=>{window.removeEventListener('pointerdown',unlock,true);window.removeEventListener('keydown',unlock,true);};
   },[goalNotices]);
-  useEffect(()=>{if(goalNotices&&goalNotice&&goalNotice.sessionId===sessionId){markNoticeUnread('goal:'+goalNotice.goal.id);notifyGoalStop(t,goalNotice.key,goalNotice.goal);}},[goalNotice,goalNotices,sessionId,t]);
+  useEffect(()=>{if(goalNotices&&goalNotice&&goalNotice.sessionId===sessionId){markNoticeUnread('goal:'+goalNotice.goal.id);notifyGoalStop(t,goalNotice.key,goalNotice.goal,getWorkspaceTitle?.(sessionId));}},[goalNotice,goalNotices,sessionId,t]);
   useEffect(()=>{
    if(!fresh)return;
    window.__easyTaskLanguage=lang;
@@ -1416,7 +1450,9 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   const updatedAt=hasProgress?data.progress.updatedAt:null;
   const updatedDate=typeof updatedAt==='string'||typeof updatedAt==='number'?new Date(updatedAt):null;
   const timestamp=updatedDate&&Number.isFinite(updatedDate.getTime())?h('time',{dateTime:updatedDate.toISOString(),style:{fontSize:12,opacity:.75,textAlign:'right',overflowWrap:'anywhere'}},(data.progress.basis==='historical'?t.historical:t.updated)+' · '+updatedDate.toLocaleString()):null;
-  const releaseMeta=h('div',{className:'task-panel-release-meta',style:{marginInlineStart:'auto',display:'flex',alignItems:'baseline',justifyContent:'flex-end',flexWrap:'wrap',gap:'4px 10px',minWidth:0}},timestamp,
+  const brand=h('span',{style:{fontSize:13,fontWeight:500,whiteSpace:'nowrap'},title:t.panel},'EasyTask',
+   lang==='ru'?h('span',{className:'task-subtitle'},' — Лёгкая задача'):null);
+  const releaseMeta=h('div',{className:'task-panel-release-meta',style:{marginInlineStart:'auto',display:'flex',alignItems:'baseline',justifyContent:'flex-end',flexWrap:'wrap',gap:'4px 10px',minWidth:0}},timestamp,!hasProgress?brand:null,
    h('span',{'data-task-panel-version':true,title:t.panelVersion,style:{fontSize:11,opacity:.72,whiteSpace:'nowrap',fontVariantNumeric:'tabular-nums'}},'v'+panelVersion));
   const backgroundCount=runningSubagents&&!hasProgress?h('span',null,t.backgroundWork+' · '+runningSubagents):null;
   const header=h('div',{className:'task-panel-header',style:{display:'flex',alignItems:'baseline',flexWrap:'wrap',gap:'4px 12px'}},elapsed,backgroundCount,releaseMeta);
@@ -1446,9 +1482,8 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
     actionButton('brief',t.brief,t.brief,{onClick:prepareBrief}),
     canReview?actionButton('sync',t.syncButton,t.sync,{onClick:onReview}):null,
     canReview?actionButton('stages',t.detailsButton,t.details,{'aria-haspopup':'dialog',onClick:()=>setDialog('details')}):null),
-   canReview&&!hasProgress?filteredStages(progressProps).control:null,
    main?null:h('div',{className:'task-empty-brand',style:{display:'flex',alignItems:'baseline',gap:6,marginInlineStart:'auto',flexShrink:0}},
-    h('span',{style:{fontSize:13,fontWeight:500},title:t.panel},'EasyTask'),releaseMeta),
+    releaseMeta),
    h('button',{type:'button',className:'task-more',style:main?button:{...button,marginInlineStart:0},title:moreLabel,'aria-label':moreLabel,onClick:toggleMenu},'☰'),
    h('div',{ref:moreRef,popover:'auto',className:'task-more-list',role:'group','aria-label':moreLabel,
     onClick:event=>{if(event.target.closest('button'))event.currentTarget.hidePopover();}},
@@ -1502,7 +1537,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
     lastBrief.current={sessionId,task,text:start.replace?text:undefined};
     if(submit)inputActions.submit();
    }}):null,
-   dialog==='alerts'?h(Alerts,{t,sessionId,stageNotices,onStageNoticesChange:saveStageNotices,goalNotices,onGoalNoticesChange:saveGoalNotices,navigation:settingsNavigation,onClose:()=>setDialog('')}):null,
+   dialog==='alerts'?h(Alerts,{t,sessionId,stageNotices,onStageNoticesChange:saveStageNotices,goalNotices,onGoalNoticesChange:saveGoalNotices,workspace:getWorkspaceTitle?.(sessionId),navigation:settingsNavigation,onClose:()=>setDialog('')}):null,
    dialog==='agents'?(chainState?h(ChainEditor,{state:chainState,t,navigation:settingsNavigation,onClose:()=>setDialog(''),onSave:async payload=>{if(typeof chainApi!=='function')throw Error();const r=await chainApi('save',{...payload,sessionId:sessionId??undefined,...(payload.applyCurrent&&chainState.current?.routeRevision?{routeRevision:chainState.current.routeRevision}:{})});if(!r?.ok)throw Error();setStageChain({sessionId,value:{...chainState,...r.value,current:r.value?.current??chainState.current,unavailableDefault:payload.saveDefault?false:chainState.unavailableDefault}});}}):h(Modal,{title:t.agentSetup,onClose:()=>setDialog('')},settingsNavigation,h('p',{role:'status'},chainError||t.loading))):null);
  }
  const subagentFooter='conversation.session.header.actions.subagent.footer';

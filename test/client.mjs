@@ -189,6 +189,30 @@ test('a blank chat can open a suggestion preview before the first turn',()=>{
  assert.match(preview.props.initial.body,/Technical details.*Panel version/s);
  assert.equal(f.calls.length,0);
 });
+test('the timing-only panel keeps its name and omits the filter until a report arrives',()=>{
+ const snapshot=budgetSnapshot();
+ snapshot.preferences.language='ru';
+ Object.assign(snapshot,{taskStarted:true,progress:{available:false},budget:{available:false,disabledReason:'unbound'},requestTiming:{running:false,elapsedSeconds:214}});
+ const f=fixture({snapshot}),tree=f.render();
+ assert(f.find(tree,n=>n.type==='span'&&n.children.includes('EasyTask')));
+ assert(f.find(tree,n=>n.props?.className==='task-subtitle'));
+ assert(!f.find(tree,n=>n.props?.['aria-label']===f.api.labels.ru.filterStages));
+ assert.match(f.api.labels.ru.objectiveResearchHint,/причину сбоя.*сравниваете цены/);
+});
+
+test('goal, stage and question previews send distinct desktop messages for the workspace',async()=>{
+ const notices=[];
+ class Mock {static permission='granted';constructor(title,options){notices.push({title,options});}}
+ const f=fixture({notification:Mock,reminder:{handlesQuestionDesktop:true,notificationEvents:()=>({completed:{},waiting:{},error:{}})}}),t=f.api.labels.ru;
+ const tree=f.api.Alerts({t,workspace:'Core',goalNotices:true,stageNotices:true,onGoalNoticesChange:()=>{},onStageNoticesChange:()=>{}});
+ for(const label of [t.deskGoalTest,t.deskStageTest,t.deskQuestionTest]){
+  await f.find(tree,n=>n.type==='button'&&n.children.includes(label)).props.onClick();
+ }
+ assert.deepEqual(notices.map(x=>x.title),[t.goalNoticeTitle,t.stageNoticeTitle,t.questionTitle].map(x=>'Core · '+x));
+ assert.equal(new Set(notices.map(x=>x.options.tag)).size,3);
+ assert(notices.every(x=>x.options.silent&&x.options.body===t.desktopExample));
+});
+
 test('goal stop notices follow transitions of the same armed goal',()=>{
  const f=fixture(),events=[];
  const observe=f.api.observeGoalStop((key,goal)=>events.push([key,goal.revision]));
@@ -324,9 +348,11 @@ test('pending stages allow a prefilter before the first report',()=>{
  const snapshot={...budgetSnapshot(),taskStarted:true,progress:{available:false,reason:'not-recorded'}};
  const f=fixture({snapshot}),t=f.api.labels.en;
  const select=view=>f.find(view,n=>n.type==='select'&&n.props['aria-label']===t.filterStages);
- select(f.render()).props.onChange({target:{value:'remaining'}});
+ assert(!select(f.render()));
+ assert(f.find(f.render(),n=>n.type==='span'&&n.children.includes('EasyTask')));
  f.find(f.render(),n=>n.props?.['data-task-action']==='stages').props.onClick();
  const table=()=>f.api.ProgressDialog(f.find(f.render(),n=>n.type===f.api.ProgressDialog).props);
+ select(table()).props.onChange({target:{value:'remaining'}});
  assert.equal(select(table()).props.value,'remaining');
  assert(f.find(table(),n=>n.props?.role==='status'&&n.children.includes(t.pendingStages)));
  f.states[0]={...snapshot,progress:{available:true,scopeSource:'plan.md',total:2,accepted:1,stages:[
