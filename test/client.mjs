@@ -372,6 +372,39 @@ test('mixed plan separates levels, preserves prior acceptance and counts one age
  assert.match(JSON.stringify(f.api.Progress({...props,goal:{phase:'blocked',reason:'Нет входных данных'}})),/Нет входных данных/);
 });
 
+test('the visible overall stage keeps linked activity when subtasks are filtered out',()=>{
+ const f=fixture(),t=f.api.labels.ru;
+ const stages=[
+  {id:'3',title:'Этап 3. Состояние',note:'В работе задача 37 (позже).',status:'partial'},
+  {id:'4',title:'Этап 4. Команды',note:'Задачи 24–26 слиты. В работе задача 36 (срок).',status:'partial'},
+  {id:'line',title:'Задача 36: Срок подтверждения',status:'in_progress'},
+  {id:'future',title:'Задача 37: Замена устройства',status:'planned'}];
+ const value={available:true,basis:'current',total:4,stages};
+ const props={value,t,stageLevel:'global',stageFilter:'remaining',runningSubagents:1,unmarkedSubagents:1};
+ const bar=extra=>f.api.Progress({...props,...extra});
+ const active=(view,id)=>f.find(view,n=>n.props?.['data-task-activity-stage']===id);
+ const visible=bar();
+ assert(active(visible,'4')&&!active(visible,'3')&&!active(visible,'line'));
+ assert.match(JSON.stringify(active(visible,'4')),/Задача 36/);
+ assert(f.find(visible,n=>n.props?.['data-task-stage-active']===true));
+ assert.match(JSON.stringify(visible),/По сводке в работе/);
+ assert(!active(bar({stageFilter:'accepted'}),'4'));
+ assert(!active(bar({stageLevel:'local'}),'4'));
+ assert(active(bar({stageFilter:'partial'}),'4'));
+ assert(active(bar({stageFilter:'in_progress'}),'4'));
+ assert(!active(bar({value:{...value,basis:'historical'}}),'4'));
+ const table=f.api.ProgressDialog({...props,kind:'details'});
+ assert.match(JSON.stringify(f.find(table,n=>n.props?.['data-task-stage-row']==='4')),/Задача 36/);
+ stages[0].note='В работе задача 36.';
+ assert(!active(bar(),'4'));
+ stages[2].parentStageId='4';
+ assert(active(bar({backgroundStages:{line:1},unmarkedSubagents:0}),'4'));
+ stages[2].parentStageId=null;
+ assert(!active(bar(),'4'));
+ stages[0].status='in_progress';
+ stages[1].status='in_progress';
+ assert(active(bar({backgroundStages:{'4':1}}),'3'));
+});
 test('all levels groups both surfaces, retaining source numbers and full filtered totals',()=>{
  const f=fixture(),t=f.api.labels.ru;
  const stages=[{id:'a',title:'A',status:'accepted'},{id:'0',title:'Этап 0. Решения',status:'partial'},

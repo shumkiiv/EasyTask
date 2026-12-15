@@ -42,6 +42,20 @@ test('stage estimates survive unchanged reports and clear on evidence changes or
   await assert.rejects(()=>write({...edit,estimatePercent:100},saved.revision),/invalid-stage.*estimatePercent/);
 });
 
+test('parent IDs survive unrelated updates, allow unlinking and reject cycles or missing parents',async()=>{
+ const {cwd,store}=await fixture(),taskId='parent-test';
+ const parent={id:'0',title:'Parent',status:'partial',evidence:[]};
+ const child={...report.stages[0],parentStageId:'0'};
+ const save=(stages,expectedRevision=null)=>store.report({taskId,cwd,input:{...report,stages,expectedRevision}});
+ await assert.rejects(save([child]),/parentStageId/);
+ await assert.rejects(save([{...parent,parentStageId:'build'},child]),/parentStageId/);
+ await assert.rejects(save([{...parent,parentStageId:'0'}]),/parentStageId/);
+ const first=await save([parent,child]);
+ const second=await save([parent,report.stages[0]],first.revision);
+ assert.equal((await store.read({taskId,cwd})).stages[1].parentStageId,'0');
+ await save([parent,{...child,parentStageId:null}],second.revision);
+ assert.equal((await store.read({taskId,cwd})).stages[1].parentStageId,null);
+});
 test('stores reports by task and canonical cwd, hashes evidence, and detects changed proof', async () => {
   const {cwd, store} = await fixture();
   const saved = await store.report({taskId: 'root-1', cwd, input: report});
