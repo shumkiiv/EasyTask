@@ -594,6 +594,27 @@ test('quick question answers use only a live exact choice and preserve the nativ
  assert.equal(replies.length,1);
 });
 
+test('the question card is a fallback for desktop, including the standalone reminder',()=>{
+ const pendingInteraction={kind:'question',key:'q',questions:[{id:'q',question:'Continue?'}]};
+ for(const [permission,desktop,external,visible] of [['granted',true,false,false],['granted',true,true,false],['denied',true,false,true],['granted',false,false,true]]){
+  const f=fixture({notification:{permission},reminder:{handlesQuestionDesktop:external},browserFeatures:{
+   localStorage:{getItem:key=>key==='task-panel.question-desktop'&&!desktop?'off':null}}});
+  const props={statusStore:{getSnapshot:()=>new Map([['s1',{pendingInteraction}]])},titleOf:()=> 'Core',openQuestion:()=>{},t:f.api.labels.en};
+  assert.equal(!!f.api.QuickQuestionNotice(props),visible);
+ }
+});
+test('failed native question delivery allows the fallback without repeated updates',()=>{
+ let changes=0;
+ class Denied {static permission='granted'; constructor(){throw Error('refused');}}
+ const pendingInteraction={kind:'question',key:'q',questions:[{id:'q',question:'Continue?'}]};
+ const f=fixture({notification:Denied,browserDocument:{title:'Core',addEventListener(){},removeEventListener(){}},
+  browserFeatures:{addEventListener(){},removeEventListener(){}}});
+ const watcher=f.api.watchQuestionAlerts({statusStore:{getSnapshot:()=>new Map([['s1',{pendingInteraction}]])},
+  titleOf:()=> 'Core',openQuestion:()=>{},t:f.api.labels.en,onDeliveryChange:()=>changes++});
+ assert.equal(watcher.failedDesktop.size,1);
+ assert.equal(changes,1);
+ watcher.dispose();
+});
 test('an in-app question notice shows its context and sends a selected option immediately',async()=>{
  const f=fixture(), replies=[];
  const q={id:'q',question:'Deploy the sandbox build?',detail:'The sandbox holds the approved test data.',options:[{label:'Deploy'},{label:'Wait'}]};

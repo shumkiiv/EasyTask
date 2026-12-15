@@ -1,6 +1,6 @@
 window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  const React=require('react'),h=React.createElement,{useState,useEffect,useRef}=React;
- const panelVersion='0.3.63';
+ const panelVersion='0.3.64';
  const suggestionUrl='https://github.com/shumkiiv/EasyTask/issues/new';
  const labels={
   ru:{panelPage:'Панель',planStageName:'Этап',planStageRange:'Этапы',planStageTotal:'Всего',eventNames:{completed:'Ход завершён',waiting:'Модель ждёт ответа или подтверждения',error:'Ошибка выполнения'},eventChannels:{desktop:'На рабочем столе',sound:'Звук'},toneNames:{'two-tone':'Короткий сигнал — две ноты','three-tone':'Звонкий сигнал — три ноты',arpeggio:'Перелив — четыре ноты',triangle:'Мягкий колокольчик','low-alert':'Низкий сигнал — две ноты вниз'},previewTone:'Прослушать',previousCustomTone:'Мой звук из настроек напоминаний',briefDeliveryHint:'«Выполнить» отправит сформулированную задачу с вложениями из чата.',briefSendPlan:'Отправить на планирование',briefSubmitUnavailable:'Из этого черновика нельзя отправить поручение напрямую. Можно вставить текст для проверки.',closeNotifications:'Закрыть',notificationAutosave:'Настройки сохраняются сразу',notificationPending:'Разрешение не выдано. Если запрос не появился, разрешите уведомления для этого сайта в браузере.',notificationInsecure:'Откройте Harness по HTTPS или через локальный адрес запуска.',notificationSent:'Тест передан браузеру. Если баннера нет, проверьте центр уведомлений Windows и режим «Не беспокоить».',notificationSendFailed:'Браузер не принял тестовое уведомление. Проверьте разрешение для этого сайта.',desktopOnCompletion:'Системное уведомление',soundOnCompletion:'Звуковой сигнал',inferBrief:'Необязательные детали можно оставить пустыми. Агент сверит их с контекстом перед работой.',briefLimits:'Лимиты (необязательно)',briefMinutes:'Время активной работы, мин',briefRounds:'Автоматические ходы цели',positiveLimit:'Укажите положительное целое число или оставьте поле пустым.',briefRoles:'Модели и усилия по ролям (необязательно)',inferRoles:'Укажите только нужные роли. Остальные наследуют текущую цепочку, сохранённый выбор или доступную модель по умолчанию.',plannerRole:'Планировщик',implementerRole:'Исполнитель',testerRole:'Тестировщик',reviewerRole:'Ревьюер',panel:'EasyTask — Лёгкая задача',progress:'Готовность по этапам',accepted:'Принято',verification:'Ждёт приёмки',in_progress:'В работе',partial:'Частично',planned:'Не начато',blocked:'Заблокировано',unknown:'Нет оценки',of:'из',noProgress:'Статусы этапов пока не сохранены. Это не означает нулевую готовность.',historical:'Сохранённая историческая оценка',updated:'Обновлено',review:'Источники или оценка требуют сверки.',details:'Этапы и основания',countNote:'Один сегмент соответствует этапу. Объём этапов может различаться; счётчик не заменяет итоговую приёмку.',scope:'План',proof:'Основания',settings:'Настройки',budget:'Бюджет',budgetUnknown:'Достоверный учёт пока недоступен',remaining:'Осталось времени',timeReserve:'Запас времени',cycles:'Проходы',request:'Текущий запрос',lastRequest:'Последний запрос',paused:'На паузе',running:'Работает',loading:'Загружаю…',connection:'Нет актуального ответа сервера. Сохранённые данные не изменены.',failed:'Действие не подтверждено. Состояние перечитано.',save:'Сохранить',cancel:'Отмена',language:'Язык',auto:'Автоматически',showProgress:'Показывать готовность',showBudget:'Показывать бюджет',showTiming:'Показывать время запроса',settingsHint:'Эти настройки меняют только отображение панели.',adjust:'Изменить лимиты',hours:'Лимит времени, часы',limitCycles:'Лимит проходов',adjustHint:'Фактические ограничения и разрешения проверяет подключённый адаптер.',defer:'Добавить после текущего шага',extraHours:'Добавить времени, часы',extraCycles:'Добавить проходов',resumeAfter:'Продолжить задачу после применения',deferred:'Отложенное изменение бюджета',deferredStatus:'Статус',shortHours:'ч',shortCycles:'проходов',deferredStates:{waiting:'Ожидает',queued:'В очереди',applying:'Применяется',applied:'Применено',cancelled:'Отменено',conflict:'Конфликт',suspended:'Приостановлено',failed:'Ошибка',uncertain:'Требует сверки',waitingBoundary:'Ожидает границы шага'},confirm:'Подтвердите действие с бюджетом текущей задачи.',brief:'Сформулировать задачу',goal:'Что нужно сделать?',context:'Где и с чем работать?',done:'Готово, когда…',limits:'Разрешения и ограничения',mode:'Результат',execute:'Выполнить',plan:'Только план',insert:'Вставить в сообщение',draftHint:'Текст попадёт в черновик. Отправите его сами.',draftChanged:'Черновик изменился. Откройте форму ещё раз.',sync:'Сверить по плану',draftReady:'Сообщение подготовлено в поле ввода.',stateChanged:'Настройки изменились в другой вкладке. Перечитайте состояние.',pending:'Выполняется…',unknownTime:'неизвестно'},
@@ -599,7 +599,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   helpAlerts:'В «Настройки → Оповещения» есть тест баннера и настройки доступных событий. Системные баннеры зависят от разрешения браузера. Звук и дополнительные настройки зависят от плагина напоминаний.',
   helpInApp:'«Тест в Harness» проверяет всплывающее сообщение внутри приложения без разрешения браузера.',
   stageNoticeSetting:'Уведомлять о завершении этапа',
-  stageNoticeDetail:'Когда принят этап и начат следующий, в Harness появится сообщение. Уведомление на рабочем столе можно включить отдельно.',
+  stageNoticeDetail:'Срабатывает при переходе от принятого этапа к следующему.',
   stageNoticeTitle:'Этап принят',
   stageNoticeNext:'Следующий в работе',
   helpLimits:'Счётчик и кнопки лимитов появляются при подключённом адаптере. Запас времени и проходы относятся к бюджету, а автоматические ходы — к цели. Завершение запроса не означает завершение цели.',
@@ -648,11 +648,12 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    h('div',{style:{display:'flex',justifyContent:'flex-end',marginTop:10}},h('button',{type:'button',style:button,onClick:onClose},t.closeNotifications)));
  }
  const stageNoticeKey='task-panel.stage-notices';
- Object.assign(labels.ru,{deskHint:'В Windows откройте центр уведомлений клавишами Win + N. Для баннеров и истории разрешите уведомления сайта и браузера. Оставьте вкладку Harness открытой.',bellSound:'Звук «Колокол»',deskGoalTest:'Проверить уведомление о цели',deskStageTest:'Проверить уведомление об этапе',deskQuestionTest:'Проверить вопрос',desktopExample:'Проверка уведомлений EasyTask. Задача не изменена.'});
- Object.assign(labels.en,{deskHint:'Press Win + N to open Windows Notification Center. Allow notifications for both the site and the browser. Keep the Harness tab open.',bellSound:'Bell sound',deskGoalTest:'Test goal notification',deskStageTest:'Test stage notification',deskQuestionTest:'Test question',desktopExample:'EasyTask notification test. Your task was not changed.'});
+ Object.assign(labels.ru,{deskHint:'Уведомления на рабочем столе имеют приоритет. Если браузер их не разрешает, включённые сообщения в Harness останутся доступны. Центр уведомлений Windows открывается сочетанием Win + N. Для баннеров и истории разрешите уведомления сайта и браузера. Оставьте вкладку Harness открытой.',bellSound:'Звук «Колокол»',deskGoalTest:'Проверить уведомление о цели',deskStageTest:'Проверить уведомление об этапе',deskQuestionTest:'Проверить вопрос',desktopExample:'Проверка уведомлений EasyTask. Задача не изменена.'});
+ Object.assign(labels.en,{deskHint:'Desktop notifications take priority. Enabled in-app notices act as a fallback. Press Win + N to open Windows Notification Center. Allow notifications for both the site and the browser. Keep the Harness tab open.',bellSound:'Bell sound',deskGoalTest:'Test goal notification',deskStageTest:'Test stage notification',deskQuestionTest:'Test question',desktopExample:'EasyTask notification test. Your task was not changed.'});
  const eventPreference=(id,fallback)=>{try{return (window.localStorage.getItem('task-panel.'+id)??(fallback?'on':'off'))==='on';}catch{return fallback;}};
+ const desktopReady=()=>window.isSecureContext!==false&&typeof Notification!=='undefined'&&Notification.permission==='granted';
  function desktopAlert(title,body,tag,workspace){
-  if(window.isSecureContext===false||typeof Notification==='undefined'||Notification.permission!=='granted')return false;
+  if(!desktopReady())return false;
   try{
    const notice=new Notification((workspace||'EasyTask')+' · '+title,{body,tag,silent:true});
    notice.onclick=()=>{window.focus?.();notice.close?.();};
@@ -660,8 +661,8 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   }catch{return false;}
  }
  const goalNoticeKey='task-panel.goal-stop-notices';
- Object.assign(labels.ru,{goalNoticeSetting:'Уведомлять об остановке цели',goalNoticeDetail:'При паузе, блокировке или отключении автопродолжения появится сообщение в Harness.',goalNoticeTitle:'Цель остановилась',goalPaused:'Цель поставлена на паузу.',goalBlocked:'Продолжение цели заблокировано.',goalInactive:'Автоматическое продолжение цели отключилось.',testBell:'Проверить колокол',bellUnavailable:'Браузер не воспроизвёл звук.'});
- Object.assign(labels.en,{goalNoticeSetting:'Notify when the goal stops',goalNoticeDetail:'Show a message in Harness when the goal pauses, is blocked or loses automatic continuation.',goalNoticeTitle:'Goal stopped',goalPaused:'The goal was paused.',goalBlocked:'The goal was blocked.',goalInactive:'Automatic continuation was disarmed.',testBell:'Test bell',bellUnavailable:'The browser did not play the sound.'});
+ Object.assign(labels.ru,{goalNoticeSetting:'Уведомлять об остановке цели',goalNoticeDetail:'Срабатывает при паузе, блокировке или отключении автопродолжения.',goalNoticeTitle:'Цель остановилась',goalPaused:'Цель поставлена на паузу.',goalBlocked:'Продолжение цели заблокировано.',goalInactive:'Автоматическое продолжение цели отключилось.',testBell:'Проверить колокол',bellUnavailable:'Браузер не воспроизвёл звук.'});
+ Object.assign(labels.en,{goalNoticeSetting:'Notify when the goal stops',goalNoticeDetail:'Notify when the goal pauses, is blocked or loses automatic continuation.',goalNoticeTitle:'Goal stopped',goalPaused:'The goal was paused.',goalBlocked:'The goal was blocked.',goalInactive:'Automatic continuation was disarmed.',testBell:'Test bell',bellUnavailable:'The browser did not play the sound.'});
  const readGoalNotices=()=>{try{return window.localStorage.getItem(goalNoticeKey)==='on';}catch{return false;}};
  function observeGoalStop(onNotice){
   let previous=null;
@@ -701,11 +702,11 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   const tag='easytask-goal-'+goal.id+'-'+goal.revision+'-'+key;
   try{
    const storage=window.localStorage, seen=JSON.parse(storage.getItem(goalNoticeKey+'.seen')??'[]');
-   if(Array.isArray(seen)&&seen.includes(tag))return;
+   if(Array.isArray(seen)&&seen.includes(tag))return true;
    storage.setItem(goalNoticeKey+'.seen',JSON.stringify([...(Array.isArray(seen)?seen:[]).slice(-31),tag]));
   }catch{/* Notifications can work without local storage. */}
   if(eventPreference('goal-bell',true))void goalBell(true);
-  if(eventPreference('goal-desktop',true))desktopAlert(t.goalNoticeTitle,t[key],tag,workspace);
+  return eventPreference('goal-desktop',true)&&desktopAlert(t.goalNoticeTitle,t[key],tag,workspace);
  }
  function readStageNotices(fallback=false){
   try{return window.localStorage.getItem(stageNoticeKey)==='on';}catch{return fallback;}
@@ -877,8 +878,8 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  const unreadPrefix=/^● \d+ · /;
  const unreadOnTab=new Set();
  let titleObserver;
- Object.assign(labels.ru,{questionPopup:'Всплывающее окно с вопросом',questionTitle:'Вопрос агента',openQuestion:'Открыть вопрос',questionUnavailable:'Вопрос уже закрыт или сейчас недоступен.'});
- Object.assign(labels.en,{questionPopup:'Pop up when the agent asks a question',questionTitle:'Question from the agent',openQuestion:'Open question',questionUnavailable:'The question has closed or is currently unavailable.'});
+ Object.assign(labels.ru,{questionPopup:'Карточка вопроса в Harness, если нет уведомления на рабочем столе',questionTitle:'Вопрос агента',openQuestion:'Открыть вопрос',questionUnavailable:'Вопрос уже закрыт или сейчас недоступен.'});
+ Object.assign(labels.en,{questionPopup:'Show a fallback question card when desktop notifications are unavailable',questionTitle:'Question from the agent',openQuestion:'Open question',questionUnavailable:'The question has closed or is currently unavailable.'});
  Object.assign(labels.ru,{questionDesktop:'Вопросы агента на рабочем столе',tabUnread:'Отмечать непрочитанные уведомления на вкладке'});
  Object.assign(labels.en,{questionDesktop:'Desktop notifications for questions',tabUnread:'Mark unread notifications in the tab'});
  function enabledPreference(key){
@@ -936,7 +937,8 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   }catch{/* The tab also keeps its own delivery state. */}
   return false;
  }
- function watchQuestionAlerts({statusStore,titleOf,openQuestion,t}){
+ function watchQuestionAlerts({statusStore,titleOf,openQuestion,t,onDeliveryChange}){
+  const failedDesktop=new Set();
   const notices=new Map(),unreadKeys=new Set(),shown=new Set(),seen=new Set();
   const close=key=>{notices.get(key)?.close?.();notices.delete(key);};
   const seenQuestion=key=>{seen.add(key);unreadKeys.delete(key);clearUnread(key);close(key);};
@@ -944,7 +946,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    const questions=pendingQuestions(statusStore),keys=new Set(questions.map(item=>item.key));
    for(const key of new Set([...unreadKeys,...notices.keys(),...shown,...seen])){
     if(keys.has(key))continue;
-    unreadKeys.delete(key);shown.delete(key);seen.delete(key);clearUnread(key);close(key);
+    unreadKeys.delete(key);shown.delete(key);seen.delete(key);failedDesktop.delete(key);clearUnread(key);close(key);
    }
    if(!backgroundTab()){
     for(const key of [...unreadOnTab])if(key.startsWith('notice:'))unreadOnTab.delete(key);
@@ -953,8 +955,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    for(const {id,q,key} of questions){
     if(seen.has(key))continue;
     unreadKeys.add(key);markUnread(key);
-    if(!readQuestionDesktop()||shown.has(key)||window.isSecureContext===false
-       ||typeof Notification==='undefined'||Notification.permission!=='granted')continue;
+    if(!readQuestionDesktop()||shown.has(key)||!desktopReady())continue;
     try{
      // The full reminder already delivers waiting banners when enabled.
      if(window.__dshTaskReminder?.handlesQuestionDesktop===true||desktopDedupe(key))continue;
@@ -967,7 +968,10 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
       void Promise.resolve().then(()=>openQuestion(id)).catch(()=>{});
      };
      shown.add(key);notices.set(key,notice);desktopDedupe(key,true);
-    }catch{/* The tab indication and in-page question are still available. */}
+     if(failedDesktop.delete(key))onDeliveryChange?.();
+    }catch{
+     if(!failedDesktop.has(key)){failedDesktop.add(key);onDeliveryChange?.();}
+    }
    }
   };
   const unsubscribe=statusStore?.subscribe?.(refresh);
@@ -978,7 +982,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   window.addEventListener(unreadTabKey,renderUnreadTitle);
   window.addEventListener('storage',refresh);
   refresh();
-  return {seen:seenQuestion,dispose(){
+  return {seen:seenQuestion,failedDesktop,dispose(){
    unsubscribe?.();document.removeEventListener('visibilitychange',refresh);
    window.removeEventListener('focus',refresh);window.removeEventListener('blur',refresh);
    window.removeEventListener(questionDesktopKey,refresh);window.removeEventListener(unreadTabKey,renderUnreadTitle);
@@ -1012,18 +1016,21 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   const desktop=useRef(null);
   useEffect(()=>{
    if(typeof document==='undefined'||!document.addEventListener)return;
-   const alerts=watchQuestionAlerts({statusStore,titleOf,openQuestion,t});
+   const alerts=watchQuestionAlerts({statusStore,titleOf,openQuestion,t,onDeliveryChange:()=>refresh(x=>x+1)});
    desktop.current=alerts;
    return()=>{alerts.dispose();desktop.current=null;};
   },[statusStore,openQuestion,titleOf,t]);
   useEffect(()=>{
    const stop=statusStore?.subscribe(()=>refresh(x=>x+1));
-   const sync=()=>setEnabled(readQuestionPopup());
-   window.addEventListener(questionPopupKey,sync);window.addEventListener('storage',sync);
-   return()=>{stop?.();window.removeEventListener(questionPopupKey,sync);window.removeEventListener('storage',sync);};
+   const sync=()=>{setEnabled(readQuestionPopup());refresh(x=>x+1);};
+   const events=[questionPopupKey,questionDesktopKey,'storage','focus'];
+   for(const event of events)window.addEventListener(event,sync);
+   return()=>{stop?.();for(const event of events)window.removeEventListener(event,sync);};
   },[statusStore]);
   if(!enabled)return null;
-  const item=pendingQuestions(statusStore).find(row=>!hidden.includes(row.key));
+  const preferDesktop=readQuestionDesktop()&&desktopReady();
+  const item=pendingQuestions(statusStore).find(row=>!hidden.includes(row.key)&&
+   (!preferDesktop||desktop.current?.failedDesktop.has(row.key)));
   if(!item)return null;
   const {id,pending,q,key}=item;
   const choices=selectableQuestion(pending)?.options??[];
@@ -1512,10 +1519,16 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    const observeStages=observeStageTransitions((from,to)=>{
     const key='notice:stage:'+sessionId+':'+from.id;
     const accepted=stageText(from,from.title),next=stageText(to,to.title);
-    markUnread(key);setStageNotice({sessionId,key,from:accepted,to:next});
-    if(eventPreference('stage-desktop',false))desktopAlert(t.stageNoticeTitle,accepted+' · '+t.stageNoticeNext+' · '+next,key,getWorkspaceTitle?.(sessionId));
+    markUnread(key);
+    const sent=eventPreference('stage-desktop',false)&&desktopAlert(t.stageNoticeTitle,accepted+' · '+t.stageNoticeNext+' · '+next,key,getWorkspaceTitle?.(sessionId));
+    setStageNotice(sent?null:{sessionId,key,from:accepted,to:next});
    });
-   const observeGoal=observeGoalStop((key,goal)=>{if(goalNoticeEnabled.current)setGoalNotice({sessionId,key,goal});});
+   const observeGoal=observeGoalStop((key,goal)=>{
+    if(!goalNoticeEnabled.current)return;
+    markNoticeUnread('goal:'+goal.id);
+    const sent=notifyGoalStop(labels[window.__easyTaskLanguage]??t,key,goal,getWorkspaceTitle?.(sessionId));
+    setGoalNotice(sent?null:{sessionId,key,goal});
+   });
    const load=async()=>{if(!sessionId)return;const seq=++sequence.current,ac=new AbortController();controllers.add(ac);try{const r=await api('snapshot',{sessionId},ac.signal);if(closed||gen!==generation.current||seq!==sequence.current)return;if(!r.ok)throw Error();anchor.current=performance.now();setData({...r.value,delta:planDelta(r.value.stagesVisible===false?null:r.value.progress),setupWarning:observeSetup(r.value.stagesVisible===false?null:r.value.progress)});setError(false);
     const stageAlerts=readStageNotices(stageNoticeEnabled.current);
     if(stageAlerts!==stageNoticeEnabled.current)updateStageNotices(stageAlerts);
@@ -1535,7 +1548,6 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    window.addEventListener('keydown',unlock,{once:true,capture:true});
    return()=>{window.removeEventListener('pointerdown',unlock,true);window.removeEventListener('keydown',unlock,true);};
   },[goalNotices]);
-  useEffect(()=>{if(goalNotices&&goalNotice&&goalNotice.sessionId===sessionId){markNoticeUnread('goal:'+goalNotice.goal.id);notifyGoalStop(t,goalNotice.key,goalNotice.goal,getWorkspaceTitle?.(sessionId));}},[goalNotice,goalNotices,sessionId,t]);
   useEffect(()=>{
    if(!fresh)return;
    window.__easyTaskLanguage=lang;
