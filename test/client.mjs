@@ -286,6 +286,19 @@ test('each stage bar shows its evidence-based percentage, fixed status percentag
  assert(!JSON.stringify(planned).includes('"–"'));
 });
 
+test('an unsaved task highlights only referenced plan rows and leaves counts and evidence unchanged',()=>{
+ const f=fixture(),t=f.api.labels.ru;
+ const value={available:true,total:3,accepted:0,stages:['3','4','7'].map(id=>({id,title:'Этап '+id+'. Проверка',status:'partial'}))};
+ const props={value,t,running:true,assignmentHint:{ids:['3','7'],task:'41'},stageFilter:'in_progress'};
+ const bar=f.api.Progress(props);
+ assert.match(JSON.stringify(bar),/По поручению №41/);
+ assert(f.find(bar,n=>n.props?.['data-task-activity-stage']==='3'));
+ assert(!f.find(bar,n=>n.props?.['data-task-activity-stage']==='4'));
+ assert(f.find(bar,n=>n.props?.['data-task-activity-stage']==='7'));
+ assert(!JSON.stringify(f.api.Progress({...props,running:false})).includes('По поручению'));
+ assert(!JSON.stringify(f.api.Progress({...props,activeStageIds:['4']})).includes('По поручению'));
+ assert(value.stages.every(s=>s.status==='partial'));
+});
 test('short bars stay compact across filters and focus rows show every assigned worker once',()=>{
  const f=fixture(),t=f.api.labels.ru;
  const stages=[{id:'p',title:'Проект',status:'partial'},{id:'child',title:'Данные',parentStageId:'p',status:'verification'},{id:'done',title:'Проверки',status:'accepted'}];

@@ -2,6 +2,7 @@ import {createHash, randomUUID} from 'node:crypto';
 import {mkdir, open, rename, rm, unlink, writeFile} from 'node:fs/promises';
 import {dirname, isAbsolute, join, resolve} from 'node:path';
 import {boundedRead, createProgressStore, reportRevision, stateDirectory, STAGE_ROLES} from './lib/progress.js';
+import {assignmentFocus} from './lib/assignment-focus.js';
 import {timingReader} from './lib/request-timing.js';
 import {createActivityStore, validStagePercent} from './lib/activity.js';
 import {registerContinuationCheck} from './lib/continuation.js';
@@ -86,6 +87,7 @@ export function createTaskPanel(ctx, config = {}) {
   const hostAdapterId = config.budgetAdapterId ?? (adapters.length === 1 ? adapters[0].id : '');
   const progress = createProgressStore(config), settings = createSettingsStore(config, {showProgress: config.showProgress ?? true, showBudget: config.showBudget ?? true, showTiming: config.showTiming ?? true, budgetAdapterId: hostAdapterId, language: config.language ?? 'auto', appearance: config.appearance ?? 'balanced'}), readTiming = timingReader(ctx);
   const activity = createActivityStore(stateDirectory(config));
+  const readAssignment=assignmentFocus(ctx,readTiming);
   const stageDirectory = join(stateDirectory(config), 'stage-display');
   const stageDisplayPath = (id, cwd) => join(stageDirectory, hash(JSON.stringify([id, cwd])) + '.json');
   async function stageDisplay(id, cwd) {
@@ -271,7 +273,13 @@ export function createTaskPanel(ctx, config = {}) {
       activeFor(rootId, root, boundary?.openTurnStartSeq, ownProgress, rootTiming),
       backgroundFor(rootId, root, ownProgress),
     ]);
-    return {sessionId, taskStarted, stagesVisible, progress: ownProgress.available ? ownProgress : fallback ?? ownProgress, activeStages: active.stageIds, activeStageEstimates: active.stageEstimates, ...background, goal:sessionId===rootId?goalState(root.agent):undefined, activeTurn: boundary?.openTurnStartSeq ?? null, budget, requestTiming, preferences: saved.preferences, settingsRevision: saved.revision, adapters: adapters.map(({id, label}) => ({id, label})), ...(fallback ? {fallbackTaskProgress: fallback} : {})};
+    const turn=boundary?.openTurnStartSeq;
+    const hint=stagesVisible!==false&&rootTiming.running&&rootTiming.turnStartSeq===turn&&
+      !active.marked&&!active.stageIds.length&&!Object.keys(background.backgroundStages).length&&
+      Date.parse(ownProgress.updatedAt)<rootTiming.startedAt?
+      await readAssignment(root.agent,turn,ownProgress):null;
+    const assignmentHint=hint&&turnFor(root.session)===turn?hint:null;
+    return {sessionId, taskStarted, stagesVisible, assignmentHint, progress: ownProgress.available ? ownProgress : fallback ?? ownProgress, activeStages: active.stageIds, activeStageEstimates: active.stageEstimates, ...background, goal:sessionId===rootId?goalState(root.agent):undefined, activeTurn: boundary?.openTurnStartSeq ?? null, budget, requestTiming, preferences: saved.preferences, settingsRevision: saved.revision, adapters: adapters.map(({id, label}) => ({id, label})), ...(fallback ? {fallbackTaskProgress: fallback} : {})};
   }
   async function reports({sessionId, before, from, to, query: rawQuery}) {
     if (!validId(sessionId) || (before !== undefined && (!Number.isSafeInteger(before) || before <= 0))
@@ -385,7 +393,7 @@ export async function apply(ctx, config = {}) {
   ctx.effect?.(() => ctx.systemPrompt.section({
     name: 'task-panel-progress',
     order: 10360,
-    text: 'Если ты субагент, прочитай get_task_progress и вызови mark_task_stage для подтверждённого этапа своего поручения. Смена этапа в подзадаче обновляет только эту отметку. Общую сводку и приёмку ведёт ведущий. Если ты ведущий и знаешь ID из get_task_progress, начинай каждое поручение субагенту, в том числе повторное, с [stage:ID] или [stages:ID1,ID2] для автоматической привязки. Не подставляй порядковые номера вместо ID. При записи подзадачи укажи parentStageId — точный ID её основного этапа из этой же сводки, если связь подтверждена. Не угадывай его. В смешанном плане помечай общие этапы в начале note меткой [Глобальный], подзадачи — [Задача]. Существующие метки [Функция] и [Стенд] сохраняй. В каждом рабочем запросе по согласованному плану сначала прочитай get_task_progress и сверь следующий шаг с планом. До начала работы вызови mark_task_stage с подтверждёнными ID текущих этапов. Когда меняешь план или переходишь к другому пункту, сначала отметь новый пункт, даже если его статус «Ждёт приёмки» и ты сейчас проводишь ревью. Поле stageEstimates необязательно: передай [{stageId, percent}] (целое 0–99) только если можешь объяснить оценку по выполненным проверяемым подпунктам. Иначе оставь только ID. В ходе работы и перед ответом при изменении статусов или оснований вызови report_task_progress с точной ревизией и полным списком этапов; сохрани остальные статусы и укажи evidence для каждого этапа ([] при отсутствии). После записи отметь этап заново, если работа продолжается. В report_task_progress передавай estimatePercent (0–99) для этапа, только если можешь объяснить оценку по проверяемым подпунктам. Приёмку подтверждай по её критериям. Для обычного вопроса без работы по плану пропусти эти действия. Не меняй план без согласования, не меняй бюджет и не запускай проверки только ради панели.',
+    text: 'Если ты субагент, прочитай get_task_progress и вызови mark_task_stage для подтверждённого этапа своего поручения. Смена этапа в подзадаче обновляет только эту отметку. Общую сводку и приёмку ведёт ведущий. Если ты ведущий и знаешь ID из get_task_progress, начинай каждое поручение субагенту, в том числе повторное, с [stage:ID] или [stages:ID1,ID2] для автоматической привязки. Не подставляй порядковые номера вместо ID. При записи подзадачи укажи parentStageId — точный ID её основного этапа из этой же сводки, если связь подтверждена. Не угадывай его. В смешанном плане помечай общие этапы в начале note меткой [Глобальный], подзадачи — [Задача]. Существующие метки [Функция] и [Стенд] сохраняй. В каждом рабочем запросе по согласованному плану сначала прочитай get_task_progress и сверь следующий шаг с планом. Если текущей подзадачи нет в сводке, добавь её вместе с остальными этапами через report_task_progress и привяжи к подтверждённому основному этапу. До начала работы вызови mark_task_stage с подтверждёнными ID текущих этапов, в том числе когда продолжаешь работу сам после субагента. Когда меняешь план или переходишь к другому пункту, сначала отметь новый пункт, даже если его статус «Ждёт приёмки» и ты сейчас проводишь ревью. Поле stageEstimates необязательно: передай [{stageId, percent}] (целое 0–99) только если можешь объяснить оценку по выполненным проверяемым подпунктам. Иначе оставь только ID. В ходе работы и перед ответом при изменении статусов или оснований вызови report_task_progress с точной ревизией и полным списком этапов; сохрани остальные статусы и укажи evidence для каждого этапа ([] при отсутствии). После записи отметь этап заново, если работа продолжается. В report_task_progress передавай estimatePercent (0–99) для этапа, только если можешь объяснить оценку по проверяемым подпунктам. Приёмку подтверждай по её критериям. Для обычного вопроса без работы по плану пропусти эти действия. Не меняй план без согласования, не меняй бюджет и не запускай проверки только ради панели.',
   }), 'task panel guidance');
   await panel.registerTools();
   registerTaskPanelRoutes(ctx, panel);

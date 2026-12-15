@@ -22,6 +22,40 @@ import {mkdtemp, mkdir, readFile, realpath, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 
+test('the current assignment can explain stale progress but can never mark or accept a stage',async()=>{
+ const cwd=await realpath(process.cwd());
+ const stateDir=await mkdtemp(join(tmpdir(),'panel-hint-'));
+ const session={id:'hint',header:{cwd,origin:'root'},seq:701};
+ const agent={id:session.id,session,status:'running'};
+ let turn=10,reads=0;
+ const start=Date.now()-4000;
+ const events=[{type:'turn/start',seq:turn,time:start}];
+ for(let seq=15;seq<700;seq+=8)events.push({type:'tool/call',seq,data:{name:'edit'}});
+ events[1].data={name:'chain_implement',arguments:JSON.stringify({prompt:'Задача №41 (шестой раунд, этапы 3/7 — проверка); секретный текст'})};
+ const query={listEvents:async()=>events,readEvent:async({seq,before})=>{
+  reads++;return {events:events.filter(e=>e.seq>=seq-before&&e.seq<=seq),target:events.find(e=>e.seq===seq)};
+ }};
+ const ctx={agents:{get:()=>agent,turnBoundaryOf:()=>({openTurnStartSeq:turn,lastTurn:1})},get:key=>key==='sessionQuery'?query:undefined};
+ const panel=createTaskPanel(ctx,{stateDir});
+ const stages=['3','7'].map(id=>({id,title:'Этап '+id+'. Проверка',status:'partial',evidence:[]}));
+ await panel.progress.report({taskId:agent.id,cwd,input:{title:'Plan',scopeSource:'package.json',expectedRevision:null,stages}});
+ events[0].time=Date.now();
+ await new Promise(resolve=>setTimeout(resolve,5));
+ events[0].time=Date.now();
+ const snapshot=await panel.snapshot(agent.id);
+ assert.deepEqual(snapshot.assignmentHint,{ids:['3','7'],task:'41'});
+ assert.deepEqual(snapshot.activeStages,[]);
+ assert.equal(snapshot.progress.accepted,0);
+ assert(!JSON.stringify(snapshot).includes('секретный текст'));
+ const totalReads=reads;
+ await panel.snapshot(agent.id);
+ assert.equal(reads,totalReads);
+ await panel.markStage({sessionId:agent.id,stageIds:['7']});
+ assert.equal((await panel.snapshot(agent.id)).assignmentHint,null);
+ turn=710;session.seq=711;events.push({type:'turn/start',seq:turn,time:Date.now()});
+ assert.equal((await panel.snapshot(agent.id)).assignmentHint,null);
+});
+
 test('a fresh current report shows its only working stage even without an explicit mark', async () => {
   const cwd = await realpath(process.cwd());
   const stateDir = await mkdtemp(join(tmpdir(), 'easytask-fresh-focus-'));
