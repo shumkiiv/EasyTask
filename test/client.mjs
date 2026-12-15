@@ -524,6 +524,11 @@ test('legend uses seven distinct scalable symbols in 24 pixel tiles',()=>{
   paths.add(icon.children[0].props.d);
  }
  assert.equal(paths.size,7);
+ const agents=f.find(legend,n=>n.props?.['data-task-agent-legend']);
+ assert(f.find(agents,n=>n.props?.['data-task-agent-count']===1));
+ assert.match(JSON.stringify(agents),/учитывается один раз/);
+ assert.match(JSON.stringify(agents),/По ветке/);
+ assert(!f.find(f.api.ProgressDialog({kind:'details',t,value:{available:true,stages:[]}}),n=>n.props?.['data-task-agent-legend']));
 });
 
 test('legend and stage details open distinct windows from their own group of buttons',()=>{
