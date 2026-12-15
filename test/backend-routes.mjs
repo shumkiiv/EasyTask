@@ -374,8 +374,13 @@ test('agent tools expose a short revision and reject mangled or stale updates wi
   const report = registered.find(tool => tool.name === 'report_task_progress');
   const exec = {agent};
   const input = {title: 'Plan', scopeSource: 'PLAN.md', expectedRevision: null, stages: [{id:'s', title:'Stage', status:'planned', evidence:[]}]};
+  const initial = JSON.parse((await read.execute({}, exec)).text);
+  assert.equal(initial.reason, 'not-recorded');
+  assert.equal(initial.firstReport.expectedRevision, null);
+  assert.match(initial.firstReport.hint, /report_task_progress.*scopeSource.*invalid-scope/);
   await report.execute(input, exec);
   const snapshot = JSON.parse((await read.execute({}, exec)).text);
+  assert.equal(snapshot.firstReport, undefined);
   assert.match(snapshot.revision, /^r-[a-f0-9]{24}$/);
   await assert.rejects(() => report.execute({...input, expectedRevision:'a'.repeat(47)}, exec), /invalid-revision-format.*get_task_progress/);
   const update = JSON.parse((await report.execute({...input, expectedRevision:snapshot.revision, stages:[{...input.stages[0],status:'in_progress'}]}, exec)).text);

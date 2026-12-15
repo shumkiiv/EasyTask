@@ -19,6 +19,12 @@ const budgetFields = ['available', 'revision', 'remainingSeconds', 'budgetSecond
 const toolOutput = {schema: {type: 'object', additionalProperties: false, properties: {text: {type: 'string'}}}, render: (_args, value) => [{type: 'text', text: value?.text ?? ''}]};
 const text = value => ({text: JSON.stringify(value)});
 function progressToolText(value) {
+  if (value.available === false && value.reason === 'not-recorded') {
+    return text({...value, firstReport: {
+      expectedRevision: null,
+      hint: 'Сводки ещё нет. Это штатное состояние до первой записи. Создание задачи или подтверждение в интерфейсе EasyTask не требуется. Не блокируй цель только из-за отсутствия сводки. Если работа идёт по плану, ведущий вызывает report_task_progress с полным списком этапов и expectedRevision: null. Субагент сообщает ведущему. В scopeSource передай относительный путь к существующему файлу плана в проекте, например docs/plan.md. В evidence укажи пути к материалам или [] при их отсутствии. Допустимы .md, .txt, .json, .log без номеров строк. При invalid-scope проверь пути. Не меняй согласования самой задачи.'
+    }});
+  }
   if (typeof value.revision !== 'string') return text(value);
   const {revision, ...report} = value;
   return text({revision: reportRevision(revision), ...report});
