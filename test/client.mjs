@@ -182,12 +182,14 @@ test('folded lead and background activity are distinct from an unknown percentag
  assert(f.find(f.render(),n=>n.props?.['data-busy-dot']));
  f.states[0].runningSubagents=0;
  assert(!f.find(f.render(),n=>n.props?.['data-busy-dot']));
- assert(f.find(f.render(),n=>n.props?.['data-moving']));
+ assert(!f.find(f.render(),n=>n.props?.['data-moving']));
+ assert(!f.find(f.render(),n=>n.props?.role==='progressbar'));
 });
 test('folded progress is per chat, independent of filters and counts mixed plans once',()=>{
  const store=new Map();
  const browserFeatures={localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)}};
  const snapshot=budgetSnapshot();
+ snapshot.requestTiming={running:true,elapsedSeconds:1};
  snapshot.progress={available:true,basis:'current',total:3,scopeSource:'plan.md',stages:[
   {id:'root',title:'Root',status:'partial'},{id:'parent',title:'Parent',note:'[Global]',status:'accepted'},
   {id:'child',title:'Child',parentStageId:'root',status:'accepted'}]};
@@ -201,8 +203,8 @@ test('folded progress is per chat, independent of filters and counts mixed plans
  assert.equal(bar(f.render()).props['aria-valuenow'],50);
  assert.equal(bar(open().render()).props['aria-valuenow'],50);
  assert(!f.find(f.render(),n=>n.props?.className==='task-panel-actions'));
- assert(bar(f.render({sessionId:'s2'})));
-  assert(bar(open().render({sessionId:null})));
+ assert(!bar(f.render({sessionId:'s2'})));
+  assert(!bar(open().render({sessionId:null})));
   const second=open();
   button(second.render({sessionId:'s2'}),false).props.onClick();
   assert(!bar(open().render({sessionId:'s3'})));
@@ -210,7 +212,7 @@ test('folded progress is per chat, independent of filters and counts mixed plans
   button(f.render(),false).props.onClick();
   button(f.render(),true).props.onClick();
   assert(!bar(open().render({sessionId:'s2'})));
-  assert(bar(open().render({sessionId:'s4'})));
+  assert(f.find(open().render({sessionId:'s4'}),n=>n.props?.['data-task-folded']));
  f.states[0]={...snapshot,progress:{...snapshot.progress,stages:snapshot.progress.stages.map(s=>({...s,status:'accepted'}))}};
  assert.equal(bar(f.render()).props['aria-valuenow'],100);
  button(f.render(),false).props.onClick();
@@ -237,7 +239,7 @@ test('old collapsed chats seed the default and inherited choices survive toggles
  });
 
 test('folded unknown progress animates without inventing a zero and updates when a plan arrives',()=>{
- const f=fixture();
+ const f=fixture();f.states[0].requestTiming={running:true,elapsedSeconds:1};
  f.find(f.render(),n=>n.props?.['data-task-fold']).props.onClick();
  const bar=()=>f.find(f.render(),n=>n.props?.role==='progressbar');
  assert.equal(bar().props['aria-valuenow'],undefined);
@@ -249,9 +251,68 @@ test('folded unknown progress animates without inventing a zero and updates when
  f.states[0]={...f.states[0],progress:{...value,basis:'historical'}};
  assert.equal(bar().props['aria-valuenow'],undefined);
  f.states[0]={...f.states[0],progress:value};f.states[1]=true;
- assert.equal(bar().props['aria-valuenow'],undefined);
+ assert(!bar());
 });
-test('blank chats put the version beside the menu without an empty header',()=>{
+test('idle hides both bars, background work resumes them, timeout keeps the last plan',()=>{
+  const snapshot=budgetSnapshot();
+  snapshot.requestTiming={running:false,state:'finished',elapsedSeconds:38};
+  snapshot.taskSeconds=17682;
+  snapshot.progress={available:true,basis:'current',total:1,accepted:0,stages:[{id:'p',title:'Work',status:'in_progress'}]};
+  const f=fixture({snapshot});
+  const expanded=()=>f.api.Progress(f.find(f.render(),n=>n.type===f.api.Progress).props);
+  const bars=tree=>f.find(tree,n=>n.props?.role==='listitem'||n.props?.role==='progressbar');
+  assert(!bars(expanded()));
+  snapshot.runningSubagents=1;
+  snapshot.backgroundStages={p:1};
+  assert(bars(expanded()));
+  f.states[1]=true;
+  assert(!bars(expanded()));
+  assert.match(JSON.stringify(expanded()),/Offline/);
+  f.states[1]=false;
+  f.find(f.render(),n=>n.props?.['data-task-fold']).props.onClick();
+  assert(bars(f.render()));
+  snapshot.runningSubagents=0;
+  snapshot.goal={phase:'blocked',roundsStarted:40,maxGoalRounds:40};
+  assert(!bars(f.render()));
+  assert.match(JSON.stringify(f.render()),/Round limit reached.*Rounds left 0/);
+  snapshot.goal={phase:'active',roundsStarted:7,maxGoalRounds:40};
+  assert(!bars(f.render()));
+  assert.match(JSON.stringify(f.render()),/Rounds left 33/);
+ });
+ test('live focus overrides a stale saved stage and counts all confirmed children',()=>{
+  const f=fixture(),t=f.api.labels.en;
+  const value={available:true,basis:'current',updatedAt:new Date(Date.now()-73*60000).toISOString(),total:4,stages:[
+   {id:'old',title:'Earlier',status:'in_progress'},
+   {id:'p',title:'Parent',status:'partial'},
+   {id:'done',title:'Checked',status:'accepted',parentStageId:'p'},
+   {id:'live',title:'New',status:'partial',parentStageId:'p'}]};
+  const props={value,t,runningSubagents:1,backgroundStages:{live:1},stageFilter:'in_progress',stageLevel:'global'};
+  const view=JSON.stringify(f.api.Progress(props));
+  assert.match(view,/subtasks accepted 1\/2/);
+  assert.match(view,/Report age: 73/);
+  assert(!view.includes('Earlier'));
+  const child=JSON.stringify(f.api.Progress({...props,stageLevel:'local'}));
+  assert.match(child,/plan status differs/);
+  assert(!child.includes('Earlier'));
+  assert.equal(value.stages[3].status,'partial');
+ });
+ test('assignment history deduplicates, survives reload and separates plans and chats',()=>{
+  const store=new Map(),f=fixture({browserFeatures:{localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)}}});
+  const log=f.api.activityLog('private-chat');
+  const data={progress:{available:true,basis:'current',scopeSource:'secret.md',stages:[{id:'p',title:'Private title',status:'planned'}]},agentBadges:[{number:2,stageIds:['p']}]};
+  assert.equal(log(data)[0].work,'#1 A2');
+  assert.equal(log(data).length,1);
+  data.agentBadges=[];
+  assert.equal(log(data).length,2);
+  data.progress.scopeSource='replacement.md';
+  assert.equal(log(data)[0].changed,true);
+  assert.equal(f.api.activityLog('private-chat')(data).length,3);
+  assert.equal(f.api.activityLog('other-chat')(data).length,1);
+  assert(!/private-chat|secret.md|Private title|replacement.md/.test(JSON.stringify([...store])));
+  for(let i=0;i<36;i++){data.progress.scopeSource='plan'+i;log(data);}
+  assert.equal(log(data).length,30);
+ });
+ test('blank chats put the version beside the menu without an empty header',()=>{
  const f=fixture(),view=f.render();
  const toolbar=f.find(view,node=>node.props?.className==='task-panel-actions');
  assert.equal(toolbar.props.style.marginTop,0);
@@ -628,7 +689,7 @@ test('both filters survive reopening by chat and plan and reset together on empt
  const storage=new Map();
  const browserFeatures={localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,v)=>storage.set(key,v),removeItem:key=>storage.delete(key)}};
  const open=(sessionId='s1',scopeSource='work/private.md')=>{
-  const snapshot={...budgetSnapshot(),sessionId,progress:{available:true,scopeSource,total:2,accepted:1,stages:[
+  const snapshot={...budgetSnapshot(),sessionId,requestTiming:{running:true},progress:{available:true,scopeSource,total:2,accepted:1,stages:[
    {id:'0',title:'Этап 0. Основа',status:'partial'},{id:'a',title:'Проверка',status:'accepted'}]}};
   const f=fixture({snapshot,browserFeatures});
   const props=()=>f.find(f.render({sessionId}),n=>n.type===f.api.Progress).props;
@@ -668,7 +729,7 @@ test('pending stages allow a prefilter before the first report',()=>{
 });
 
 test('stage filter is shared by the toolbar and the table and preserves plan numbers',()=>{
- const snapshot=budgetSnapshot();
+ const snapshot=budgetSnapshot();snapshot.requestTiming={running:true};
  snapshot.progress={available:true,scopeSource:'PLAN.md',total:3,accepted:1,stages:[
   {id:'a',title:'First',status:'accepted'},{id:'b',title:'Second',status:'blocked'},{id:'c',title:'Third',status:'planned'}]};
  const f=fixture({snapshot}),t=f.api.labels.en;

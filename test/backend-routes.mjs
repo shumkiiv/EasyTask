@@ -154,7 +154,10 @@ test('the owner snapshot exposes native goal state without its objective',async(
  ctx.get=key=>key==='goals'?ctx.goals:undefined;
  const panel=createTaskPanel(ctx,{stateDir:await mkdtemp(join(tmpdir(),'panel-goal-'))});
  assert.deepEqual((await panel.snapshot('root-1')).goal,{id:'goal-1',revision:2,phase:'blocked',activation:'disarmed'});
- Object.defineProperty(ctx,'goals',{get(){throw Error('service unavailable');}});
+ ctx.goals.get=()=>({id:'goal-1',phase:'active',roundsStarted:39,maxGoalRounds:40});
+  const counted=(await panel.snapshot('root-1')).goal;
+  assert.equal(counted.maxGoalRounds-counted.roundsStarted,1);
+  Object.defineProperty(ctx,'goals',{get(){throw Error('service unavailable');}});
  assert.equal((await panel.snapshot('root-1')).goal,undefined);
 });
 
