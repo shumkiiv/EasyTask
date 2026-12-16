@@ -144,6 +144,24 @@ test('main actions keep their labels and each has a distinct decorative icon',()
  assert(f.find(help,node=>node.props?.['data-task-action-icon']==='help')?.children.includes('?'));
 });
 
+test('folded lead and background activity are distinct from an unknown percentage',()=>{
+ const snapshot=budgetSnapshot();
+ snapshot.preferences.language='ru';
+ snapshot.requestTiming={elapsedSeconds:0,running:true};
+ const f=fixture({snapshot});
+ f.find(f.render(),n=>n.props?.['data-task-fold']).props.onClick();
+ assert.match(JSON.stringify(f.render()),/Ведущий работает/);
+ assert(!f.find(f.render(),n=>n.props?.['data-folded-agents']));
+ f.states[0]={...snapshot,requestTiming:{running:false},runningSubagents:2,agentBadges:[{number:1,alias:0,icon:2},{number:2,alias:1,icon:3}]};
+ const agents=f.find(f.render(),n=>n.props?.['data-folded-agents']);
+ assert.match(JSON.stringify(agents),/Работают агенты:.*A1.*Ирис.*A2.*Маяк/);
+ f.states[0].preferences.showFoldedAgents=false;
+ assert(!f.find(f.render(),n=>n.props?.['data-folded-agents']));
+ assert(f.find(f.render(),n=>n.props?.['data-busy-dot']));
+ f.states[0].runningSubagents=0;
+ assert(!f.find(f.render(),n=>n.props?.['data-busy-dot']));
+ assert(f.find(f.render(),n=>n.props?.['data-moving']));
+});
 test('folded progress is per chat, independent of filters and counts mixed plans once',()=>{
  const store=new Map();
  const browserFeatures={localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)}};

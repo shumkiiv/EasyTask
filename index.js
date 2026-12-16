@@ -14,8 +14,8 @@ const validId = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.t
 const validUUID = value => typeof value === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value);
 const hash = value => createHash('sha256').update(value).digest('hex');
 const error = code => Object.assign(new Error(code), {code});
-const prefFields = ['showProgress', 'showBudget', 'showTiming', 'budgetAdapterId', 'language', 'appearance', 'simpleReplies', 'showPercent'];
-const defaultPreferences = {showProgress: true, showBudget: true, showTiming: true, budgetAdapterId: '', language: 'auto', appearance: 'balanced', simpleReplies: false, showPercent: true};
+const prefFields = ['showProgress', 'showBudget', 'showTiming', 'budgetAdapterId', 'language', 'appearance', 'simpleReplies', 'showPercent', 'showFoldedAgents'];
+const defaultPreferences = {showProgress: true, showBudget: true, showTiming: true, budgetAdapterId: '', language: 'auto', appearance: 'balanced', simpleReplies: false, showPercent: true, showFoldedAgents: true};
 const budgetFields = ['available', 'revision', 'remainingSeconds', 'budgetSeconds', 'cyclesUsed', 'maxCycles', 'paused', 'phase', 'epoch', 'roundRemainingSeconds', 'canReset', 'canGrant', 'canAdjust', 'canDefer', 'canCancelDeferred', 'canResumeAfter', 'disabledReason', 'serverTime', 'actions', 'deferred'];
 const toolOutput = {schema: {type: 'object', additionalProperties: false, properties: {text: {type: 'string'}}}, render: (_args, value) => [{type: 'text', text: value?.text ?? ''}]};
 const text = value => ({text: JSON.stringify(value)});
@@ -39,7 +39,7 @@ function execScope(ctx, exec, write = false) { const agent = exec?.agent, sessio
 
 function createSettingsStore(config, initialPreferences) {
   const path = join(stateDirectory(config), 'settings.json');
-  const validPreferences = (preferences, adapterIds, allowPartial = false, allowStaleAdapter = false) => preferences && typeof preferences === 'object' && !Array.isArray(preferences) && Object.keys(preferences).every(key => prefFields.includes(key)) && (allowPartial || prefFields.every(key => Object.hasOwn(preferences, key))) && ['showProgress','showBudget','showTiming','simpleReplies','showPercent'].every(key => !Object.hasOwn(preferences, key) || typeof preferences[key] === 'boolean') && (!Object.hasOwn(preferences, 'language') || ['auto', 'ru', 'en'].includes(preferences.language)) && (!Object.hasOwn(preferences, 'appearance') || ['balanced', 'compact', 'detailed'].includes(preferences.appearance)) && (!Object.hasOwn(preferences, 'budgetAdapterId') || (typeof preferences.budgetAdapterId === 'string' && (!preferences.budgetAdapterId || allowStaleAdapter || adapterIds.has(preferences.budgetAdapterId))));
+  const validPreferences = (preferences, adapterIds, allowPartial = false, allowStaleAdapter = false) => preferences && typeof preferences === 'object' && !Array.isArray(preferences) && Object.keys(preferences).every(key => prefFields.includes(key)) && (allowPartial || prefFields.every(key => Object.hasOwn(preferences, key))) && ['showProgress','showBudget','showTiming','simpleReplies','showPercent','showFoldedAgents'].every(key => !Object.hasOwn(preferences, key) || typeof preferences[key] === 'boolean') && (!Object.hasOwn(preferences, 'language') || ['auto', 'ru', 'en'].includes(preferences.language)) && (!Object.hasOwn(preferences, 'appearance') || ['balanced', 'compact', 'detailed'].includes(preferences.appearance)) && (!Object.hasOwn(preferences, 'budgetAdapterId') || (typeof preferences.budgetAdapterId === 'string' && (!preferences.budgetAdapterId || allowStaleAdapter || adapterIds.has(preferences.budgetAdapterId))));
   const read = async adapterIds => { try { const raw = await boundedRead(path, 65536); const value = JSON.parse(raw); if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length !== 1 || !Object.hasOwn(value, 'preferences') || !validPreferences(value.preferences, adapterIds, true, true)) throw error('invalid-settings'); return {value, revision: hash(raw)}; } catch (cause) { if (cause.code === 'ENOENT') return {value: {preferences: {}}, revision: null}; throw cause; } };
   let queued = Promise.resolve();
   const defaults = {...defaultPreferences, ...initialPreferences};
@@ -211,6 +211,21 @@ export function createTaskPanel(ctx, config = {}) {
   }
   // Slots belong to live agents, not stage positions. Keep IDs on the server.
   const agentSlots = new WeakMap();
+  const identities = new WeakMap();
+  function agentIdentity(agent,used,usedIcons){
+    const turn=turnFor(agent.session);
+    let current=identities.get(agent.session);
+    if(!current||current.turn!==turn){
+      // A display nickname is scoped to one run. Nothing is written to the session.
+      const options=Array.from({length:24},(_,i)=>i).filter(i=>!used.has(i));
+      const icons=Array.from({length:24},(_,i)=>i).filter(i=>!usedIcons.has(i));
+      const pick=pool=>pool.length?pool[Math.floor(Math.random()*pool.length)]:Math.floor(Math.random()*24);
+      current={turn,alias:pick(options),icon:pick(icons)};
+      identities.set(agent.session,current);
+    }
+    used.add(current.alias);usedIcons.add(current.icon);
+    return {alias:current.alias,icon:current.icon};
+  }
   function slotsFor(session,agents) {
     const slots=agentSlots.get(session)??new Map();
     const ids=new Set(agents.map(agent=>agent.id));
@@ -249,7 +264,9 @@ export function createTaskPanel(ctx, config = {}) {
     const live=subagents.filter(agent=>agent.status==='running');
     const slots=slotsFor(root.session,live);
     const runningMarks=marks.filter((_,index)=>subagents[index].status==='running');
-    const agentBadges=live.map((agent,index)=>({number:slots.get(agent.id),stageIds:runningMarks[index]}))
+    const existing=live.map(a=>identities.get(a.session)).filter(Boolean);
+    const used=new Set(existing.map(item=>item.alias)),usedIcons=new Set(existing.map(item=>item.icon));
+    const agentBadges=live.map((agent,index)=>({number:slots.get(agent.id),stageIds:runningMarks[index],...agentIdentity(agent,used,usedIcons)}))
       .sort((a,b)=>a.number-b.number);
     const backgroundStages = Object.fromEntries(report.available ? report.stages.flatMap(stage => {
       const count = runningMarks.filter(ids => ids.includes(stage.id)).length;

@@ -10,9 +10,11 @@ test('a blank chat can read and persist the simple replies preference', async ()
   assert.equal(first.ok, true);
   assert.equal(first.value.preferences.simpleReplies, false);
   assert.equal(first.value.preferences.showPercent, true);
-  const saved = await handleRpc(panel, 'settings', {expectedRevision:first.value.revision, changes:{simpleReplies:true,showPercent:false}}, owner);
+  assert.equal(first.value.preferences.showFoldedAgents,true);
+  const saved = await handleRpc(panel, 'settings', {expectedRevision:first.value.revision, changes:{simpleReplies:true,showPercent:false,showFoldedAgents:false}}, owner);
   assert.equal(saved.ok, true);
   const restarted = createTaskPanel({}, {stateDir});
+  assert.equal((await restarted.preferences()).preferences.showFoldedAgents,false);
   assert.equal((await handleRpc(restarted, 'preferences', {}, owner)).value.preferences.simpleReplies, true);
   assert.equal((await handleRpc(restarted, 'preferences', {}, owner)).value.preferences.showPercent, false);
   assert.equal((await handleRpc(restarted, 'preferences', {}, {principal:{kind:'agent'}})).ok, false);
@@ -273,9 +275,12 @@ test('a running subagent marks its own turn without changing the root report or 
  await mark.execute({stageIds:['review']},{agent:unrelated});
  const current=await panel.snapshot(root.id);
  assert.deepEqual(current.backgroundStages,{review:1});
- assert.deepEqual(current.agentBadges,[{number:1,stageIds:['review']},{number:2,stageIds:[]}]);
+ assert.deepEqual(current.agentBadges.map(({number,stageIds})=>({number,stageIds})),[{number:1,stageIds:['review']},{number:2,stageIds:[]}]);
+ assert.notEqual(current.agentBadges[0].alias,current.agentBadges[1].alias);
+ assert.notEqual(current.agentBadges[0].icon,current.agentBadges[1].icon);
+ assert(current.agentBadges.every(x=>Number.isInteger(x.icon)&&x.icon>=0&&x.icon<24));
  child.status='idle';
- assert.deepEqual((await panel.snapshot(root.id)).agentBadges,[{number:2,stageIds:[]}]);
+ assert.deepEqual((await panel.snapshot(root.id)).agentBadges,[current.agentBadges[1]]);
  child.status='running';
  assert.equal(current.progress.revision,before.progress.revision);
  assert.equal(current.progress.stages[0].status,'verification');
