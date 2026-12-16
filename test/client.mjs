@@ -144,6 +144,45 @@ test('main actions keep their labels and each has a distinct decorative icon',()
  assert(f.find(help,node=>node.props?.['data-task-action-icon']==='help')?.children.includes('?'));
 });
 
+test('folded progress is per chat, independent of filters and counts mixed plans once',()=>{
+ const store=new Map();
+ const browserFeatures={localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)}};
+ const snapshot=budgetSnapshot();
+ snapshot.progress={available:true,basis:'current',total:3,scopeSource:'plan.md',stages:[
+  {id:'root',title:'Root',status:'partial'},{id:'parent',title:'Parent',note:'[Global]',status:'accepted'},
+  {id:'child',title:'Child',parentStageId:'root',status:'accepted'}]};
+ const open=()=>fixture({snapshot,browserFeatures});
+ const f=open(),button=(tree,attr)=>f.find(tree,n=>n.type==='button'&&n.props?.['aria-expanded']===attr&&
+  (attr?n.props['data-task-fold']:n.props['aria-label'].includes('Expand EasyTask')));
+ const progress=f.find(f.render(),n=>n.type===f.api.Progress);
+ progress.props.onStageFilter('accepted');
+ button(f.render(),true).props.onClick();
+ const bar=tree=>f.find(tree,n=>n.props?.role==='progressbar');
+ assert.equal(bar(f.render()).props['aria-valuenow'],50);
+ assert.equal(bar(open().render()).props['aria-valuenow'],50);
+ assert(!f.find(f.render(),n=>n.props?.className==='task-panel-actions'));
+ assert(!bar(f.render({sessionId:'s2'})));
+ f.states[0]={...snapshot,progress:{...snapshot.progress,stages:snapshot.progress.stages.map(s=>({...s,status:'accepted'}))}};
+ assert.equal(bar(f.render()).props['aria-valuenow'],100);
+ button(f.render(),false).props.onClick();
+ assert.equal(f.find(f.render(),n=>n.type===f.api.Progress).props.stageFilter,'accepted');
+ assert(!bar(open().render()));
+});
+test('folded unknown progress animates without inventing a zero and updates when a plan arrives',()=>{
+ const f=fixture();
+ f.find(f.render(),n=>n.props?.['data-task-fold']).props.onClick();
+ const bar=()=>f.find(f.render(),n=>n.props?.role==='progressbar');
+ assert.equal(bar().props['aria-valuenow'],undefined);
+ assert(f.find(bar(),n=>n.props?.['data-moving']));
+ const value={available:true,total:1,stages:[{id:'one',title:'Task',status:'planned'}]};
+ f.states[0]={...f.states[0],progress:value};
+ assert.equal(bar().props['aria-valuenow'],0);
+ assert(!f.find(bar(),n=>n.props?.['data-moving']));
+ f.states[0]={...f.states[0],progress:{...value,basis:'historical'}};
+ assert.equal(bar().props['aria-valuenow'],undefined);
+ f.states[0]={...f.states[0],progress:value};f.states[1]=true;
+ assert.equal(bar().props['aria-valuenow'],undefined);
+});
 test('blank chats put the version beside the menu without an empty header',()=>{
  const f=fixture(),view=f.render();
  const toolbar=f.find(view,node=>node.props?.className==='task-panel-actions');
@@ -659,6 +698,13 @@ test('notification copy follows the Russian interface ahead of an English browse
 test('the optional simple replies instruction asks for context and consequences only when selected',()=>{
  const f=fixture();
  const ru=f.api.formatBrief({goal:'Подготовить отчёт',simpleReplies:true},'ru');
+ assert.match(ru,/2–3 реальных варианта с последствиями/);
+ assert.match(ru,/отметь рекомендуемый/);
+ assert.match(ru,/Сделай всё как рекомендуешь/);
+ assert.match(ru,/Новые разрешения, рискованные и необратимые операции согласуй отдельно/);
+ assert(!f.api.formatBrief({goal:'Тест',simpleReplies:false},'ru').includes('Сделай всё как рекомендуешь'));
+ assert.match(ru,/Не объединяй разные решения/);
+ assert.match(ru,/отдельно лимит/);
  assert.match(ru,/простым языком/); assert.match(ru,/что проверено/); assert.match(ru,/зачем нужен ответ/); assert.match(ru,/последстви/);
  const en=f.api.formatBrief({goal:'Prepare a report',simpleReplies:true},'en');
  assert.match(en,/plain language/); assert.match(en,/why you need the answer/);
