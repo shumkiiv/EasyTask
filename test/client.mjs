@@ -942,6 +942,25 @@ test('chain editor renders one route in single mode and the six fixed roles in c
  const chain=JSON.stringify(f.api.ChainEditor({state:chainState,t:f.api.labels.en,onClose:()=>{},onSave:async()=>{}}));
  for(const label of ['Lead','Plan','Implementation','Testing','Review','Acceptance'])assert(chain.includes(label));
 });
+test('model labels distinguish connections without changing raw names, efforts or saved provider IDs',()=>{
+ const f=fixture(),t=f.api.labels.ru;
+ const model={id:'deepseek-flash',name:'DeepSeek-V4.1-Flash',reasoning:{efforts:['high']}};
+ const groups=['deepseek-official','deepseek-account','gateway'].map(id=>({id,name:id==='gateway'?'Office':'DeepSeek',models:[model]}));
+ const entries=f.api.catalogModels({groups},t);
+ assert.deepEqual(Array.from(entries,x=>x.providerLabel),['DeepSeek (API)','DeepSeek (Аккаунт)','Office']);
+ assert.deepEqual(Array.from(entries,x=>x.displayName),['DeepSeek-V4.1-Flash · API','DeepSeek-V4.1-Flash · Аккаунт','DeepSeek-V4.1-Flash · Office']);
+ assert.equal(f.api.catalogModels({groups},f.api.labels.en)[1].providerLabel,'DeepSeek (Account)');
+ assert.equal(f.api.catalogModels({groups:[groups[2]]},t)[0].displayName,model.name);
+ const rec=f.api.chainRecommendations(entries).implement[0];
+ assert.equal(rec.route.provider,'deepseek-official');
+ assert.equal(rec.route.model,model.id);
+ assert.equal(rec.label,entries[0].displayName);
+ const value={available:true,stages:[{id:'one',title:'Review',status:'planned'}]};
+ const chain={catalog:{groups},current:{selection:{mode:'single',single:{provider:'deepseek-account',model:model.id}}}};
+ assert.match(JSON.stringify(f.api.ProgressDialog({kind:'details',value,t,chain})),/DeepSeek-V4.1-Flash · Аккаунт/);
+ assert.equal(model.name,'DeepSeek-V4.1-Flash');
+ assert(!Object.hasOwn(model,'displayName'));
+});
 test('chain suggestions use the catalog, with light execution and stronger planning and review',()=>{
  const f=fixture();
  const model=(id,name,ids)=>({id,name,reasoning:{efforts:ids.map(effort=>({id:effort,name:effort}))}});

@@ -1,6 +1,6 @@
 window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  const React=require('react'),h=React.createElement,{useState,useEffect,useRef}=React;
- const panelVersion='0.3.71';
+ const panelVersion='0.3.72';
  const suggestionUrl='https://github.com/shumkiiv/EasyTask/issues/new';
  const labels={
   ru:{panelPage:'Панель',planStageName:'Этап',planStageRange:'Этапы',planStageTotal:'Всего',eventNames:{completed:'Ход завершён',waiting:'Модель ждёт ответа или подтверждения',error:'Ошибка выполнения'},eventChannels:{desktop:'На рабочем столе',sound:'Звук'},toneNames:{'two-tone':'Короткий сигнал — две ноты','three-tone':'Звонкий сигнал — три ноты',arpeggio:'Перелив — четыре ноты',triangle:'Мягкий колокольчик','low-alert':'Низкий сигнал — две ноты вниз'},previewTone:'Прослушать',previousCustomTone:'Мой звук из настроек напоминаний',briefDeliveryHint:'«Выполнить» отправит сформулированную задачу с вложениями из чата.',briefSendPlan:'Отправить на планирование',briefSubmitUnavailable:'Из этого черновика нельзя отправить поручение напрямую. Можно вставить текст для проверки.',closeNotifications:'Закрыть',notificationAutosave:'Настройки сохраняются сразу',notificationPending:'Разрешение не выдано. Если запрос не появился, разрешите уведомления для этого сайта в браузере.',notificationInsecure:'Откройте Harness по HTTPS или через локальный адрес запуска.',notificationSent:'Тест передан браузеру. Если баннера нет, проверьте центр уведомлений Windows и режим «Не беспокоить».',notificationSendFailed:'Браузер не принял тестовое уведомление. Проверьте разрешение для этого сайта.',desktopOnCompletion:'Системное уведомление',soundOnCompletion:'Звуковой сигнал',inferBrief:'Необязательные детали можно оставить пустыми. Агент сверит их с контекстом перед работой.',briefLimits:'Лимиты (необязательно)',briefMinutes:'Время активной работы, мин',briefRounds:'Автоматические ходы цели',positiveLimit:'Укажите положительное целое число или оставьте поле пустым.',briefRoles:'Модели и усилия по ролям (необязательно)',inferRoles:'Укажите только нужные роли. Остальные наследуют текущую цепочку, сохранённый выбор или доступную модель по умолчанию.',plannerRole:'Планировщик',implementerRole:'Исполнитель',testerRole:'Тестировщик',reviewerRole:'Ревьюер',panel:'EasyTask — Лёгкая задача',progress:'Готовность по этапам',accepted:'Принято',verification:'Ждёт приёмки',in_progress:'В работе',partial:'Частично',planned:'Не начато',blocked:'Заблокировано',unknown:'Нет оценки',of:'из',noProgress:'Статусы этапов пока не сохранены. Это не означает нулевую готовность.',historical:'Сохранённая историческая оценка',updated:'Обновлено',review:'Источники или оценка требуют сверки.',details:'Этапы и основания',countNote:'Один сегмент соответствует этапу. Объём этапов может различаться; счётчик не заменяет итоговую приёмку.',scope:'План',proof:'Основания',settings:'Настройки',budget:'Бюджет',budgetUnknown:'Достоверный учёт пока недоступен',remaining:'Осталось времени',timeReserve:'Запас времени',cycles:'Проходы',request:'Текущий запрос',lastRequest:'Последний запрос',paused:'На паузе',running:'Работает',loading:'Загружаю…',connection:'Нет актуального ответа сервера. Сохранённые данные не изменены.',failed:'Действие не подтверждено. Состояние перечитано.',save:'Сохранить',cancel:'Отмена',language:'Язык',auto:'Автоматически',showProgress:'Показывать готовность',showBudget:'Показывать бюджет',showTiming:'Показывать время запроса',settingsHint:'Эти настройки меняют только отображение панели.',adjust:'Изменить лимиты',hours:'Лимит времени, часы',limitCycles:'Лимит проходов',adjustHint:'Фактические ограничения и разрешения проверяет подключённый адаптер.',defer:'Добавить после текущего шага',extraHours:'Добавить времени, часы',extraCycles:'Добавить проходов',resumeAfter:'Продолжить задачу после применения',deferred:'Отложенное изменение бюджета',deferredStatus:'Статус',shortHours:'ч',shortCycles:'проходов',deferredStates:{waiting:'Ожидает',queued:'В очереди',applying:'Применяется',applied:'Применено',cancelled:'Отменено',conflict:'Конфликт',suspended:'Приостановлено',failed:'Ошибка',uncertain:'Требует сверки',waitingBoundary:'Ожидает границы шага'},confirm:'Подтвердите действие с бюджетом текущей задачи.',brief:'Сформулировать задачу',goal:'Что нужно сделать?',context:'Где и с чем работать?',done:'Готово, когда…',limits:'Разрешения и ограничения',mode:'Результат',execute:'Выполнить',plan:'Только план',insert:'Вставить в сообщение',draftHint:'Текст попадёт в черновик. Отправите его сами.',draftChanged:'Черновик изменился. Откройте форму ещё раз.',sync:'Сверить по плану',draftReady:'Сообщение подготовлено в поле ввода.',stateChanged:'Настройки изменились в другой вкладке. Перечитайте состояние.',pending:'Выполняется…',unknownTime:'неизвестно'},
@@ -127,7 +127,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   if(typeof route?.model!=='string'||!route.model)return {note:t.stageRouteUnknown};
   const model=models.find(item=>item.provider===route.provider&&item.id===route.model);
   const effort=model?.reasoning?.efforts.find(item=>item.id===route.reasoningEffort)?.name??route.reasoningEffort??t.defaultStageEffort;
-  return {model:model?.name??route.model,effort};
+  return {model:model?.displayName??routeName(route,t),effort};
  }
  const stageShineCss=`
   [data-task-panel] [data-task-stage-active] {
@@ -271,7 +271,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    group.rows.length<group.total?h('span',{style:{fontWeight:400,opacity:.8}},t.shownStages+' '+group.rows.length):null);
  }
  function StageTable({groups,chain,t}){
-  const models=catalogModels(chain?.catalog);
+  const models=catalogModels(chain?.catalog,t);
   const columns=[t.planStageName,t.stageStatusColumn,t.stagePercentColumn,t.stageModelColumn,t.stageEffortColumn];
   const cell={textAlign:'start',verticalAlign:'top',padding:'8px 10px',borderBottom:'1px solid #8884',overflowWrap:'anywhere'};
   const heading={...cell,background:'color-mix(in srgb,currentColor 7%,transparent)'};
@@ -694,7 +694,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    section(t.guardLabel,t.guardHint,h('p',null,t===labels.ru?
     'Пример. Для проверки журнала достаточно тестового файла. Новую ВМ агент предложит отдельно. В «Этапах» видны отдельные счётчики для пометок [Функция] и [Стенд]. Если при открытом чате трижды менялась только сводка стенда, панель предложит сверить цель. Работа продолжится.':
     'A log test can use a sample file. A new VM needs a separate request. Stages counts [Feature] and [Test setup] separately. Three setup updates without feature changes in an open chat prompt a review. Work continues.')),
-   section(t.agents,t.helpAgents,h('p',null,t===labels.ru?'Между запросами можно переключаться между одной моделью и цепочкой. История и этапы сохраняются. «Вставить в сообщение» тоже применяет выбранный режим сразу. «Текущая настройка» показывает ведущего и состав цепочки.':'Switch between one model and a chain between turns. History and stages are preserved. Inserting a draft also applies the selection immediately. Current configuration shows the lead and roles.')),
+   section(t.agents,t.helpAgents,h('p',null,t===labels.ru?'DeepSeek (API) использует ключ, DeepSeek (Аккаунт) — вход в аккаунт. У двух подключений может быть общий баланс. Между запросами можно переключаться между одной моделью и цепочкой. История и этапы сохраняются. «Вставить в сообщение» тоже применяет выбранный режим сразу. «Текущая настройка» показывает ведущего и состав цепочки.':'DeepSeek (API) uses an API key. DeepSeek (Account) uses a signed-in account. Both may share a balance. Switch between one model and a chain between turns. History and stages are preserved. Inserting a draft also applies the selection immediately. Current configuration shows the lead and roles.')),
    section(t.notifications,t.helpAlerts,h('p',{style:{lineHeight:1.55}},t.stageNoticeDetail,' ',t.deskHint,t.inAppTest?' '+t.helpInApp:'')),
    section(t.limitsMenu,t.helpLimits),
    h('div',{style:{display:'flex',justifyContent:'flex-end',marginTop:10}},h('button',{type:'button',style:button,onClick:onClose},t.closeNotifications)));
@@ -870,22 +870,58 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    for(const level of levels){
     for(const model of matches){
      const effort=model.reasoning?.efforts.find(item=>item.id===level);
-     if(effort)return {route:{provider:model.provider,model:model.id,reasoningEffort:effort.id},label:model.name,effort:effort.name??effort.id,provider:model.providerLabel};
+     if(effort)return {route:{provider:model.provider,model:model.id,reasoningEffort:effort.id},label:model.displayName??model.name,effort:effort.name??effort.id,provider:model.providerLabel};
     }
    }
    const model=matches[0];
-   return model&&{route:{provider:model.provider,model:model.id},label:model.name,provider:model.providerLabel};
+   return model&&{route:{provider:model.provider,model:model.id},label:model.displayName??model.name,provider:model.providerLabel};
   };
   return Object.fromEntries(routeKeys.map(key=>[key,rolePreferences[key].map(findChoice).filter(Boolean)]));
  }
- function catalogModels(catalog){const groups=Array.isArray(catalog)?catalog:catalog?.groups??catalog?.providers??catalog?.native?.groups??[];return groups.flatMap(group=>(group.models??[]).map(model=>({...model,provider:group.id??group.provider,providerLabel:group.name??group.label??group.id??group.provider,name:model.name??model.label??model.id,reasoning:model.reasoning?{...model.reasoning,efforts:(model.reasoning.efforts??[]).map(effort=>typeof effort==='string'?{id:effort,name:effort}:effort)}:undefined}))).filter(model=>typeof model.provider==='string'&&typeof model.id==='string');}
+ function connectionKind(provider,ru){
+  if(provider==='deepseek-official')return 'API';
+  if(provider==='deepseek-account')return ru?'Аккаунт':'Account';
+  return '';
+ }
+ function routeName(route,t){
+  const suffix=connectionKind(route.provider,t===labels.ru);
+  return route.model+(suffix?' · '+suffix:'');
+ }
+ function catalogModels(catalog,t=labels[language('auto')]){
+  const groups=Array.isArray(catalog)?catalog:catalog?.groups??catalog?.providers??catalog?.native?.groups??[];
+  const result=[],sources=new Map(),names=new Map();
+  for(const group of groups){
+   const provider=group.id??group.provider;
+   if(typeof provider!=='string')continue;
+   const kind=connectionKind(provider,t===labels.ru);
+   const providerLabel=kind?'DeepSeek ('+kind+')':local(group.name??group.label,t===labels.ru?'ru':'en',provider);
+   if(!sources.has(providerLabel))sources.set(providerLabel,new Set());
+   sources.get(providerLabel).add(provider);
+   for(const model of group.models??[]){
+    if(typeof model.id!=='string')continue;
+    const name=local(model.name??model.label,t===labels.ru?'ru':'en',model.id);
+    const reasoning=model.reasoning?{...model.reasoning,efforts:(model.reasoning.efforts??[]).map(effort=>typeof effort==='string'?{id:effort,name:effort}:effort)}:undefined;
+    result.push({...model,provider,providerLabel,name,reasoning});
+    const key=name.trim().toLowerCase();
+    if(!names.has(key))names.set(key,new Set());
+    names.get(key).add(provider);
+   }
+  }
+  for(const item of result){
+   if(sources.get(item.providerLabel).size>1)item.providerLabel+=' · '+item.provider;
+   const multiple=names.get(item.name.trim().toLowerCase()).size>1;
+   const suffix=connectionKind(item.provider,t===labels.ru)||(multiple?item.providerLabel:'');
+   item.displayName=item.name+(suffix?' · '+suffix:'');
+  }
+  return result;
+ }
  function initialSelection(state){return (state.current?.editable===true?state.current?.selection:null)??state.defaults??state.current?.selection??{mode:'single',single:{provider:'',model:''},lead:{provider:'',model:''},roles:{}};}
  function serializeSelection(selection){if(selection?.mode==='single')return {mode:'single',single:selection.single};const roles={};for(const key of roleKeys)roles[key]=selection?.roles?.[key];return {mode:'chain',lead:selection?.lead,roles};}
  function RouteEditor({route,models,t,onChange,disabled}){
   const selected=models.find(model=>model.provider===route?.provider&&model.id===route?.model);
   const value=selected?selected.provider+'\u0000'+selected.id:'';
   const efforts=selected?.reasoning?.efforts??[];
-  return h('div',{style:{display:'grid',gridTemplateColumns:'minmax(0,2fr) minmax(92px,1fr)',gap:6,alignItems:'center'}},h('select',{style:input,value,onChange:e=>{const [provider,model]=e.target.value.split('\u0000');onChange({provider,model});},disabled},h('option',{value:''},selected?t.model:route?.model?(t===labels.ru?'Недоступна · ':'Unavailable · ')+route.provider+'/'+route.model:'—'),...Array.from(new Set(models.map(model=>model.provider))).map(provider=>h('optgroup',{key:provider,label:models.find(model=>model.provider===provider)?.providerLabel??provider},models.filter(model=>model.provider===provider).map(model=>h('option',{key:model.provider+'\u0000'+model.id,value:model.provider+'\u0000'+model.id},model.name))))),h('select',{style:input,value:route?.reasoningEffort??'',disabled:disabled||!selected||!efforts.length,onChange:e=>onChange({...route,reasoningEffort:e.target.value||undefined})},h('option',{value:''},t.defaultEffort),route?.reasoningEffort&&!efforts.some(x=>x.id===route.reasoningEffort)?h('option',{disabled:true,value:route.reasoningEffort},(t===labels.ru?'Недоступно · ':'Unavailable · ')+route.reasoningEffort):null,...efforts.map(effort=>h('option',{key:effort.id,value:effort.id},effort.name??effort.id))));
+  return h('div',{style:{display:'grid',gridTemplateColumns:'minmax(0,2fr) minmax(92px,1fr)',gap:6,alignItems:'center'}},h('select',{style:input,value,onChange:e=>{const [provider,model]=e.target.value.split('\u0000');onChange({provider,model});},disabled},h('option',{value:''},selected?t.model:route?.model?(t===labels.ru?'Недоступна · ':'Unavailable · ')+route.provider+'/'+route.model:'—'),...Array.from(new Set(models.map(model=>model.provider))).map(provider=>h('optgroup',{key:provider,label:models.find(model=>model.provider===provider)?.providerLabel??provider},models.filter(model=>model.provider===provider).map(model=>h('option',{key:model.provider+'\u0000'+model.id,value:model.provider+'\u0000'+model.id},model.displayName??model.name))))),h('select',{style:input,value:route?.reasoningEffort??'',disabled:disabled||!selected||!efforts.length,onChange:e=>onChange({...route,reasoningEffort:e.target.value||undefined})},h('option',{value:''},t.defaultEffort),route?.reasoningEffort&&!efforts.some(x=>x.id===route.reasoningEffort)?h('option',{disabled:true,value:route.reasoningEffort},(t===labels.ru?'Недоступно · ':'Unavailable · ')+route.reasoningEffort):null,...efforts.map(effort=>h('option',{key:effort.id,value:effort.id},effort.name??effort.id))));
  }
  function RoleRoute({role,t,route,models,suggestions,onChange,disabled,inherited}){
   return h('fieldset',{key:role,style:{border:'1px solid #8885',borderRadius:8,minWidth:0,padding:'6px 8px 8px'}},
@@ -898,7 +934,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  }
  function ChainEditor({state,t,navigation,onClose,onSave}){
   const [selection,setSelection]=useState(initialSelection(state)),[saveDefault,setSaveDefault]=useState(!state.configured||state.unavailableDefault===true&&!state.current?.managed),[applyCurrent,setApplyCurrent]=useState(state.current?.editable===true),[busy,setBusy]=useState(false),[error,setError]=useState('');
-  const models=catalogModels(state.catalog),locked=state.current?.locked===true||state.current?.editable===false;
+  const models=catalogModels(state.catalog,t),locked=state.current?.locked===true||state.current?.editable===false;
   const mode=selection.mode==='chain'?'chain':'single';
   const suggestions=mode==='chain'?chainRecommendations(models):{};
   const update=(key,route)=>setSelection(previous=>key==='single'?{...previous,single:route}:key==='lead'?{...previous,lead:route}:{...previous,roles:{...(previous.roles??{}),[key]:route}});
@@ -1431,7 +1467,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   if(!route?.model)return t.briefModelUnknown;
   const model=models.find(item=>item.provider===route.provider&&item.id===route.model);
   const effort=model?.reasoning?.efforts.find(item=>item.id===route.reasoningEffort)?.name??route.reasoningEffort??t.defaultEffort;
-  return (model?.name??route.model)+' · '+effort;
+  return (model?.displayName??routeName(route,t))+' · '+effort;
  }
  function BriefCurrent({state,currentModel,models,t}){
   const selection=state?.current?.selection??(state?.current==null?state?.defaults:null);
@@ -1482,7 +1518,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    finally{styleWrite.current=false;setSavingStyle(false);}
   };
   const number=input=>input===''||/^\d+$/.test(input)&&Number.isSafeInteger(Number(input))&&Number(input)>0;
-  const models=catalogModels(state?.catalog);
+  const models=catalogModels(state?.catalog,t);
   const editable=state?.current?.editable===true&&models.length>0;
   const singleRoute=editable&&execution==='single'?(single??briefSingleRoute(state,models,currentModel)):null;
   const chainRoutes=editable&&execution==='chain'?briefChainRoutes(state,routes,models):null;
@@ -1850,7 +1886,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
     const route=last??projection?.next;
     const model=typeof route?.model==='string'&&route.model?route.model:null;
     const effort=typeof route?.reasoningEffort==='string'&&route.reasoningEffort?route.reasoningEffort:t.fallback;
-    const description=model?(last?t.last:t.next)+': '+model+' · '+effort:t.missing;
+    const description=model?(last?t.last:t.next)+': '+routeName(route,labels[language(lang)])+' · '+effort:t.missing;
     return h('li',{key:item.id,style:{padding:'4px 0',overflowWrap:'anywhere'}},
      h('div',{style:{fontWeight:600}},item.label||summary?.title||item.name||t.agent+' '+(index+1)),
      h('div',{title:model&&typeof route.provider==='string'?route.provider:undefined,style:{opacity:.86}},description));
