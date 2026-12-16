@@ -232,12 +232,16 @@ test('a running subagent marks its own turn without changing the root report or 
  const agents=new Map([root,other,child,unmarked,unrelated].map(a=>[a.id,a]));
  const turns=new Map([[child.id,10],[unmarked.id,11],[unrelated.id,12]]), tools=[];
  const ctx={agents:{get:id=>agents.get(id),list:()=>[...agents.values()],turnBoundaryOf:s=>({openTurnStartSeq:turns.get(s.id)})},tools:{register:tool=>tools.push(tool)},get:()=>undefined};
+ const now=Date.now();
+ ctx.get=name=>name==='sessionQuery'?{listEvents:async id=>id==='root'?[{type:'turn/start',seq:1,time:now-90000},{type:'turn/end',seq:2,time:now-40000}]:[{type:'turn/start',seq:turns.get(id),time:now-(id==='child'?60000:10000)}],readEvent:async()=>({target:{data:{}}})}:undefined;
  const panel=createTaskPanel(ctx,{stateDir});
  const input={title:'Plan',scopeSource:'PLAN.md',expectedRevision:null,stages:[{id:'review',title:'Review',status:'verification',evidence:['PLAN.md']}]};
  await panel.progress.report({taskId:root.id,cwd,input});
  await panel.progress.report({taskId:other.id,cwd,input});
  const before=await panel.snapshot(root.id);
  assert.equal(before.runningSubagents,2);
+ assert(before.agentSeconds>=60&&before.agentSeconds<70);
+ assert(before.taskSeconds>=90&&before.taskSeconds<100);
  assert.deepEqual(before.agentBadges.map(a=>a.number),[1,2]);
  const originalList=ctx.agents.list;
  ctx.agents.list=()=>originalList().reverse();

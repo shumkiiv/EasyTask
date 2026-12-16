@@ -147,10 +147,12 @@ test('main actions keep their labels and each has a distinct decorative icon',()
 test('folded lead and background activity are distinct from an unknown percentage',()=>{
  const snapshot=budgetSnapshot();
  snapshot.preferences.language='ru';
+ snapshot.taskSeconds=3660;
  snapshot.requestTiming={elapsedSeconds:0,running:true};
  const f=fixture({snapshot});
  f.find(f.render(),n=>n.props?.['data-task-fold']).props.onClick();
  assert.match(JSON.stringify(f.render()),/Ведущий работает/);
+ assert.match(JSON.stringify(f.render()),/01:01:01/);
  assert(!f.find(f.render(),n=>n.props?.['data-folded-agents']));
  f.states[0]={...snapshot,requestTiming:{running:false},runningSubagents:2,agentBadges:[{number:1,alias:0,icon:2},{number:2,alias:1,icon:3}]};
  const agents=f.find(f.render(),n=>n.props?.['data-folded-agents']);
@@ -821,12 +823,13 @@ test('stage table uses the same estimates as the bar and keeps row evidence avai
 test('background work keeps its stage visible while the main request stays finished',()=>{
  const snapshot=budgetSnapshot();
  snapshot.budget={disabledReason:'unbound'};
+ snapshot.agentSeconds=73;
  snapshot.requestTiming={elapsedSeconds:635,state:'finished',running:false};
  snapshot.progress={available:true,total:1,accepted:0,needsReview:true,stages:[{id:'review',title:'Review evidence',status:'verification'}]};
  snapshot.runningSubagents=2;
  snapshot.backgroundStages={review:1};
  const f=fixture({snapshot}),tree=f.render();
- assert(f.find(tree,x=>x.children?.includes('Last request · 00:10:35')));
+ assert(f.find(tree,x=>x.children?.includes('Subagents working · 00:01:14')));
  const props=f.find(tree,x=>x.type===f.api.Progress).props;
  const progress=f.api.Progress(props);
  assert(f.find(progress,x=>x.props?.['data-task-stage-active']===true&&x.props?.['data-task-stage-status']==='verification'));
@@ -1589,4 +1592,15 @@ test('whole-plan execution enables stage tracking and respects plan-only mode',(
   assert(!f.api.formatBrief({...f.states[0],mode:'plan'},lang).includes('create_goal'));
   assert(!f.api.formatBrief({goal:'plain'},lang).includes('[EasyTask:global]'));
  }
+});
+
+test('live stage uses plain words and retains the technical title in details',()=>{
+ const f=fixture(),t=f.api.labels.ru;
+ const stage={id:'a',title:'P1 шаг 1: совмещение тестовых точек и контроль send_once',status:'partial',evidence:[]};
+ const props={value:{available:true,total:1,accepted:0,stages:[stage]},t,backgroundStages:{a:1},runningSubagents:1};
+ const row=()=>f.find(f.api.Progress(props),x=>x.props?.['data-task-activity-stage']==='a');
+ assert(f.find(row(),x=>x.children?.includes('Этап 1. Объединяем тесты и проверяем, что сообщение отправляется один раз')));
+ stage.note='Сейчас: Проверяем отправку без повторов';
+ assert(f.find(row(),x=>x.children?.includes('Этап 1. Проверяем отправку без повторов')));
+ assert(JSON.stringify(f.api.ProgressDialog({...props,kind:'details'})).includes('send_once'));
 });

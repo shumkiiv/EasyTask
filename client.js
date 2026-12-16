@@ -1,6 +1,6 @@
 window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  const React=require('react'),h=React.createElement,{useState,useEffect,useRef}=React;
- const panelVersion='0.3.73';
+ const panelVersion='0.3.74';
  const suggestionUrl='https://github.com/shumkiiv/EasyTask/issues/new';
  const labels={
   ru:{panelPage:'Панель',planStageName:'Этап',planStageRange:'Этапы',planStageTotal:'Всего',eventNames:{completed:'Ход завершён',waiting:'Модель ждёт ответа или подтверждения',error:'Ошибка выполнения'},eventChannels:{desktop:'На рабочем столе',sound:'Звук'},toneNames:{'two-tone':'Короткий сигнал — две ноты','three-tone':'Звонкий сигнал — три ноты',arpeggio:'Перелив — четыре ноты',triangle:'Мягкий колокольчик','low-alert':'Низкий сигнал — две ноты вниз'},previewTone:'Прослушать',previousCustomTone:'Мой звук из настроек напоминаний',briefDeliveryHint:'«Выполнить» отправит сформулированную задачу с вложениями из чата.',briefSendPlan:'Отправить на планирование',briefSubmitUnavailable:'Из этого черновика нельзя отправить поручение напрямую. Можно вставить текст для проверки.',closeNotifications:'Закрыть',notificationAutosave:'Настройки сохраняются сразу',notificationPending:'Разрешение не выдано. Если запрос не появился, разрешите уведомления для этого сайта в браузере.',notificationInsecure:'Откройте Harness по HTTPS или через локальный адрес запуска.',notificationSent:'Тест передан браузеру. Если баннера нет, проверьте центр уведомлений Windows и режим «Не беспокоить».',notificationSendFailed:'Браузер не принял тестовое уведомление. Проверьте разрешение для этого сайта.',desktopOnCompletion:'Системное уведомление',soundOnCompletion:'Звуковой сигнал',inferBrief:'Необязательные детали можно оставить пустыми. Агент сверит их с контекстом перед работой.',briefLimits:'Лимиты (необязательно)',briefMinutes:'Время активной работы, мин',briefRounds:'Автоматические ходы цели',positiveLimit:'Укажите положительное целое число или оставьте поле пустым.',briefRoles:'Модели и усилия по ролям (необязательно)',inferRoles:'Укажите только нужные роли. Остальные наследуют текущую цепочку, сохранённый выбор или доступную модель по умолчанию.',plannerRole:'Планировщик',implementerRole:'Исполнитель',testerRole:'Тестировщик',reviewerRole:'Ревьюер',panel:'EasyTask — Лёгкая задача',progress:'Готовность по этапам',accepted:'Принято',verification:'Ждёт приёмки',in_progress:'В работе',partial:'Частично',planned:'Не начато',blocked:'Заблокировано',unknown:'Нет оценки',of:'из',noProgress:'Статусы этапов пока не сохранены. Это не означает нулевую готовность.',historical:'Сохранённая историческая оценка',updated:'Обновлено',review:'Источники или оценка требуют сверки.',details:'Этапы и основания',countNote:'Один сегмент соответствует этапу. Объём этапов может различаться; счётчик не заменяет итоговую приёмку.',scope:'План',proof:'Основания',settings:'Настройки',budget:'Бюджет',budgetUnknown:'Достоверный учёт пока недоступен',remaining:'Осталось времени',timeReserve:'Запас времени',cycles:'Проходы',request:'Текущий запрос',lastRequest:'Последний запрос',paused:'На паузе',running:'Работает',loading:'Загружаю…',connection:'Нет актуального ответа сервера. Сохранённые данные не изменены.',failed:'Действие не подтверждено. Состояние перечитано.',save:'Сохранить',cancel:'Отмена',language:'Язык',auto:'Автоматически',showProgress:'Показывать готовность',showBudget:'Показывать бюджет',showTiming:'Показывать время запроса',settingsHint:'Эти настройки меняют только отображение панели.',adjust:'Изменить лимиты',hours:'Лимит времени, часы',limitCycles:'Лимит проходов',adjustHint:'Фактические ограничения и разрешения проверяет подключённый адаптер.',defer:'Добавить после текущего шага',extraHours:'Добавить времени, часы',extraCycles:'Добавить проходов',resumeAfter:'Продолжить задачу после применения',deferred:'Отложенное изменение бюджета',deferredStatus:'Статус',shortHours:'ч',shortCycles:'проходов',deferredStates:{waiting:'Ожидает',queued:'В очереди',applying:'Применяется',applied:'Применено',cancelled:'Отменено',conflict:'Конфликт',suspended:'Приостановлено',failed:'Ошибка',uncertain:'Требует сверки',waitingBoundary:'Ожидает границы шага'},confirm:'Подтвердите действие с бюджетом текущей задачи.',brief:'Сформулировать задачу',goal:'Что нужно сделать?',context:'Где и с чем работать?',done:'Готово, когда…',limits:'Разрешения и ограничения',mode:'Результат',execute:'Выполнить',plan:'Только план',insert:'Вставить в сообщение',draftHint:'Текст попадёт в черновик. Отправите его сами.',draftChanged:'Черновик изменился. Откройте форму ещё раз.',sync:'Сверить по плану',draftReady:'Сообщение подготовлено в поле ввода.',stateChanged:'Настройки изменились в другой вкладке. Перечитайте состояние.',pending:'Выполняется…',unknownTime:'неизвестно'},
@@ -225,7 +225,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    const live=isActive(child)||(Object.hasOwn(backgroundStages,child.id)&&backgroundStages[child.id]>0);
    if(!live&&(value.basis==='historical'||child.needsReview||child.status!=='in_progress'))continue;
    const items=work.get(parent)??[];
-   items.push({id:child.id,title:child.title,live});
+   items.push({id:child.id,title:plainWork(child.title,child.needsReview?null:child.note,t),live});
    work.set(parent,items);
   }
   const rows=stages.map((stage,index)=>{
@@ -457,6 +457,21 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    legend?h(React.Fragment,null,StageStatuses({t,statusCounts}),agentLegend(t)):h('section',{'data-task-stage-details':true,style:{fontSize:13}},detailBody),
    h('div',{style:{display:'flex',justifyContent:'flex-end',marginTop:14}},h('button',{type:'button',style:button,onClick:onClose},t.closeNotifications)));
  }
+ function plainWork(text,note,t){
+  const summary=/^(?:Сейчас|Now):[ \t]*([^\r\n]{1,160})[ \t]*(?:\r?\n|$)/i.exec(note??'')?.[1]?.trim();
+  if(summary)return summary;
+  if(t!==labels.ru)return text;
+  const simple=text.replace(/^P\d+\s+шаг\s+\d+\s*:\s*/i,'')
+   .replace(/совмещение тестовых точек/gi,'объединяем тесты')
+   .replace(/контроль send_once(?!\w)/gi,'проверяем, что сообщение отправляется один раз')
+   .replace(/регрессионное тестирование/gi,'проверка, что старые функции работают после изменений');
+  return simple.charAt(0).toUpperCase()+simple.slice(1)||text;
+ }
+ function workLabel(stage,title,t){
+  const original=stageText(stage,stage.title);
+  const label=plainWork(original,stage.needsReview?null:stage.note,t);
+  return original&&label!==original?title.replace(original,()=>label):title;
+ }
  function StageActivity({rows,t,assignmentHint,running,runningSubagents,unmarkedSubagents,agentBadges=[],accepted,total}){
   const live=rows.filter(row=>row.active||row.backgroundCount||row.linkedLive);
   const hinted=rows.some(row=>row.fromRequest);
@@ -470,7 +485,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    ...visible.map(({stage,title,active,backgroundCount,agentCount,numbers,recorded,parentFocus,childWork})=>{
     const people=[active?t.stageLead:null,agentCount&&!numbers.length?t.stageBackground+' · '+agentCount:null].filter(Boolean).join(' · ');
     return h('div',{key:stage.id,'data-task-activity-stage':stage.id,style:entry},stageSwatch(recorded&&!parentFocus?'unknown':'in_progress'),
-     h('div',{style:{minWidth:0}},h('span',null,title),childWork.length?h('span',null,' → '+childWork.map(item=>item.title).join(' · ')):null,
+     h('div',{style:{minWidth:0}},h('span',{title:workLabel(stage,title,t)===title?undefined:title},workLabel(stage,title,t)),childWork.length?h('span',null,' → '+childWork.map(item=>item.title).join(' · ')):null,
       parentFocus&&recorded&&(live.length||unknown)?h('span',null,' · '+t.recordedStage):null,people?h('span',{style:{marginInlineStart:8,fontWeight:650}},people):null,numbers.length?h('span',{style:{marginInlineStart:6}},agentBadgesView(numbers,t)):null));
    }),
    unknown?h('div',{'data-task-background-summary':true,style:entry},stageSwatch('unknown'),
@@ -598,7 +613,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   return h('div',{'data-task-activity-stage':stage.id,style:{minWidth:0,fontSize:13,lineHeight:1.45,overflowWrap:'anywhere'}},
    h('div',{style:{display:'flex',flexWrap:'wrap',alignItems:'center',gap:'4px 8px'}},
     badges,active?h('span',{style:{fontSize:12,opacity:.8}},t.stageLead):null,
-    h('span',{style:{minWidth:0,flex:'1 1 160px'}},title)),
+    h('span',{title:workLabel(stage,title,t)===title?undefined:title,style:{minWidth:0,flex:'1 1 160px'}},workLabel(stage,title,t))),
    recorded?h('div',{style:{fontSize:12,opacity:.8}},t.recordedStage):null,
    ...childWork.map(item=>h('div',{key:item.id,style:{fontSize:12,opacity:.85,marginTop:2}},'↳ '+item.title)));
  }
@@ -647,7 +662,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  Object.assign(labels.ru,{
   help:'Справка по панели',
   helpBrief:'Укажите результат, ограничения и критерии приёмки. «Вставить в сообщение» создаёт черновик. «Выполнить» отправляет задачу, а «Только план» просит остановиться после подготовки плана.',
-  helpProgress:'Включите «Составить план и показать этапы», чтобы агент сохранил сводку. Блик и ▶ показывают этап, отмеченный в текущем запросе. Строка «По сводке в работе» сохраняет последнее подтверждённое название этапа. «Этапы» открывают таблицу со статусами, готовностью, назначенными моделями и усилиями. Комментарии и основания раскрываются в строке этапа. Принято — 100%, не начато — 0%, ≈42% — обоснованная оценка. «—» означает, что оценки пока нет. «Легенда» объясняет цвета и значки. «Сверить» готовит запрос на обновление, который нужно отправить.',
+  helpProgress:'В свёрнутом виде время считается с первого запроса в чате, включая паузы между ходами. Если работает только команда, сверху видно время самого долгого активного хода субагента. Исходные названия открываются в «Этапах». Включите «Составить план и показать этапы», чтобы агент сохранил сводку. Блик и ▶ показывают этап, отмеченный в текущем запросе. Строка «По сводке в работе» сохраняет последнее подтверждённое название этапа. «Этапы» открывают таблицу со статусами, готовностью, назначенными моделями и усилиями. Комментарии и основания раскрываются в строке этапа. Принято — 100%, не начато — 0%, ≈42% — обоснованная оценка. «—» означает, что оценки пока нет. «Легенда» объясняет цвета и значки. «Сверить» готовит запрос на обновление, который нужно отправить.',
   helpAgents:'В «Настройки → Агенты» можно выбрать одну модель или цепочку по ролям. В деталях этапа видно назначение по цепочке, а в меню субагентов — модель их последнего запроса. Для редактирования нужен подключённый модуль цепочек.',
   helpAlerts:'В «Настройки → Оповещения» есть тест баннера и настройки доступных событий. Системные баннеры зависят от разрешения браузера. Звук и дополнительные настройки зависят от плагина напоминаний.',
   helpInApp:'«Тест в Harness» проверяет всплывающее сообщение внутри приложения без разрешения браузера.',
@@ -1576,6 +1591,9 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  const foldedCss=`
   .easytask-folded{display:flex;flex-direction:column;align-items:stretch;gap:1px;box-sizing:border-box;width:calc(100% - 2 * var(--dsh-composer-side-clearance,16px));max-width:var(--dsh-composer-card-max-width,952px);margin:2px auto}
   .easytask-folded button{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:4px 6px;border:0;border-radius:8px;color:inherit;background:transparent;cursor:pointer;font:inherit}
+  .easytask-folded{container-type:inline-size}
+  @container (max-width:510px){.easytask-folded .task-clock-label{display:none}}
+  @container (max-width:360px){.easytask-folded [data-folded-running]{font-size:0!important;gap:0!important}}
   .easytask-folded button:hover,.easytask-folded button:focus-visible{background:color-mix(in srgb,currentColor 6%,transparent)}
   .easytask-folded [role=progressbar]{flex:1;min-width:0;height:8px;background:color-mix(in srgb,currentColor 13%,transparent);border-radius:8px;overflow:hidden}
   .easytask-folded [role=progressbar]>span{display:block;height:100%;border-radius:inherit;transition:width .35s ease}
@@ -1629,6 +1647,8 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    h('button',{type:'button',title:action+' · '+detail,'aria-label':action+' · '+detail+(busy?' · '+activity:''),'aria-expanded':false,onClick:expand},
     busy?h('span',{'data-folded-running':true,style:{display:'inline-flex',alignItems:'center',gap:7,whiteSpace:'nowrap',fontSize:12,fontWeight:500}},
      h('span',{'data-busy-dot':true,'aria-hidden':true}),activity):null,
+    props.totalTime?h('span',{'data-task-total-time':true,title:ru?'С первого запроса в чате, включая паузы':'From the first request in this chat, including pauses',style:{whiteSpace:'nowrap',fontVariantNumeric:'tabular-nums',fontSize:12}},
+     h('span',{className:'task-clock-label'},ru?'С начала задачи · ':'Since task start · '),props.totalTime):null,
     h('span',{role:'progressbar','aria-label':detail,'aria-valuemin':0,'aria-valuemax':100,'aria-valuenow':info?.percent},
      info?h('span',{style:{width:info.percent+'%',background:info.percent===100?colors.accepted:'#3978dc'}}):h('span',{'data-moving':true})),
     info?h('span',{style:{fontSize:12,fontWeight:600,fontVariantNumeric:'tabular-nums'}},info.percent+'%'):null,foldArrow(true)),foldedAgents(props));
@@ -1782,7 +1802,13 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   const progressProps={value:data?.progress,t,assignmentHint:fresh?data.assignmentHint:null,goal:data?.goal,delta:data?.delta,stageLevel,onLevel,stageFilter,onStageFilter,onResetFilters,setupWarning:data?.setupWarning,showPercent:prefs.showPercent!==false,running:timing?.running===true,activeStageIds:fresh?data.activeStages:undefined,activeStageEstimates:fresh?data.activeStageEstimates:undefined,backgroundStages:fresh?data.backgroundStages:undefined,agentBadges:fresh?data.agentBadges:undefined,backgroundAssignments:fresh?data.backgroundAssignments:undefined,branchStages:fresh?data.branchStages:undefined,runningSubagents,unmarkedSubagents:fresh?data.unmarkedSubagents:undefined,chain:stageChain?.sessionId===sessionId?stageChain?.value:null};
   const readinessView=hasProgress?(mode==='compact'?h('details',{className:'task-panel-readiness'},h('summary',{style:{cursor:'pointer'}},t.progress),h(Progress,progressProps)):h('div',{className:'task-panel-readiness'},h(Progress,{...progressProps,expandedDetails:mode==='detailed'}))):null;
   const requestTime=timing?.elapsedSeconds==null?null:timing.elapsedSeconds+(timing.running?age/1000:0);
-  const elapsed=prefs.showTiming&&b?.disabledReason==='unbound'&&requestTime!==null?h('span',null,(timing.running?t.request:t.lastRequest)+' · '+duration(requestTime)):null;
+  const taskBusy=timing?.running||runningSubagents>0;
+  const totalTime=prefs.showTiming&&fresh&&Number.isFinite(data.taskSeconds)?duration(data.taskSeconds+(taskBusy?age/1000:0)):null;
+  const agentsOnly=runningSubagents>0&&!timing?.running;
+  const agentTime=Number.isFinite(data?.agentSeconds)?duration(data.agentSeconds+age/1000):totalTime;
+  const elapsed=prefs.showTiming&&agentsOnly&&agentTime?h('span',{style:{fontVariantNumeric:'tabular-nums'}},
+   (Number.isFinite(data.agentSeconds)?t.backgroundWork:lang==='ru'?'С начала задачи':'Since task start')+' · '+agentTime):
+   prefs.showTiming&&b?.disabledReason==='unbound'&&requestTime!==null?h('span',null,(timing.running?t.request:t.lastRequest)+' · '+duration(requestTime)):null;
   const updatedAt=hasProgress?data.progress.updatedAt:null;
   const updatedDate=typeof updatedAt==='string'||typeof updatedAt==='number'?new Date(updatedAt):null;
   const timestamp=updatedDate&&Number.isFinite(updatedDate.getTime())?h('time',{dateTime:updatedDate.toISOString(),style:{fontSize:12,opacity:.75,textAlign:'right',overflowWrap:'anywhere'}},(data.progress.basis==='historical'?t.historical:t.updated)+' · '+updatedDate.toLocaleString()):null;
@@ -1823,7 +1849,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    setProposal(issueDraft(task,lang,t,{mode,showPercent:prefs.showPercent!==false,progress:fresh?data.progress:null}));
    setDialog('issue');
   };
-  if(folded&&!dialog)return foldedPanel({...progressProps,showFoldedAgents:prefs.showFoldedAgents!==false,value:hasProgress?data.progress:null},()=>changeFold(false));
+  if(folded&&!dialog)return foldedPanel({...progressProps,totalTime,showFoldedAgents:prefs.showFoldedAgents!==false,value:hasProgress?data.progress:null},()=>changeFold(false));
   const taskActions=h('div',{className:'task-panel-actions',style:main?undefined:{marginTop:0}},
    actionGroup('work',t.actionGroups.work,
     actionButton('brief',t.brief,t.brief,{onClick:prepareBrief}),
