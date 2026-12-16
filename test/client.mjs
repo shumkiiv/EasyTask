@@ -157,11 +157,11 @@ test('main actions keep their labels and each has a distinct decorative icon',()
   assert(action,`Missing action ${label}`);
   const icon=f.find(action,x=>x.props?.['data-task-action-icon']);
   assert.equal(icon?.props?.['aria-hidden'],true,`${label} must have a decorative icon`);
-  icons.push(icon.children[0]);
+  icons.push(icon.children[0].props.d);
  }
  assert.equal(new Set(icons).size,icons.length);
  const help=f.find(tree,x=>x.type==='button'&&x.props?.['aria-label']===t.help);
- assert(f.find(help,node=>node.props?.['data-task-action-icon']==='help')?.children.includes('?'));
+ assert(f.find(help,node=>node.props?.['data-task-action-icon']==='help')?.type==='svg');
 });
 
 test('folded lead and background activity are distinct from an unknown percentage',()=>{
@@ -202,7 +202,7 @@ test('folded progress is per chat, independent of filters and counts mixed plans
  const bar=tree=>f.find(tree,n=>n.props?.role==='progressbar');
  assert.equal(bar(f.render()).props['aria-valuenow'],50);
  assert.equal(bar(open().render()).props['aria-valuenow'],50);
- assert(!f.find(f.render(),n=>n.props?.className==='task-panel-actions'));
+ assert(f.find(f.render(),n=>n.props?.className==='task-panel-actions'));
  assert(!bar(f.render({sessionId:'s2'})));
   assert(!bar(open().render({sessionId:null})));
   const second=open();
@@ -311,6 +311,23 @@ test('idle hides both bars, background work resumes them, timeout keeps the last
   assert(!/private-chat|secret.md|Private title|replacement.md/.test(JSON.stringify([...store])));
   for(let i=0;i<36;i++){data.progress.scopeSource='plan'+i;log(data);}
   assert.equal(log(data).length,30);
+ });
+ test('folded new chat keeps working toolbar before a session exists',async()=>{
+  const store=new Map([['task-panel.easytask.folded.default','on']]);
+  const f=fixture({browserFeatures:{localStorage:{getItem:key=>store.get(key)}}});
+  const props={sessionId:null,input:{phase:'plain',draft:'First draft'},inputActions:{captureInsertion:()=>({start:0,end:0})}};
+  const view=()=>f.render(props);
+  const action=id=>f.find(view(),n=>n.props?.['data-task-action']===id);
+  assert(view().props['data-task-folded']);
+  assert(!f.find(view(),n=>n.props?.role==='progressbar'));
+  assert(action('sync').props.disabled&&action('stages').props.disabled);
+  assert(!action('brief').props.disabled);
+  await action('brief').props.onClick();
+  const form=f.find(view(),n=>n.type===f.api.Brief);
+  assert.equal(form.props.initial.goal,'First draft');
+  form.props.onClose();
+  assert(view().props['data-task-folded']);
+  assert(f.find(view(),n=>n.props?.className==='task-more'));
  });
  test('blank chats put the version beside the menu without an empty header',()=>{
  const f=fixture(),view=f.render();
@@ -1219,7 +1236,7 @@ test('a blank chat shows the release and preparation controls before the first t
 test('help opens from a blank chat, explains every stage status and closes without an RPC',()=>{
  const f=fixture(),t=f.api.labels.en;
  const trigger=f.find(f.render(),x=>x.type==='button'&&x.props['aria-label']==='Task panel help');
- assert(f.find(trigger,node=>node.props?.['data-task-action-icon']==='help')?.children.includes('?'));
+ assert(f.find(trigger,node=>node.props?.['data-task-action-icon']==='help')?.type==='svg');
  trigger.props.onClick();
  const opened=f.find(f.render(),x=>x.type===f.api.PanelHelp);
  assert(opened);

@@ -1,6 +1,6 @@
 window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  const React=require('react'),h=React.createElement,{useState,useEffect,useRef}=React;
- const panelVersion='0.3.77';
+ const panelVersion='0.3.78';
  const suggestionUrl='https://github.com/shumkiiv/EasyTask/issues/new';
  const labels={
   ru:{panelPage:'Панель',planStageName:'Этап',planStageRange:'Этапы',planStageTotal:'Всего',eventNames:{completed:'Ход завершён',waiting:'Модель ждёт ответа или подтверждения',error:'Ошибка выполнения'},eventChannels:{desktop:'На рабочем столе',sound:'Звук'},toneNames:{'two-tone':'Короткий сигнал — две ноты','three-tone':'Звонкий сигнал — три ноты',arpeggio:'Перелив — четыре ноты',triangle:'Мягкий колокольчик','low-alert':'Низкий сигнал — две ноты вниз'},previewTone:'Прослушать',previousCustomTone:'Мой звук из настроек напоминаний',briefDeliveryHint:'«Выполнить» отправит сформулированную задачу с вложениями из чата.',briefSendPlan:'Отправить на планирование',briefSubmitUnavailable:'Из этого черновика нельзя отправить поручение напрямую. Можно вставить текст для проверки.',closeNotifications:'Закрыть',notificationAutosave:'Настройки сохраняются сразу',notificationPending:'Разрешение не выдано. Если запрос не появился, разрешите уведомления для этого сайта в браузере.',notificationInsecure:'Откройте Harness по HTTPS или через локальный адрес запуска.',notificationSent:'Тест передан браузеру. Если баннера нет, проверьте центр уведомлений Windows и режим «Не беспокоить».',notificationSendFailed:'Браузер не принял тестовое уведомление. Проверьте разрешение для этого сайта.',desktopOnCompletion:'Системное уведомление',soundOnCompletion:'Звуковой сигнал',inferBrief:'Необязательные детали можно оставить пустыми. Агент сверит их с контекстом перед работой.',briefLimits:'Лимиты (необязательно)',briefMinutes:'Время активной работы, мин',briefRounds:'Автоматические ходы цели',positiveLimit:'Укажите положительное целое число или оставьте поле пустым.',briefRoles:'Модели и усилия по ролям (необязательно)',inferRoles:'Укажите только нужные роли. Остальные наследуют текущую цепочку, сохранённый выбор или доступную модель по умолчанию.',plannerRole:'Планировщик',implementerRole:'Исполнитель',testerRole:'Тестировщик',reviewerRole:'Ревьюер',panel:'EasyTask — Лёгкая задача',progress:'Готовность по этапам',accepted:'Принято',verification:'Ждёт приёмки',in_progress:'В работе',partial:'Частично',planned:'Не начато',blocked:'Заблокировано',unknown:'Нет оценки',of:'из',noProgress:'Статусы этапов пока не сохранены. Это не означает нулевую готовность.',historical:'Сохранённая историческая оценка',updated:'Обновлено',review:'Источники или оценка требуют сверки.',details:'Этапы и основания',countNote:'Один сегмент соответствует этапу. Объём этапов может различаться; счётчик не заменяет итоговую приёмку.',scope:'План',proof:'Основания',settings:'Настройки',budget:'Бюджет',budgetUnknown:'Достоверный учёт пока недоступен',remaining:'Осталось времени',timeReserve:'Запас времени',cycles:'Проходы',request:'Текущий запрос',lastRequest:'Последний запрос',paused:'На паузе',running:'Работает',loading:'Загружаю…',connection:'Нет актуального ответа сервера. Сохранённые данные не изменены.',failed:'Действие не подтверждено. Состояние перечитано.',save:'Сохранить',cancel:'Отмена',language:'Язык',auto:'Автоматически',showProgress:'Показывать готовность',showBudget:'Показывать бюджет',showTiming:'Показывать время запроса',settingsHint:'Эти настройки меняют только отображение панели.',adjust:'Изменить лимиты',hours:'Лимит времени, часы',limitCycles:'Лимит проходов',adjustHint:'Фактические ограничения и разрешения проверяет подключённый адаптер.',defer:'Добавить после текущего шага',extraHours:'Добавить времени, часы',extraCycles:'Добавить проходов',resumeAfter:'Продолжить задачу после применения',deferred:'Отложенное изменение бюджета',deferredStatus:'Статус',shortHours:'ч',shortCycles:'проходов',deferredStates:{waiting:'Ожидает',queued:'В очереди',applying:'Применяется',applied:'Применено',cancelled:'Отменено',conflict:'Конфликт',suspended:'Приостановлено',failed:'Ошибка',uncertain:'Требует сверки',waitingBoundary:'Ожидает границы шага'},confirm:'Подтвердите действие с бюджетом текущей задачи.',brief:'Сформулировать задачу',goal:'Что нужно сделать?',context:'Где и с чем работать?',done:'Готово, когда…',limits:'Разрешения и ограничения',mode:'Результат',execute:'Выполнить',plan:'Только план',insert:'Вставить в сообщение',draftHint:'Текст попадёт в черновик. Отправите его сами.',draftChanged:'Черновик изменился. Откройте форму ещё раз.',sync:'Сверить по плану',draftReady:'Сообщение подготовлено в поле ввода.',stateChanged:'Настройки изменились в другой вкладке. Перечитайте состояние.',pending:'Выполняется…',unknownTime:'неизвестно'},
@@ -66,30 +66,61 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  const deferredStatus=(status,t)=>t.deferredStates?.[status]??status??t.unknown;
  const deferredAdditions=(additions,t)=>{const a=additions??{},values=[];if(Number.isFinite(a.seconds)&&a.seconds!==0)values.push((a.seconds>0?'+':'')+(a.seconds/3600)+' '+t.shortHours);if(Number.isFinite(a.cycles)&&a.cycles!==0)values.push((a.cycles>0?'+':'')+a.cycles+' '+t.shortCycles);return values.join(', ')||'—';};
  const button={font:'inherit',fontSize:12,padding:'6px 9px',border:'1px solid #8885',borderRadius:8,background:'transparent',color:'inherit',cursor:'pointer'};
- const toolbarButton={...button,display:'inline-flex',alignItems:'center',padding:'var(--task-action-padding,6px 9px)',fontSize:'var(--task-action-font,12px)',gap:'var(--task-action-gap,6px)',whiteSpace:'nowrap'};
- const toolbarIcons={help:'?',brief:'✎',sync:'↻',settings:'⚙︎',limits:'◷',suggestion:'✉︎',legend:'◈',stages:'☷',reports:'▤'};
- const toolbarIcon=name=>h('span',{'aria-hidden':true,'data-task-action-icon':name,style:{display:'inline-grid',placeItems:'center',width:15,flex:'0 0 15px',fontFamily:'"Segoe UI Symbol",sans-serif',fontSize:15,lineHeight:1}},toolbarIcons[name]);
- const actionGroup=(id,label,...children)=>h('div',{role:'group','aria-label':label,'data-task-action-group':id,
-  style:{display:'flex',alignItems:'center',flex:'0 0 auto',gap:'var(--task-group-gap,4px)',padding:'var(--task-group-padding,3px)',borderRadius:10,background:'color-mix(in srgb,currentColor 5%,transparent)'}},...children);
- const actionButton=(id,label,title,props)=>h('button',{type:'button',style:toolbarButton,'data-task-action':id,'aria-label':title,title,...props},toolbarIcon(id),label);
- const taskActionsCss=`
-  .task-panel-action-strip{container-type:inline-size;min-width:0}
-  [data-task-panel] .task-panel-actions{flex-wrap:nowrap;gap:6px;overflow-x:auto;padding-block:2px}
-  .task-panel-actions .task-more{margin-inline-start:auto;min-width:34px;min-height:32px;font-size:18px}
-  .task-more-list{position:fixed;inset:auto;margin:0;padding:5px;width:min(245px,calc(100vw - 24px));max-height:70vh;overflow:auto;box-sizing:border-box;border:1px solid #8885;border-radius:12px;background:light-dark(#fff,#212326);color:light-dark(#202124,#eee);box-shadow:0 6px 24px #0002}
-  .task-more-list [data-task-action-group]{flex-direction:column;align-items:stretch!important;background:none!important;gap:2px!important}
+ const toolbarIcons={
+   brief:'M13 5H6a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-6 M16 6l3 3 M9 15l.8-3.8 8.3-8.3a2.1 2.1 0 0 1 3 3l-8.3 8.3Z',
+   sync:'M20 6v5h-5 M4 18v-5h5 M19.7 10a8 8 0 0 0-14-3 M4.3 14a8 8 0 0 0 14 3',
+   stages:'M3 6l2 2 3-4m-5 9 2 2 3-4M4 20h3M12 6h9M12 13h9M12 20h9',
+   help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4.4 2.65Q12 12.5 12 14m0 3h.01',
+   settings:'M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10 M11 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M11 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+   limits:'M21 13a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 13l4-4M10 2h4',
+   suggestion:'M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9l-6 4v-4a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2ZM8 9h8m-8 4h5',
+   legend:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+   reports:'M5 3h10l4 4v14H5zM14 3v5h5M9 17v-3m3 3v-6m3 6v-4',
+   menu:'M4 6h16M4 12h16M4 18h16'
+  };
+  const toolbarIcon=name=>h('svg',{'aria-hidden':true,'data-task-action-icon':name,width:17,height:17,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.75,strokeLinecap:'round',strokeLinejoin:'round',style:{flexShrink:0}},h('path',{d:toolbarIcons[name]}));
+  const actionGroup=(id,label,...children)=>h('div',{role:'group','aria-label':label,'data-task-action-group':id},...children);
+  const actionButton=(id,label,title,props)=>h('button',{type:'button','data-task-action':id,'aria-label':title,title,...props},toolbarIcon(id),label);
+  const taskActionsCss=`
+   .task-panel-action-strip{container-type:inline-size;min-width:0}
+   [data-task-panel] .task-panel-actions{flex-wrap:nowrap;gap:5px;padding:2px;min-width:0}
+   .task-panel-actions [data-task-action-group]{display:flex;align-items:center;gap:5px}
+   .task-panel-actions button{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:none;gap:7px;min-height:34px;padding:0 11px;border:1px solid transparent;border-radius:10px;font:inherit;font-size:13px;font-weight:500;line-height:1.3;white-space:nowrap;cursor:pointer;color:inherit;background:transparent;transition:background .15s,box-shadow .15s,transform .15s}
+   .task-panel-actions button:hover:not(:disabled){background:color-mix(in srgb,currentColor 8%,transparent)}
+   .task-panel-actions button:focus-visible{outline:2px solid #599aff;outline-offset:1px}
+   .task-panel-actions button:active:not(:disabled){transform:translateY(1px)}
+   .task-panel-actions button:disabled{opacity:.5;cursor:default}
+   .task-panel-actions button[data-task-action="brief"]{background:light-dark(#2856cf,#345fd8);color:#fff;box-shadow:0 1px 3px #15388433,inset 0 1px 0 #ffffff25;font-weight:600;padding-inline:13px}
+   .task-panel-actions button[data-task-action="brief"]:hover{background:light-dark(#1e46b8,#2751c6);box-shadow:0 2px 6px #15388438}
+   .task-panel-actions [data-task-action="sync"],.task-panel-actions [data-task-action="stages"]{background:color-mix(in srgb,currentColor 5%,transparent);border-color:color-mix(in srgb,currentColor 9%,transparent)}
+   .task-panel-actions :is(.task-more,[data-task-fold]){width:34px;padding:0}
+   .task-panel-actions [data-task-fold]{margin-inline-start:auto}
+   .task-panel-actions .task-empty-brand+[data-task-fold]{margin-inline-start:0}
+   [data-task-panel] .easytask-folded{width:100%;margin:0 0 4px;max-width:none}
+   [data-task-panel][data-task-folded]{padding:5px 7px}
+   @media(prefers-reduced-motion:reduce){.task-panel-actions button{transition:none!important;transform:none!important}}
+   .task-more-list{position:fixed;inset:auto;margin:0;padding:5px;width:min(245px,calc(100vw - 24px));max-height:70vh;overflow:auto;box-sizing:border-box;border:1px solid #8885;border-radius:12px;background:light-dark(#fff,#212326);color:light-dark(#202124,#eee);box-shadow:0 6px 24px #0002}
+  .task-more-list [data-task-action-group]{padding:4px;flex-direction:column;align-items:stretch!important;background:none!important;gap:2px!important}
   .task-more-list [data-task-action-group]+[data-task-action-group]{border-top:1px solid #8884;border-radius:0!important}
   .task-more-list button{justify-content:flex-start;display:flex!important;align-items:center;gap:9px;min-height:34px;text-align:left;width:100%;border:0!important;white-space:normal!important;font-size:13px!important}
   .task-more-list button:is(:hover,:focus-visible),[data-task-question-popup] button:is(:hover,:focus-visible){background:color-mix(in srgb,#5685ef 14%,transparent)!important}
-  @container (max-width:290px){
-   .task-empty-brand [data-task-panel-version]{display:none!important}
-   [data-task-action="sync"]{--task-action-font:0px;--task-action-gap:0px}
-  }
-  @container (max-width:580px){.task-empty-brand .task-subtitle{display:none}}
-  @container (max-width:455px){
-   [data-task-action="brief"]{--task-action-font:0px;--task-action-gap:0px}
-  }
- `;
+  @container (max-width:735px){.task-empty-brand .task-subtitle{display:none}}
+   @container (max-width:590px){.task-panel-actions .task-empty-brand{display:none!important}.task-panel-actions .task-empty-brand+[data-task-fold]{margin-inline-start:auto}}
+   @container (max-width:510px){
+    .task-panel-actions [data-task-action-group="work"] button:not([data-task-action="brief"]){font-size:0;gap:0;padding:0;width:34px}
+   }
+   @container (max-width:372px){
+    .task-panel-actions button[data-task-action="brief"]{font-size:0;gap:0;padding:0;width:36px}
+    .task-panel-actions button[data-task-action="brief"]::after{content:attr(data-short);font-size:12px;margin-inline-start:5px}
+    .task-panel-actions [data-task-action-group="work"] button[data-task-action="brief"]{width:auto;padding-inline:10px}
+   }
+   @container (max-width:267px){
+    .task-panel-actions button[data-task-action="brief"]::after{display:none}
+    [data-task-panel] .task-panel-actions,.task-panel-actions [data-task-action-group]{gap:2px}
+    .task-panel-actions [data-task-action-group="work"] button[data-task-action="brief"]{padding-inline:7px}
+   }
+   @container (max-width:190px){[data-task-panel] .task-panel-actions{flex-wrap:wrap}}
+  `;
  const input={boxSizing:'border-box',width:'100%',font:'inherit',padding:8,border:'1px solid #8885',borderRadius:8,background:'transparent',color:'inherit'};
  function uuid(){
   if(typeof crypto==='undefined'||crypto===null)throw Error('Secure randomness is unavailable');
@@ -335,11 +366,11 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  Object.assign(labels.ru,{filterStages:'Фильтр этапов',allStages:'Все этапы',remainingStages:'Скрыть принятые',onlyAccepted:'Только принятые',shownStages:'Показано',emptyStages:'Нет этапов с таким статусом.',resetStages:'Показать все',
   pendingStages:'Этапы ещё не записаны. Когда агент сохранит план в EasyTask, таблица обновится автоматически. Фильтр можно выбрать заранее.',
   badStages:'Не удалось прочитать сводку. Попросите агента проверить файл плана и пути к подтверждающим материалам.',requestStages:'Подготовить запрос в чате',
-  filterHint:'Стрелка рядом с меню сворачивает панель. Нажмите на полосу, чтобы развернуть. Новые чаты в этом браузере запоминают ваш последний выбор. У каждого открытого чата сохраняется свой вид. Процент показывает долю принятых этапов общего плана без повторного учёта подзадач и без фильтров. Полоса видна только во время работы. Если процент неизвестен, она движется. В «Этапах» есть история смены планов и назначений в открытом чате. «В работе» отдаёт приоритет текущим назначениям. Остаток раундов не включает уже начатый раунд. Зелёная точка показывает активность. У субагента случайное имя и значок на время работы. Список можно скрыть в настройках панели. После начала задачи откройте «Этапы». Если таблицы ещё нет, подготовьте запрос и отправьте его из чата. На панели фильтр появится вместе со шкалой. Каждому работающему субагенту соответствует цветной значок с номером. Одинаковые значки связывают подзадачу с основным этапом. На основном этапе каждый исполнитель учитывается один раз. «По ветке» означает, что ветка из поручения совпала с одной подзадачей в работе. Когда подзадача в работе, на шкале виден её основной этап, даже если подзадачи скрыты. «По поручению» показывает пункты из задания этого хода, пока нет свежей отметки. При продолжении той же цели «По ветке задачи» связывает текущую ветку с предыдущим поручением. Статус в сводке не меняется. В режиме «Все уровни» общий план и подзадачи разделены на две шкалы. Счётчик каждого блока учитывает все его пункты, даже если часть скрыта фильтром. «Нужна сверка» покажет пункты с изменившимися основаниями. Прежняя приёмка видна в таблице, актуальная проверяется отдельно. Отбор общий для шкалы и таблицы. Выберите «Скрыть принятые», «Только принятые» или нужный статус. Номера этапов и итог по плану сохраняются. В фильтре «В работе» каждый этап показан отдельной строкой со значками исполнителей. Оба фильтра запоминаются в этом браузере для каждого чата и плана. Для полного сброса выберите «Все уровни» и «Все этапы».'});
+  filterHint:'Стрелка сворачивает подробности. Кнопки остаются доступны даже до первого сообщения. Нажмите на полосу, чтобы развернуть. Новые чаты в этом браузере запоминают ваш последний выбор. У каждого открытого чата сохраняется свой вид. Процент показывает долю принятых этапов общего плана без повторного учёта подзадач и без фильтров. Полоса видна только во время работы. Если процент неизвестен, она движется. В «Этапах» есть история смены планов и назначений в открытом чате. «В работе» отдаёт приоритет текущим назначениям. Остаток раундов не включает уже начатый раунд. Зелёная точка показывает активность. У субагента случайное имя и значок на время работы. Список можно скрыть в настройках панели. После начала задачи откройте «Этапы». Если таблицы ещё нет, подготовьте запрос и отправьте его из чата. На панели фильтр появится вместе со шкалой. Каждому работающему субагенту соответствует цветной значок с номером. Одинаковые значки связывают подзадачу с основным этапом. На основном этапе каждый исполнитель учитывается один раз. «По ветке» означает, что ветка из поручения совпала с одной подзадачей в работе. Когда подзадача в работе, на шкале виден её основной этап, даже если подзадачи скрыты. «По поручению» показывает пункты из задания этого хода, пока нет свежей отметки. При продолжении той же цели «По ветке задачи» связывает текущую ветку с предыдущим поручением. Статус в сводке не меняется. В режиме «Все уровни» общий план и подзадачи разделены на две шкалы. Счётчик каждого блока учитывает все его пункты, даже если часть скрыта фильтром. «Нужна сверка» покажет пункты с изменившимися основаниями. Прежняя приёмка видна в таблице, актуальная проверяется отдельно. Отбор общий для шкалы и таблицы. Выберите «Скрыть принятые», «Только принятые» или нужный статус. Номера этапов и итог по плану сохраняются. В фильтре «В работе» каждый этап показан отдельной строкой со значками исполнителей. Оба фильтра запоминаются в этом браузере для каждого чата и плана. Для полного сброса выберите «Все уровни» и «Все этапы».'});
  Object.assign(labels.en,{filterStages:'Filter stages',allStages:'All stages',remainingStages:'Hide accepted',onlyAccepted:'Accepted only',shownStages:'Showing',emptyStages:'No stages match this filter.',resetStages:'Show all',
   pendingStages:'No stages saved yet. The table will update when the agent reports the plan. You can select a filter now.',
   badStages:'Cannot read the report. Ask the agent to check the plan and evidence paths.',requestStages:'Prepare a chat request',
-  filterHint:'Use the arrow by the menu to collapse. Click the bar to expand. New chats in this browser inherit your last choice. Existing chats keep their own view. The percentage counts accepted top-level stages independently of filters. The bar appears only during work and moves if progress is unknown. Stages lists observed assignments and plan changes. Active assignments take priority. Remaining rounds exclude the current round. A green dot shows activity. Temporary agent names and icons can be hidden in panel settings. Open Stages after starting a task. If the table is missing, prepare and send a request in chat. Match the same agent on both levels by badge color and number. Active subtasks identify their visible parent even when subtasks are hidden. Assignment and branch hints do not change saved statuses. All levels separates the overall plan and subtasks into two bars. Each count covers the full group, including filtered items. Review needed shows stale evidence and the table keeps the last reported status. The panel filter appears with the stage bar and also filters the table. Hide accepted stages, show only accepted ones or select a status. Stage numbers and overall totals are preserved. In progress shows a compact row with assigned agents for each stage. Both filters are remembered in this browser for each chat and plan. Select All levels and All stages to reset.'});
+  filterHint:'The arrow hides details. Actions remain available even before the first message. Click the bar to expand. New chats in this browser inherit your last choice. Existing chats keep their own view. The percentage counts accepted top-level stages independently of filters. The bar appears only during work and moves if progress is unknown. Stages lists observed assignments and plan changes. Active assignments take priority. Remaining rounds exclude the current round. A green dot shows activity. Temporary agent names and icons can be hidden in panel settings. Open Stages after starting a task. If the table is missing, prepare and send a request in chat. Match the same agent on both levels by badge color and number. Active subtasks identify their visible parent even when subtasks are hidden. Assignment and branch hints do not change saved statuses. All levels separates the overall plan and subtasks into two bars. Each count covers the full group, including filtered items. Review needed shows stale evidence and the table keeps the last reported status. The panel filter appears with the stage bar and also filters the table. Hide accepted stages, show only accepted ones or select a status. Stage numbers and overall totals are preserved. In progress shows a compact row with assigned agents for each stage. Both filters are remembered in this browser for each chat and plan. Select All levels and All stages to reset.'});
  // Only numbered assignments and counts, never prompts, filenames or agent IDs.
   function activityLog(sessionId){
    const key='task-panel.activity.'+stageFilterKey(sessionId,null);
@@ -1716,12 +1747,9 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   const activity=props.running?(ru?'Ведущий работает':'Lead working'):(ru?'В работе':'Working');
   const action=ru?'Развернуть EasyTask':'Expand EasyTask';
   const goal=goalInfo(props.goal,t);
-   const idle=props.offline?(ru?'Нет связи с панелью':'Panel offline'):goal||'EasyTask';
-   if(!busy)return h('section',{className:'easytask-folded','aria-label':t.panel,'data-task-folded':true},
-    h('style',null,foldedCss),
-    h('button',{type:'button',title:goalInfo(props.goal,t)||action,'aria-label':action+' · '+idle,'aria-expanded':false,onClick:expand,
-     style:{justifyContent:'flex-end',fontSize:12,opacity:.8}},h('span',{style:{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}},idle),foldArrow(true)));
-   const detail=info?(ru?'Общий план · принято ':'Overall plan · accepted ')+info.accepted+' / '+info.total:
+   const idle=props.offline?(ru?'Нет связи с панелью':'Panel offline'):goal;
+    if(!busy)return idle?h('div',{role:'status',style:{fontSize:12,padding:'3px 6px',overflowWrap:'anywhere'}},idle):null;
+    const detail=info?(ru?'Общий план · принято ':'Overall plan · accepted ')+info.accepted+' / '+info.total:
    (ru?'Готовность пока неизвестна':'Progress currently unknown');
   return h('section',{className:'easytask-folded','aria-label':t.panel,'data-task-folded':true},
    h('style',null,foldedCss),
@@ -1733,7 +1761,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
      h('span',{className:'task-clock-label'},ru?'С начала задачи · ':'Since task start · '),props.totalTime):null,
     h('span',{role:'progressbar','aria-label':detail,'aria-valuemin':0,'aria-valuemax':100,'aria-valuenow':info?.percent},
      info?h('span',{style:{width:info.percent+'%',background:info.percent===100?colors.accepted:'#3978dc'}}):h('span',{'data-moving':true})),
-    info?h('span',{style:{fontSize:12,fontWeight:600,fontVariantNumeric:'tabular-nums'}},info.percent+'%'):null,foldArrow(true)),foldedAgents(props));
+    info?h('span',{style:{fontSize:12,fontWeight:600,fontVariantNumeric:'tabular-nums'}},info.percent+'%'):null),foldedAgents(props));
  }
  function TaskPanel({sessionId,api,chainApi,inputActions,input:zoneInput,getWorkspaceTitle,getReportChats,getCurrentModel}){
   const [data,setData]=useState(null),[error,setError]=useState(false),[busy,setBusy]=useState(false),[dialog,setDialog]=useState(''),[notice,setNotice]=useState(''),[chainState,setChainState]=useState(null),[chainError,setChainError]=useState(''),[,tick]=useState(0);
@@ -1957,19 +1985,20 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    setProposal(issueDraft(task,lang,t,{mode,showPercent:prefs.showPercent!==false,progress:fresh?data.progress:null}));
    setDialog('issue');
   };
-  if(folded&&!dialog)return foldedPanel({...progressProps,totalTime,showFoldedAgents:prefs.showFoldedAgents!==false,value:hasProgress?data.progress:null},()=>changeFold(false));
-  const taskActions=h('div',{className:'task-panel-actions',style:main?undefined:{marginTop:0}},
+  const compactSummary=folded?foldedPanel({...progressProps,totalTime,showFoldedAgents:prefs.showFoldedAgents!==false,value:hasProgress?data.progress:null},()=>changeFold(false)):null;
+   const toggleLabel=folded?(lang==='ru'?'Развернуть EasyTask':'Expand EasyTask'):foldLabel;
+   const showStageButtons=prefs.showProgress&&(!fresh||data.stagesVisible!==false);
+   const taskActions=h('div',{className:'task-panel-actions',style:main&&!folded?undefined:{marginTop:0}},
    actionGroup('work',t.actionGroups.work,
-    actionButton('brief',t.brief,t.brief,{onClick:prepareBrief}),
-    canReview?actionButton('sync',t.syncButton,t.sync,{onClick:onReview}):null,
-    canReview?actionButton('stages',t.detailsButton,t.details,{'aria-haspopup':'dialog',onClick:()=>setDialog('details')}):null),
-   main?null:h('div',{className:'task-empty-brand',style:{display:'flex',alignItems:'baseline',gap:6,marginInlineStart:'auto',flexShrink:0}},
-    releaseMeta),
-   h('button',{type:'button',title:foldLabel,'aria-label':foldLabel,'aria-expanded':true,'data-task-fold':true,
-    style:{...button,marginInlineStart:main?'auto':0,display:'inline-grid',placeItems:'center',flexShrink:0,width:32,height:32,padding:0},
-    onClick:()=>changeFold(true)},foldArrow(false)),
-   h('button',{type:'button',className:'task-more',style:{...button,marginInlineStart:0},title:moreLabel,'aria-label':moreLabel,onClick:toggleMenu},'☰'),
-   h('div',{ref:moreRef,popover:'auto',className:'task-more-list',role:'group','aria-label':moreLabel,
+    actionButton('brief',t.brief,t.brief,{'data-short':lang==='ru'?'Задача':'Task',onClick:prepareBrief}),
+    showStageButtons?actionButton('sync',t.syncButton,t.sync,{disabled:!canReview,onClick:onReview}):null,
+    showStageButtons?actionButton('stages',t.detailsButton,t.details,{disabled:!canReview,'aria-haspopup':'dialog',onClick:()=>setDialog('details')}):null),
+   main&&!folded?null:h('div',{className:'task-empty-brand',style:{display:'flex',alignItems:'baseline',gap:6,marginInlineStart:'auto',flexShrink:0}},
+    folded?h('span',{style:{fontSize:12,opacity:.8}},'EasyTask · v'+panelVersion):releaseMeta),
+    h('button',{type:'button',title:toggleLabel,'aria-label':toggleLabel,'aria-expanded':!folded,'data-task-fold':true,
+     onClick:()=>changeFold(!folded)},foldArrow(folded)),
+    h('button',{type:'button',className:'task-more','aria-haspopup':'true',title:moreLabel,'aria-label':moreLabel,onClick:toggleMenu},toolbarIcon('menu')),
+    h('div',{ref:moreRef,popover:'auto',className:'task-more-list',role:'group','aria-label':moreLabel,
     onClick:event=>{if(event.target.closest('button'))event.currentTarget.hidePopover();}},
    prefs.showBudget&&(b?.actions?.reset||b?.actions?.adjust||b?.actions?.defer)
     ?actionGroup('budget',t.limitsMenu,actionButton('limits',t.limitsMenu,t.limitsMenu,{disabled:!fresh||busy,onClick:()=>setDialog('budget-menu')})):null,
@@ -1979,11 +2008,11 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    actionGroup('tools',t.actionGroups.tools,
     actionButton('settings',t.settings,t.settings,{disabled:busy,onClick:()=>setDialog('settings')}),
     helpButton,actionButton('suggestion',t.suggestion,t.suggestion,{'aria-haspopup':'dialog',onClick:()=>openIssue(lastBrief.current?.sessionId===sessionId?lastBrief.current?.task:null)}))));
-  return h('section',{'data-task-panel':true,'data-appearance':mode,'data-time-tone':reserve.kind,'aria-label':t.panel,style:{boxSizing:'border-box',width:'calc(100% - 2 * var(--dsh-composer-side-clearance,16px))',maxWidth:'var(--dsh-composer-card-max-width,952px)',margin:'6px auto',border:'1px solid #8884',borderRadius:12,background:'color-mix(in srgb,currentColor 3%,transparent)',font:'inherit',color:'inherit'}},
+  return h('section',{'data-task-panel':true,'data-task-folded':folded||undefined,'data-appearance':mode,'data-time-tone':reserve.kind,'aria-label':t.panel,style:{boxSizing:'border-box',width:'calc(100% - 2 * var(--dsh-composer-side-clearance,16px))',maxWidth:'var(--dsh-composer-card-max-width,952px)',margin:'6px auto',border:'1px solid #8884',borderRadius:12,background:'color-mix(in srgb,currentColor 3%,transparent)',font:'inherit',color:'inherit'}},
    h('style',null,'[data-task-panel]{--task-panel-time-color:light-dark(#475569,#cbd5e1);padding:10px 12px;font-size:13px}[data-task-panel][data-time-tone="healthy"]{--task-panel-time-color:light-dark(#15803d,#86efac)}[data-task-panel][data-time-tone="warning"]{--task-panel-time-color:light-dark(#a16207,#fde68a)}[data-task-panel][data-time-tone="critical"],[data-task-panel][data-time-tone="exhausted"]{--task-panel-time-color:light-dark(#b91c1c,#fca5a5)}[data-task-panel] .task-panel-stack{display:grid;gap:10px}[data-task-panel] .task-panel-time-block{min-width:0}[data-task-panel] .task-panel-resources{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}[data-task-panel] .task-panel-time-value{font-size:18px;font-variant-numeric:tabular-nums}[data-task-panel] .task-panel-actions{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}[data-task-panel] .task-panel-readiness{min-width:0}[data-task-panel] .task-panel-meter{height:8px;border-radius:4px;margin-top:3px;background:#8883}[data-task-panel][data-appearance="compact"]{padding:6px 8px;font-size:12px}[data-task-panel][data-appearance="compact"] .task-panel-resources{gap:7px}[data-task-panel][data-appearance="compact"] .task-panel-meter{height:6px}@media(max-width:320px){[data-task-panel]{width:calc(100% - 12px);padding:6px}[data-task-panel] .task-panel-resources{display:grid;grid-template-columns:1fr}[data-task-panel] .task-panel-time-value{font-size:17px}}'),
    h('style',null,stageShineCss),
    h('style',null,taskActionsCss),
-   main,h('div',{className:'task-panel-action-strip'},taskActions),
+   folded?compactSummary:main,h('div',{className:'task-panel-action-strip'},taskActions),
    stageChain?.sessionId===sessionId&&stageChain?.value?.unavailableDefault&&!stageChain.value.current?.managed?
     h('div',{role:'status',style:{marginTop:8}},lang==='ru'?'Модель или усилие из настроек недоступны. Для нового чата используется обычный режим Harness. ':'Saved model or effort unavailable. New chats use the native Harness mode. ',
      h('button',{type:'button',style:button,onClick:()=>openAgentSettings('agents')},t.agents)):null,
