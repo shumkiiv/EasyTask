@@ -5,11 +5,11 @@ import {readFile} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
 const code=await readFile(new URL('../client.js',import.meta.url),'utf8');
 const installedVersion=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8')).version;
-function fixture({confirm=true,transport=async()=>({ok:true,value:{applied:true}}),snapshot,cryptoValue={randomUUID},reminder,notification,secureContext=true,documentLanguage,browserDocument,browserFeatures}={}){
+function fixture({effect=()=>{},confirm=true,transport=async()=>({ok:true,value:{applied:true}}),snapshot,cryptoValue={randomUUID},reminder,notification,secureContext=true,documentLanguage,browserDocument,browserFeatures}={}){
  let exported,si=0,ri=0,confirms=0;const states=[],refs=[],calls=[];
  const defaults={sessionId:'s1',progress:{available:false},budget:null,preferences:{showProgress:true,showBudget:true,showTiming:true,budgetAdapterId:'',language:'en'},adapters:[],settingsRevision:null};
  states[0]=snapshot??defaults;
- const React={Fragment:'fragment',createElement:(type,props,...children)=>({type,props:props??{},children}),useState:initial=>{const i=si++;if(!(i in states))states[i]=typeof initial==='function'?initial():initial;return [states[i],v=>states[i]=typeof v==='function'?v(states[i]):v];},useRef:initial=>{const i=ri++;return refs[i]??(refs[i]={current:initial});},useEffect:()=>{}};
+ const React={Fragment:'fragment',createElement:(type,props,...children)=>({type,props:props??{},children}),useState:initial=>{const i=si++;if(!(i in states))states[i]=typeof initial==='function'?initial():initial;return [states[i],v=>states[i]=typeof v==='function'?v(states[i]):v];},useRef:initial=>{const i=ri++;return refs[i]??(refs[i]={current:initial});},useEffect:effect};
  const context={URL,Notification:notification,document:browserDocument??(documentLanguage?{documentElement:{lang:documentLanguage}}:undefined),window:{isSecureContext:secureContext,__dshTaskReminder:reminder,confirm:()=>{confirms++;return confirm;},...browserFeatures,__ModuleLoader__:{load:entry=>{assert.equal(entry.id,'@local/task-panel');exported=entry.factory(()=>React);}}},navigator:{language:'en'},performance:{now:()=>1000},crypto:cryptoValue,AbortController,setTimeout,clearTimeout,setInterval,clearInterval};
  vm.runInNewContext(code,context);
  const api=async(endpoint,payload)=>{calls.push({endpoint,payload});return transport(endpoint,payload);};
@@ -201,13 +201,41 @@ test('folded progress is per chat, independent of filters and counts mixed plans
  assert.equal(bar(f.render()).props['aria-valuenow'],50);
  assert.equal(bar(open().render()).props['aria-valuenow'],50);
  assert(!f.find(f.render(),n=>n.props?.className==='task-panel-actions'));
- assert(!bar(f.render({sessionId:'s2'})));
+ assert(bar(f.render({sessionId:'s2'})));
+  assert(bar(open().render({sessionId:null})));
+  const second=open();
+  button(second.render({sessionId:'s2'}),false).props.onClick();
+  assert(!bar(open().render({sessionId:'s3'})));
+  assert(bar(open().render()));
+  button(f.render(),false).props.onClick();
+  button(f.render(),true).props.onClick();
+  assert(!bar(open().render({sessionId:'s2'})));
+  assert(bar(open().render({sessionId:'s4'})));
  f.states[0]={...snapshot,progress:{...snapshot.progress,stages:snapshot.progress.stages.map(s=>({...s,status:'accepted'}))}};
  assert.equal(bar(f.render()).props['aria-valuenow'],100);
  button(f.render(),false).props.onClick();
  assert.equal(f.find(f.render(),n=>n.type===f.api.Progress).props.stageFilter,'accepted');
  assert(!bar(open().render()));
 });
+test('old collapsed chats seed the default and inherited choices survive toggles elsewhere',()=>{
+  const store=new Map();
+  const browserFeatures={localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)}};
+  const open=sessionId=>{
+   const f=fixture({browserFeatures,effect:(fn,deps)=>{if(deps?.length===1&&String(deps[0]).startsWith('easytask.folded.'))fn();}});
+   const tree=f.render({sessionId});
+   return {folded:!!f.find(tree,n=>n.props?.['data-task-folded']),toggle:()=>f.find(tree,n=>n.type==='button'&&typeof n.props?.['aria-expanded']==='boolean'&&/EasyTask/.test(n.props['aria-label'])).props.onClick()};
+  };
+  const key='task-panel.easytask.folded.default';
+  open('old').toggle();
+  store.delete(key);
+  assert(open('old').folded);
+  assert(open('new').folded);
+  open('old').toggle();
+  assert(!open('next').folded);
+  assert(open('new').folded);
+  assert(!open('old').folded);
+ });
+
 test('folded unknown progress animates without inventing a zero and updates when a plan arrives',()=>{
  const f=fixture();
  f.find(f.render(),n=>n.props?.['data-task-fold']).props.onClick();
