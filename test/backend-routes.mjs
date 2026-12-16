@@ -318,6 +318,22 @@ test('read tool resolves nested child sessions to the current root', async () =>
   const getTool = registered.find(x => x.name === 'get_task_progress');
   const value = JSON.parse((await getTool.execute({}, {agent: child})).text);
   assert.equal(value.available, true); assert.equal(value.taskId, 'root-1');
+   const note=content=>({type:'user/message',data:{source:{kind:'user'},content}});
+   const header='Границы проверки. Передай их всем субагентам.';
+   const footer='\n\nУточни детали по черновику, чату и проекту. Не выдумывай права';
+   const get=async agent=>JSON.parse((await getTool.execute({}, {agent})).text);
+   assert.equal(value.testScope,undefined);
+   panel.observeAssignment(root.session,note([{type:'text',text:'Задача\n\n'+header+footer}]));
+   assert.match((await get(child)).testScope,/имитаторы/);
+   panel.observeAssignment(root.session,note('Продолжай'));
+   assert.match((await get(root)).testScope,/обязательные проверки/);
+   panel.observeAssignment(root.session,note('Обычная задача'+footer));
+   assert.equal((await get(child)).testScope,undefined);
+   ctx.get=k=>k==='sessionQuery'?{listEvents:async()=>[{seq:1,type:'user/message'}],readEvent:async()=>({target:note(header+footer)})}:undefined;
+   const restored=createTaskPanel(ctx,{stateDir,adapters:[]});
+   registered.length=0;
+   await restored.registerTools();
+   assert.match(JSON.parse((await registered.find(x=>x.name==='get_task_progress').execute({}, {agent:child})).text).testScope,/результат/);
 });
 
 test('settings use revision CAS and configured adapters own confirmed budget operations', async () => {

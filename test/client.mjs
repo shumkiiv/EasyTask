@@ -50,8 +50,27 @@ test('test scope guidance is optional and preserves plan-only boundaries and use
  const text=f.api.formatBrief(task,'ru');
  for(const phrase of ['Только локальные данные','реализацию пока не начинай','Обязательные проверки сохрани','новые ВМ','expectedRevision'])assert(text.includes(phrase));
  assert(!f.api.formatBrief({...task,guardEnvironment:false},'ru').includes('новые ВМ'));
+  for(const phrase of ['всем субагентам','универсальные имитаторы','прекрати подготовку','сложнее исправления'])assert(text.includes(phrase));
+  assert.match(f.api.formatBrief(task,'en'),/Pass these to every subagent/);
+  assert(!f.api.formatBrief({...task,guardEnvironment:false},'en').includes('Test boundaries.'));
  const help=f.api.PanelHelp({t,onClose:()=>{}});
  for(const phrase of [t.guardLabel,t.reports,'≈42%','Пример задачи'])assert(JSON.stringify(help).includes(phrase));
+});
+
+test('setup refocus keeps the draft intact and never sends it',()=>{
+ const snapshot=budgetSnapshot();
+ snapshot.preferences.language='ru';
+ snapshot.progress={available:true,basis:'current',total:1,accepted:0,stages:[{id:'one',status:'in_progress',title:'Приёмник',note:'[Стенд] Сейчас: Проверяем повтор'}]};
+ const f=fixture({snapshot}),writes=[];
+ const actions={captureInsertion:()=>({draftRev:2,start:0,end:2}),persistDraft:()=>{},insertText:(s,span)=>{writes.push([s,span.start,span.end]);return true},submit:()=>assert.fail('never send')};
+ const tree=f.render({inputActions:actions,input:{phase:'plain',draftRev:2,draft:'Текст'}});
+ const props=f.find(tree,x=>x.type===f.api.Progress).props;
+ const button=()=>f.find(f.api.Progress(props),x=>x.type==='button'&&x.children.includes('Вернуть к проверке'));
+ button().props.onClick();
+ assert.match(writes[0][0],/^\n\nВернись к проверке исходной задачи/);
+ assert.deepEqual(writes[0].slice(1),[5,5]);
+ snapshot.progress.stages[0].status='accepted';
+ assert(!button());
 });
 
 test('setup warning counts only changed reports and resets on feature progress',()=>{
@@ -61,7 +80,8 @@ test('setup warning counts only changed reports and resets on feature progress',
   {id:'setup',title:'VM',note:'[Стенд] '+n,status:'in_progress'},
  ]});
  for(const n of [0,0,1,1,2,2])assert.equal(watch(report(n)),false);
- assert.equal(watch(report(3)),true);
+ const changed=report(3);changed.stages[0].note='[Функция] Переформулировка';
+  assert.equal(watch(changed),true);
  assert.equal(watch(report(4,'in_progress')),false);
  const details=f.api.ProgressDialog({kind:'details',value:report(5,'accepted'),t:f.api.labels.ru});
  assert.match(JSON.stringify(details),/Функции · Принято 1\/1/);
