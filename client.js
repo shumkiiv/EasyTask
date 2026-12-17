@@ -1,6 +1,6 @@
 window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  const React=require('react'),h=React.createElement,{useState,useEffect,useRef}=React;
- const panelVersion='0.3.79';
+ const panelVersion='0.3.80';
  const suggestionUrl='https://github.com/shumkiiv/EasyTask/issues/new';
  const labels={
   ru:{panelPage:'Панель',planStageName:'Этап',planStageRange:'Этапы',planStageTotal:'Всего',eventNames:{completed:'Ход завершён',waiting:'Модель ждёт ответа или подтверждения',error:'Ошибка выполнения'},eventChannels:{desktop:'На рабочем столе',sound:'Звук'},toneNames:{'two-tone':'Короткий сигнал — две ноты','three-tone':'Звонкий сигнал — три ноты',arpeggio:'Перелив — четыре ноты',triangle:'Мягкий колокольчик','low-alert':'Низкий сигнал — две ноты вниз'},previewTone:'Прослушать',previousCustomTone:'Мой звук из настроек напоминаний',briefDeliveryHint:'«Выполнить» отправит сформулированную задачу с вложениями из чата.',briefSendPlan:'Отправить на планирование',briefSubmitUnavailable:'Из этого черновика нельзя отправить поручение напрямую. Можно вставить текст для проверки.',closeNotifications:'Закрыть',notificationAutosave:'Настройки сохраняются сразу',notificationPending:'Разрешение не выдано. Если запрос не появился, разрешите уведомления для этого сайта в браузере.',notificationInsecure:'Откройте Harness по HTTPS или через локальный адрес запуска.',notificationSent:'Тест передан браузеру. Если баннера нет, проверьте центр уведомлений Windows и режим «Не беспокоить».',notificationSendFailed:'Браузер не принял тестовое уведомление. Проверьте разрешение для этого сайта.',desktopOnCompletion:'Системное уведомление',soundOnCompletion:'Звуковой сигнал',inferBrief:'Необязательные детали можно оставить пустыми. Агент сверит их с контекстом перед работой.',briefLimits:'Лимиты (необязательно)',briefMinutes:'Время активной работы, мин',briefRounds:'Автоматические ходы цели',positiveLimit:'Укажите положительное целое число или оставьте поле пустым.',briefRoles:'Модели и усилия по ролям (необязательно)',inferRoles:'Укажите только нужные роли. Остальные наследуют текущую цепочку, сохранённый выбор или доступную модель по умолчанию.',plannerRole:'Планировщик',implementerRole:'Исполнитель',testerRole:'Тестировщик',reviewerRole:'Ревьюер',panel:'EasyTask — Лёгкая задача',progress:'Готовность по этапам',accepted:'Принято',verification:'Ждёт приёмки',in_progress:'В работе',partial:'Частично',planned:'Не начато',blocked:'Заблокировано',unknown:'Нет оценки',of:'из',noProgress:'Статусы этапов пока не сохранены. Это не означает нулевую готовность.',historical:'Сохранённая историческая оценка',updated:'Обновлено',review:'Источники или оценка требуют сверки.',details:'Этапы и основания',countNote:'Один сегмент соответствует этапу. Объём этапов может различаться; счётчик не заменяет итоговую приёмку.',scope:'План',proof:'Основания',settings:'Настройки',budget:'Бюджет',budgetUnknown:'Достоверный учёт пока недоступен',remaining:'Осталось времени',timeReserve:'Запас времени',cycles:'Проходы',request:'Текущий запрос',lastRequest:'Последний запрос',paused:'На паузе',running:'Работает',loading:'Загружаю…',connection:'Нет актуального ответа сервера. Сохранённые данные не изменены.',failed:'Действие не подтверждено. Состояние перечитано.',save:'Сохранить',cancel:'Отмена',language:'Язык',auto:'Автоматически',showProgress:'Показывать готовность',showBudget:'Показывать бюджет',showTiming:'Показывать время запроса',settingsHint:'Эти настройки меняют только отображение панели.',adjust:'Изменить лимиты',hours:'Лимит времени, часы',limitCycles:'Лимит проходов',adjustHint:'Фактические ограничения и разрешения проверяет подключённый адаптер.',defer:'Добавить после текущего шага',extraHours:'Добавить времени, часы',extraCycles:'Добавить проходов',resumeAfter:'Продолжить задачу после применения',deferred:'Отложенное изменение бюджета',deferredStatus:'Статус',shortHours:'ч',shortCycles:'проходов',deferredStates:{waiting:'Ожидает',queued:'В очереди',applying:'Применяется',applied:'Применено',cancelled:'Отменено',conflict:'Конфликт',suspended:'Приостановлено',failed:'Ошибка',uncertain:'Требует сверки',waitingBoundary:'Ожидает границы шага'},confirm:'Подтвердите действие с бюджетом текущей задачи.',brief:'Сформулировать задачу',goal:'Что нужно сделать?',context:'Где и с чем работать?',done:'Готово, когда…',limits:'Разрешения и ограничения',mode:'Результат',execute:'Выполнить',plan:'Только план',insert:'Вставить в сообщение',draftHint:'Текст попадёт в черновик. Отправите его сами.',draftChanged:'Черновик изменился. Откройте форму ещё раз.',sync:'Сверить по плану',draftReady:'Сообщение подготовлено в поле ввода.',stateChanged:'Настройки изменились в другой вкладке. Перечитайте состояние.',pending:'Выполняется…',unknownTime:'неизвестно'},
@@ -820,7 +820,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    h('div',{style:{display:'flex',justifyContent:'flex-end',marginTop:10}},h('button',{type:'button',style:button,onClick:onClose},t.closeNotifications)));
  }
  const stageNoticeKey='task-panel.stage-notices';
- Object.assign(labels.ru,{deskHint:'Уведомления на рабочем столе имеют приоритет. Если браузер их не разрешает, включённые сообщения в Harness останутся доступны. Центр уведомлений Windows открывается сочетанием Win + N. Для баннеров и истории разрешите уведомления сайта и браузера. Оставьте вкладку Harness открытой.',bellSound:'Звук «Колокол»',deskGoalTest:'Проверить уведомление о цели',deskStageTest:'Проверить уведомление об этапе',deskQuestionTest:'Проверить вопрос',desktopExample:'Проверка уведомлений EasyTask. Задача не изменена.'});
+ Object.assign(labels.ru,{deskHint:'Уведомления на рабочем столе имеют приоритет. Если браузер их не разрешает, включённые сообщения в Harness останутся доступны. Чтобы получать уведомления, оставьте вкладку открытой. Центр уведомлений Windows открывается сочетанием Win + N. Для баннеров и истории разрешите уведомления сайта и браузера. Оставьте вкладку Harness открытой.',bellSound:'Звук «Колокол»',deskGoalTest:'Проверить уведомление о цели',deskStageTest:'Проверить уведомление об этапе',deskQuestionTest:'Проверить вопрос',desktopExample:'Проверка уведомлений EasyTask. Задача не изменена.'});
  Object.assign(labels.en,{deskHint:'Desktop notifications take priority. Enabled in-app notices act as a fallback. Press Win + N to open Windows Notification Center. Allow notifications for both the site and the browser. Keep the Harness tab open.',bellSound:'Bell sound',deskGoalTest:'Test goal notification',deskStageTest:'Test stage notification',deskQuestionTest:'Test question',desktopExample:'EasyTask notification test. Your task was not changed.'});
  const eventPreference=(id,fallback)=>{try{return (window.localStorage.getItem('task-panel.'+id)??(fallback?'on':'off'))==='on';}catch{return fallback;}};
  const desktopReady=()=>window.isSecureContext!==false&&typeof Notification!=='undefined'&&Notification.permission==='granted';
@@ -832,7 +832,45 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    return true;
   }catch{return false;}
  }
- const goalNoticeKey='task-panel.goal-stop-notices';
+ const networkEnabled=()=>eventPreference('network-desktop',window.__dshTaskReminder?.notificationEvents?.()?.error?.desktop!==false);
+  function watchNetwork(source,delay=setTimeout,cancel=clearTimeout){
+   if(typeof source?.subscribe!=='function'||typeof source?.getSnapshot!=='function')return ()=>{};
+   let connected=false,notified=false,timer=null,disposed=false,offline=false;
+   const check=()=>{
+    if(disposed)return;
+    const state=source.getSnapshot();
+    if(state==='connected'&&!offline){
+     connected=true;notified=false;
+     if(timer!==null)cancel(timer);
+     timer=null;
+    }else if(connected&&!notified&&timer===null&&(offline||state==='disconnected'||state==='connecting')){
+     timer=delay(()=>{
+      timer=null;
+      if(disposed||(!offline&&source.getSnapshot()==='connected')||notified)return;
+      notified=true;
+      if(!networkEnabled()||!desktopReady())return;
+      const ru=language(window.__easyTaskLanguage)==='ru';
+      const path=typeof location==='undefined'?'':location.pathname;
+      const key='task-panel.network.last:'+path;
+      try{
+       const last=Number(window.localStorage.getItem(key));
+       if(last>0&&Date.now()-last>=0&&Date.now()-last<15000)return;
+      }catch{}
+      const sent=desktopAlert(ru?'Потеряна связь с Harness':'Harness connection lost',
+       ru?'Нет связи с сервером более 10 секунд. Задача может продолжать работу.':'Server unreachable for 10 seconds. Work may still be running.',
+       'easytask-network:'+path,'EasyTask');
+      if(sent)try{window.localStorage.setItem(key,String(Date.now()));}catch{}
+     },10000);
+    }
+   };
+   const lost=()=>{offline=true;check();},back=()=>{offline=false;check();};
+   const stop=source.subscribe(check);
+   window.addEventListener?.('offline',lost);
+   window.addEventListener?.('online',back);
+   check();
+   return ()=>{disposed=true;if(timer!==null)cancel(timer);stop?.();window.removeEventListener?.('offline',lost);window.removeEventListener?.('online',back);};
+  }
+  const goalNoticeKey='task-panel.goal-stop-notices';
  Object.assign(labels.ru,{goalNoticeSetting:'Уведомлять об остановке цели',goalNoticeDetail:'Срабатывает при паузе, блокировке или отключении автопродолжения.',goalNoticeTitle:'Цель остановилась',goalPaused:'Цель поставлена на паузу.',goalBlocked:'Продолжение цели заблокировано.',goalInactive:'Автоматическое продолжение цели отключилось.',testBell:'Проверить колокол',bellUnavailable:'Браузер не воспроизвёл звук.'});
  Object.assign(labels.en,{goalNoticeSetting:'Notify when the goal stops',goalNoticeDetail:'Notify when the goal pauses, is blocked or loses automatic continuation.',goalNoticeTitle:'Goal stopped',goalPaused:'The goal was paused.',goalBlocked:'The goal was blocked.',goalInactive:'Automatic continuation was disarmed.',testBell:'Test bell',bellUnavailable:'The browser did not play the sound.'});
  const readGoalNotices=()=>{try{return window.localStorage.getItem(goalNoticeKey)==='on';}catch{return false;}};
@@ -1277,7 +1315,8 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    catch{/* Keep the current preference when storage is unavailable. */return;}
    setQuestionPopups(checked);
   };
-  const [delivery,setDelivery]=useState(()=>({'stage-desktop':eventPreference('stage-desktop',false),'goal-desktop':eventPreference('goal-desktop',true),'goal-bell':eventPreference('goal-bell',true)}));
+  const [notifyMode,setNotifyMode]=useState(()=>reminder()?.state?.()?.notifyMode);
+   const [delivery,setDelivery]=useState(()=>({'network-desktop':networkEnabled(),'stage-desktop':eventPreference('stage-desktop',false),'goal-desktop':eventPreference('goal-desktop',true),'goal-bell':eventPreference('goal-bell',true)}));
   const deliveryOption=(id,label,enabled)=>h('label',{style:{display:'inline-flex',alignItems:'center',gap:4,margin:'4px 12px 6px 0'}},
    h('input',{type:'checkbox',checked:delivery[id],disabled:!enabled,onChange:e=>{
     const checked=e.target.checked;
@@ -1304,7 +1343,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
     setPermission(value);
     if(value!=='granted'||!sendTest){setStatus(value==='granted'?'':browserMessage(value));return;}
     const hook=reminder();
-    const title={stage:t.stageNoticeTitle,goal:t.goalNoticeTitle,question:t.questionTitle}[kind];
+    const title={network:t===labels.ru?'Проверка уведомления о потере связи':'Connection alert test',stage:t.stageNoticeTitle,goal:t.goalNoticeTitle,question:t.questionTitle}[kind];
     const sent=title?desktopAlert(title,t.desktopExample,'easytask-test-'+kind,workspace):typeof hook?.testDesktop==='function'?await hook.testDesktop(kind,sessionId):Boolean(new Notification('Harness',{body:t.eventNames[kind],silent:true}));
     setStatus(sent?t.notificationSent:t.notificationSendFailed);
    }catch{setStatus(t.notificationSendFailed);}
@@ -1344,6 +1383,16 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   };
   return h(Modal,{title:t.notifications,onClose},navigation,
    h('p',{style:{fontSize:12,lineHeight:1.5}},t.deskHint),
+    h('div',{style:{marginBottom:12,display:'grid',gap:6}},
+     typeof reminder()?.setNotifyMode==='function'?h('label',null,
+      h('input',{type:'checkbox',checked:notifyMode==='always',onChange:e=>{
+       const value=e.target.checked?'always':'unfocused';
+       reminder()?.setNotifyMode?.(value);setNotifyMode(value);
+      }}),' ',t===labels.ru?'Показывать завершение и ошибки даже в активном окне':'Show completion and errors even when focused'):null,
+     notifyMode==='unfocused'?h('small',{role:'status'},t===labels.ru?'В активном окне системные уведомления о завершении и ошибках задачи скрыты.':'Completion and task errors are hidden while this window is focused.'):null,
+     h('div',null,deliveryOption('network-desktop',t===labels.ru?'Уведомлять о потере связи с Harness':'Notify when the Harness connection drops',true),
+      h('button',{type:'button',style:button,onClick:()=>runDesktop(true,'network')},t===labels.ru?'Проверить оповещение':'Test outage alert')),
+     h('small',null,t===labels.ru?'Если связь пропадёт на 10 секунд, появится одно уведомление даже в активном окне. Ошибки ответа модели настраиваются отдельно ниже.':'One alert after 10 seconds offline, even when focused. Model errors are separate.')),
    onStageNoticesChange?h('fieldset',{style:{margin:'0 0 10px',padding:'8px 10px 10px',border:'1px solid #8885',borderRadius:8}},
     h('legend',null,t.stageNoticeTitle),
     h(StageNoticeSetting,{t,enabled:stageNotices,onChange:enabled=>{onStageNoticesChange(enabled);if(enabled&&delivery['stage-desktop'])void runDesktop(false);}}),
@@ -2090,6 +2139,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    })));
  }
  function apply(ctx){
+   ctx.effect?.(()=>watchNetwork(ctx.connection?.state),'EasyTask network alerts');
   let getWorkspaceTitle=()=>undefined;
   let getReportChats=()=>[];
   let getCurrentModel=()=>undefined;
@@ -2121,5 +2171,5 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
     inject:()=>({statusStore:ready.uiSession.sessionStatus,t:labels[language('auto')],titleOf,openQuestion})},QuickQuestionNotice));
   });
  }
- return {inject:['slots','connection'],apply,TaskPanel,Progress,ProgressDialog,Reports,SubagentRoutes,Settings,SettingsPages,Limits,LimitsMenu,DeferredBudget,ChainEditor,Alerts,Brief,IssueProposal,PanelHelp,QuickQuestionNotice,watchQuestionAlerts,answerQuickQuestion,formatBrief,briefSelection,catalogModels,chainRecommendations,serializeSelection,duration,language,appearance,timeReserve,labels,activityLog,observeSetupWork,observePlanDelta,observeStageTransitions,watchStageNoticePreference,observeGoalStop};
+ return {inject:['slots','connection'],apply,TaskPanel,Progress,ProgressDialog,Reports,SubagentRoutes,Settings,SettingsPages,Limits,LimitsMenu,DeferredBudget,ChainEditor,Alerts,Brief,IssueProposal,PanelHelp,QuickQuestionNotice,watchQuestionAlerts,answerQuickQuestion,formatBrief,briefSelection,catalogModels,chainRecommendations,serializeSelection,duration,language,appearance,timeReserve,labels,watchNetwork,activityLog,observeSetupWork,observePlanDelta,observeStageTransitions,watchStageNoticePreference,observeGoalStop};
 }});

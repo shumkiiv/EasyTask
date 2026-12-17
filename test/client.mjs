@@ -355,6 +355,37 @@ test('idle hides both bars, background work resumes them, timeout keeps the last
   assert(view().props['data-task-folded']);
   assert(f.find(view(),n=>n.props?.className==='task-more'));
  });
+ test('network alerts survive focus, ignore startup and short gaps, deduplicate and clean up',()=>{
+  const alerts=[],storage=new Map(),events=new Map();
+  class Notice{static permission='granted';constructor(title,options){alerts.push({title,options});}}
+  const f=fixture({notification:Notice,browserDocument:{hidden:false,hasFocus:()=>true},browserFeatures:{
+   localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},
+   addEventListener:(k,fn)=>events.set(k,fn),removeEventListener:k=>events.delete(k)}});
+  let state='connecting',listener,timer,stopped=false;
+  const set=value=>{state=value;listener();};
+  const stop=f.api.watchNetwork({getSnapshot:()=>state,subscribe:fn=>{listener=fn;return ()=>{stopped=true;};}},
+   (fn,ms)=>{assert.equal(ms,10000);timer=fn;return 1;},()=>{timer=null;});
+  set('disconnected');assert(!timer);
+  set('connected');set('disconnected');set('connecting');assert(timer);
+  set('connected');assert(!timer);
+  set('disconnected');timer();set('connecting');timer();
+  assert.equal(alerts.length,1);assert.match(alerts[0].title,/connection lost/);
+  set('connected');set('disconnected');timer();assert.equal(alerts.length,1);
+  storage.clear();storage.set('task-panel.network-desktop','off');
+  set('connected');events.get('offline')();timer();assert.equal(alerts.length,1);
+  storage.clear();events.get('online')();events.get('offline')();timer();assert.equal(alerts.length,2);
+  stop();assert(stopped);assert.equal(events.size,0);
+ });
+ test('alert settings explain focused suppression and allow switching to always',()=>{
+  const changes=[];
+  const f=fixture({reminder:{state:()=>({notifyMode:'unfocused'}),setNotifyMode:v=>changes.push(v)}});
+  f.states.length=0;
+  const tree=f.api.Alerts({t:f.api.labels.ru,onClose:()=>{}});
+  const box=f.find(tree,n=>n.type==='label'&&n.children.includes('Показывать завершение и ошибки даже в активном окне'));
+  assert(box);assert.match(JSON.stringify(tree),/В активном окне системные уведомления/);
+  box.children[0].props.onChange({target:{checked:true}});
+  assert.deepEqual(changes,['always']);
+ });
  test('blank chats put the version beside the menu without an empty header',()=>{
  const f=fixture(),view=f.render();
  const toolbar=f.find(view,node=>node.props?.className==='task-panel-actions');
