@@ -5,7 +5,7 @@ import {boundedRead, createProgressStore, reportRevision, stateDirectory, STAGE_
 import {assignmentFocus} from './lib/assignment-focus.js';
 import {timingReader} from './lib/request-timing.js';
 import {createActivityStore, validStagePercent} from './lib/activity.js';
-import {registerContinuationCheck} from './lib/continuation.js';
+import {registerContinuationCheck, pauseOnOwnerStop} from './lib/continuation.js';
 import {readWorkReports} from './lib/reports.js';
 
 export const name = 'task-panel';
@@ -451,6 +451,7 @@ export async function apply(ctx, config = {}) {
   const workspaces = config.continuationWorkspaces ?? [];
   if (!Array.isArray(workspaces) || workspaces.some(path => typeof path !== 'string' || !isAbsolute(path))) throw error('invalid-continuation-workspaces');
   ctx.on('session/event',(session,event)=>{
+    pauseOnOwnerStop(ctx,session,event);
     try { panel.observeAssignment(session,event); } catch { /* Missing parent: leave the stage unassigned. */ }
   });
   registerGlobalPlanGuard(ctx, panel);
