@@ -214,12 +214,38 @@ test('folded progress is per chat, independent of filters and counts mixed plans
   assert(!bar(open().render({sessionId:'s2'})));
   assert(f.find(open().render({sessionId:'s4'}),n=>n.props?.['data-task-folded']));
  f.states[0]={...snapshot,progress:{...snapshot.progress,stages:snapshot.progress.stages.map(s=>({...s,status:'accepted'}))}};
- assert.equal(bar(f.render()).props['aria-valuenow'],100);
+ assert.equal(bar(f.render()).props['aria-valuenow'],undefined);
+  assert(f.find(bar(f.render()),n=>n.props?.['data-moving']));
+  assert.match(JSON.stringify(f.render()),/Work continues/);
  button(f.render(),false).props.onClick();
  assert.equal(f.find(f.render(),n=>n.type===f.api.Progress).props.stageFilter,'accepted');
  assert(!bar(open().render()));
 });
-test('old collapsed chats seed the default and inherited choices survive toggles elsewhere',()=>{
+test('standalone roots count alongside two parents, ignoring filters and linked children',()=>{
+  const snapshot=budgetSnapshot();
+  const stages=Array.from({length:20},(_,i)=>({id:'r'+i,title:'Stage '+i,note:'[Feature] item',status:i<13?'accepted':i===13?'in_progress':'planned'}));
+  for(const i of [7,11])stages.push({id:'child'+i,title:'Substep',parentStageId:'r'+i,status:'accepted'});
+  snapshot.progress={available:true,basis:'current',total:22,accepted:15,stages};
+  snapshot.runningSubagents=1;
+  snapshot.backgroundStages={r13:1};
+  const f=fixture({snapshot});
+  const props=f.find(f.render(),n=>n.type===f.api.Progress).props;
+  const table=f.api.ProgressDialog({...props,kind:'details',stageLevel:'global'});
+  assert(f.find(table,n=>n.props?.['data-task-stage-row']==='r13'));
+  assert(!f.find(table,n=>n.props?.['data-task-stage-row']==='child7'));
+  props.onStageFilter('accepted');
+  f.find(f.render(),n=>n.props?.['data-task-fold']).props.onClick();
+  const bar=()=>f.find(f.render(),n=>n.props?.role==='progressbar');
+  assert.equal(bar().props['aria-valuenow'],65);
+  assert.match(bar().props['aria-label'],/13 \/ 20/);
+  snapshot.backgroundStages={};
+  for(const s of stages)s.status='accepted';
+  assert.equal(bar().props['aria-valuenow'],undefined);
+  assert(f.find(bar(),n=>n.props?.['data-moving']));
+  snapshot.runningSubagents=0;
+  assert(!bar());
+ });
+ test('old collapsed chats seed the default and inherited choices survive toggles elsewhere',()=>{
   const store=new Map();
   const browserFeatures={localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)}};
   const open=sessionId=>{
@@ -494,8 +520,8 @@ test('short bars stay compact across filters and focus rows show every assigned 
  const props={value:{available:true,total:3,stages},t,runningSubagents:2,backgroundStages:{child:2},
   agentBadges:[{number:1,stageIds:['child']},{number:2,stageIds:['child']}]};
  const list=view=>f.find(view,n=>n.props?.role==='list');
- assert.equal(list(f.api.Progress(props)).props.style.maxWidth,116);
- assert.equal(list(f.api.Progress({...props,stageLevel:'local'})).props.style.maxWidth,237);
+ assert.equal(list(f.api.Progress(props)).props.style.maxWidth,237);
+ assert.equal(list(f.api.Progress({...props,stageLevel:'local'})).props.style.maxWidth,116);
  assert.equal(list(f.api.Progress({...props,stageFilter:'accepted'})).props.style.maxWidth,116);
  for(const [stageLevel,id] of [['global','p'],['local','child']]){
   const view=f.api.Progress({...props,stageLevel,stageFilter:'in_progress'});
