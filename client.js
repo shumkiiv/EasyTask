@@ -1,6 +1,6 @@
 window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  const React=require('react'),h=React.createElement,{useState,useEffect,useRef}=React;
- const panelVersion='0.3.81';
+ const panelVersion='0.3.82';
  const suggestionUrl='https://github.com/shumkiiv/EasyTask/issues/new';
  const labels={
   ru:{panelPage:'Панель',planStageName:'Этап',planStageRange:'Этапы',planStageTotal:'Всего',eventNames:{completed:'Ход завершён',waiting:'Модель ждёт ответа или подтверждения',error:'Ошибка выполнения'},eventChannels:{desktop:'На рабочем столе',sound:'Звук'},toneNames:{'two-tone':'Короткий сигнал — две ноты','three-tone':'Звонкий сигнал — три ноты',arpeggio:'Перелив — четыре ноты',triangle:'Мягкий колокольчик','low-alert':'Низкий сигнал — две ноты вниз'},previewTone:'Прослушать',previousCustomTone:'Мой звук из настроек напоминаний',briefDeliveryHint:'«Выполнить» отправит сформулированную задачу с вложениями из чата.',briefSendPlan:'Отправить на планирование',briefSubmitUnavailable:'Из этого черновика нельзя отправить поручение напрямую. Можно вставить текст для проверки.',closeNotifications:'Закрыть',notificationAutosave:'Настройки сохраняются сразу',notificationPending:'Разрешение не выдано. Если запрос не появился, разрешите уведомления для этого сайта в браузере.',notificationInsecure:'Откройте Harness по HTTPS или через локальный адрес запуска.',notificationSent:'Тест передан браузеру. Если баннера нет, проверьте центр уведомлений Windows и режим «Не беспокоить».',notificationSendFailed:'Браузер не принял тестовое уведомление. Проверьте разрешение для этого сайта.',desktopOnCompletion:'Системное уведомление',soundOnCompletion:'Звуковой сигнал',inferBrief:'Необязательные детали можно оставить пустыми. Агент сверит их с контекстом перед работой.',briefLimits:'Лимиты (необязательно)',briefMinutes:'Время активной работы, мин',briefRounds:'Автоматические ходы цели',positiveLimit:'Укажите положительное целое число или оставьте поле пустым.',briefRoles:'Модели и усилия по ролям (необязательно)',inferRoles:'Укажите только нужные роли. Остальные наследуют текущую цепочку, сохранённый выбор или доступную модель по умолчанию.',plannerRole:'Планировщик',implementerRole:'Исполнитель',testerRole:'Тестировщик',reviewerRole:'Ревьюер',panel:'EasyTask — Лёгкая задача',progress:'Готовность по этапам',accepted:'Принято',verification:'Ждёт приёмки',in_progress:'В работе',partial:'Частично',planned:'Не начато',blocked:'Заблокировано',unknown:'Нет оценки',of:'из',noProgress:'Статусы этапов пока не сохранены. Это не означает нулевую готовность.',historical:'Сохранённая историческая оценка',updated:'Обновлено',review:'Источники или оценка требуют сверки.',details:'Этапы и основания',countNote:'Один сегмент соответствует этапу. Объём этапов может различаться; счётчик не заменяет итоговую приёмку.',scope:'План',proof:'Основания',settings:'Настройки',budget:'Бюджет',budgetUnknown:'Достоверный учёт пока недоступен',remaining:'Осталось времени',timeReserve:'Запас времени',cycles:'Проходы',request:'Текущий запрос',lastRequest:'Последний запрос',paused:'На паузе',running:'Работает',loading:'Загружаю…',connection:'Нет актуального ответа сервера. Сохранённые данные не изменены.',failed:'Действие не подтверждено. Состояние перечитано.',save:'Сохранить',cancel:'Отмена',language:'Язык',auto:'Автоматически',showProgress:'Показывать готовность',showBudget:'Показывать бюджет',showTiming:'Показывать время запроса',settingsHint:'Эти настройки меняют только отображение панели.',adjust:'Изменить лимиты',hours:'Лимит времени, часы',limitCycles:'Лимит проходов',adjustHint:'Фактические ограничения и разрешения проверяет подключённый адаптер.',defer:'Добавить после текущего шага',extraHours:'Добавить времени, часы',extraCycles:'Добавить проходов',resumeAfter:'Продолжить задачу после применения',deferred:'Отложенное изменение бюджета',deferredStatus:'Статус',shortHours:'ч',shortCycles:'проходов',deferredStates:{waiting:'Ожидает',queued:'В очереди',applying:'Применяется',applied:'Применено',cancelled:'Отменено',conflict:'Конфликт',suspended:'Приостановлено',failed:'Ошибка',uncertain:'Требует сверки',waitingBoundary:'Ожидает границы шага'},confirm:'Подтвердите действие с бюджетом текущей задачи.',brief:'Сформулировать задачу',goal:'Что нужно сделать?',context:'Где и с чем работать?',done:'Готово, когда…',limits:'Разрешения и ограничения',mode:'Результат',execute:'Выполнить',plan:'Только план',insert:'Вставить в сообщение',draftHint:'Текст попадёт в черновик. Отправите его сами.',draftChanged:'Черновик изменился. Откройте форму ещё раз.',sync:'Сверить по плану',draftReady:'Сообщение подготовлено в поле ввода.',stateChanged:'Настройки изменились в другой вкладке. Перечитайте состояние.',pending:'Выполняется…',unknownTime:'неизвестно'},
@@ -373,11 +373,11 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  Object.assign(labels.ru,{filterStages:'Фильтр этапов',allStages:'Все этапы',remainingStages:'Скрыть принятые',onlyAccepted:'Только принятые',shownStages:'Показано',emptyStages:'Нет этапов с таким статусом.',resetStages:'Показать все',
   pendingStages:'Этапы ещё не записаны. Когда агент сохранит план в EasyTask, таблица обновится автоматически. Фильтр можно выбрать заранее.',
   badStages:'Не удалось прочитать сводку. Попросите агента проверить файл плана и пути к подтверждающим материалам.',requestStages:'Подготовить запрос в чате',
-  filterHint:'Чтобы поставить текущую цель на паузу, отправьте отдельным сообщением «Стоп» или «Останови работу». Новые автоходы не запускаются. Уже запущенные команды могут завершиться. Возобновление — кнопкой ▶ у цели. Стрелка сворачивает подробности. Кнопки остаются доступны даже до первого сообщения. Нажмите на полосу, чтобы развернуть. Новые чаты в этом браузере запоминают ваш последний выбор. У каждого открытого чата сохраняется свой вид. В процент входят все основные этапы, в том числе без подзадач. Подзадачи второй раз не учитываются. Фильтры на процент не влияют. Если план принят, а работа продолжается, вместо 100% движется полоса. Полоса видна только во время работы. Если процент неизвестен, она движется. В «Этапах» есть история смены планов и назначений в открытом чате. «В работе» отдаёт приоритет текущим назначениям. Остаток раундов не включает уже начатый раунд. Зелёная точка показывает активность. У субагента случайное имя и значок на время работы. Список можно скрыть в настройках панели. После начала задачи откройте «Этапы». Если таблицы ещё нет, подготовьте запрос и отправьте его из чата. На панели фильтр появится вместе со шкалой. Каждому работающему субагенту соответствует цветной значок с номером. Одинаковые значки связывают подзадачу с основным этапом. На основном этапе каждый исполнитель учитывается один раз. «По ветке» означает, что ветка из поручения совпала с одной подзадачей в работе. Когда подзадача в работе, на шкале виден её основной этап, даже если подзадачи скрыты. «По поручению» показывает пункты из задания этого хода, пока нет свежей отметки. При продолжении той же цели «По ветке задачи» связывает текущую ветку с предыдущим поручением. Статус в сводке не меняется. В режиме «Все уровни» общий план и подзадачи разделены на две шкалы. Счётчик каждого блока учитывает все его пункты, даже если часть скрыта фильтром. «Нужна сверка» покажет пункты с изменившимися основаниями. Прежняя приёмка видна в таблице, актуальная проверяется отдельно. Отбор общий для шкалы и таблицы. Выберите «Скрыть принятые», «Только принятые» или нужный статус. Номера этапов и итог по плану сохраняются. В фильтре «В работе» каждый этап показан отдельной строкой со значками исполнителей. Оба фильтра запоминаются в этом браузере для каждого чата и плана. Для полного сброса выберите «Все уровни» и «Все этапы».'});
+  filterHint:'Чтобы поставить текущую цель на паузу, отправьте отдельным сообщением «Стоп» или «Останови работу». Новые автоходы не запускаются. Уже запущенные команды могут завершиться. Возобновление — кнопкой ▶ у цели. Стрелка сворачивает подробности. Кнопки остаются доступны даже до первого сообщения. Нажмите на полосу, чтобы развернуть. Новые чаты в этом браузере запоминают ваш последний выбор. У каждого открытого чата сохраняется свой вид. В процент входят все основные этапы, в том числе без подзадач. Подзадачи второй раз не учитываются. Фильтры на процент не влияют. Если план принят, а работа продолжается, вместо 100% движется полоса. В режиме одного агента вместо общей полосы видны имя, значок и выбранная модель. В цепочке полоса видна только во время работы. Если процент неизвестен, она движется. В «Этапах» есть история смены планов и назначений в открытом чате. «В работе» отдаёт приоритет текущим назначениям. Остаток раундов не включает уже начатый раунд. Зелёная точка показывает активность. У субагента случайное имя и значок на время работы. Список можно скрыть в настройках панели. После начала задачи откройте «Этапы». Если таблицы ещё нет, подготовьте запрос и отправьте его из чата. На панели фильтр появится вместе со шкалой. Каждому работающему субагенту соответствует цветной значок с номером. Одинаковые значки связывают подзадачу с основным этапом. На основном этапе каждый исполнитель учитывается один раз. «По ветке» означает, что ветка из поручения совпала с одной подзадачей в работе. Когда подзадача в работе, на шкале виден её основной этап, даже если подзадачи скрыты. «По поручению» показывает пункты из задания этого хода, пока нет свежей отметки. При продолжении той же цели «По ветке задачи» связывает текущую ветку с предыдущим поручением. Статус в сводке не меняется. В режиме «Все уровни» общий план и подзадачи разделены на две шкалы. Счётчик каждого блока учитывает все его пункты, даже если часть скрыта фильтром. «Нужна сверка» покажет пункты с изменившимися основаниями. Прежняя приёмка видна в таблице, актуальная проверяется отдельно. Отбор общий для шкалы и таблицы. Выберите «Скрыть принятые», «Только принятые» или нужный статус. Номера этапов и итог по плану сохраняются. В фильтре «В работе» каждый этап показан отдельной строкой со значками исполнителей. Оба фильтра запоминаются в этом браузере для каждого чата и плана. Для полного сброса выберите «Все уровни» и «Все этапы».'});
  Object.assign(labels.en,{filterStages:'Filter stages',allStages:'All stages',remainingStages:'Hide accepted',onlyAccepted:'Accepted only',shownStages:'Showing',emptyStages:'No stages match this filter.',resetStages:'Show all',
   pendingStages:'No stages saved yet. The table will update when the agent reports the plan. You can select a filter now.',
   badStages:'Cannot read the report. Ask the agent to check the plan and evidence paths.',requestStages:'Prepare a chat request',
-  filterHint:'Send “Stop” or “Pause the goal” as a separate message to pause automatic rounds. Existing commands may finish. Use ▶ on the goal to resume. The arrow hides details. Actions remain available even before the first message. Click the bar to expand. New chats in this browser inherit your last choice. Existing chats keep their own view. All top-level stages count, including those without children. Filters do not change the percentage. If all stages are accepted while work continues, the bar moves instead of showing 100%. The bar appears only during work and moves if progress is unknown. Stages lists observed assignments and plan changes. Active assignments take priority. Remaining rounds exclude the current round. A green dot shows activity. Temporary agent names and icons can be hidden in panel settings. Open Stages after starting a task. If the table is missing, prepare and send a request in chat. Match the same agent on both levels by badge color and number. Active subtasks identify their visible parent even when subtasks are hidden. Assignment and branch hints do not change saved statuses. All levels separates the overall plan and subtasks into two bars. Each count covers the full group, including filtered items. Review needed shows stale evidence and the table keeps the last reported status. The panel filter appears with the stage bar and also filters the table. Hide accepted stages, show only accepted ones or select a status. Stage numbers and overall totals are preserved. In progress shows a compact row with assigned agents for each stage. Both filters are remembered in this browser for each chat and plan. Select All levels and All stages to reset.'});
+  filterHint:'Send “Stop” or “Pause the goal” as a separate message to pause automatic rounds. Existing commands may finish. Use ▶ on the goal to resume. The arrow hides details. Actions remain available even before the first message. Click the bar to expand. New chats in this browser inherit your last choice. Existing chats keep their own view. All top-level stages count, including those without children. Filters do not change the percentage. If all stages are accepted while work continues, the bar moves instead of showing 100%. Single-agent mode shows a name, icon and selected model instead of the overall bar. Chains show the bar during work and animate it when progress is unknown. Stages lists observed assignments and plan changes. Active assignments take priority. Remaining rounds exclude the current round. A green dot shows activity. Temporary agent names and icons can be hidden in panel settings. Open Stages after starting a task. If the table is missing, prepare and send a request in chat. Match the same agent on both levels by badge color and number. Active subtasks identify their visible parent even when subtasks are hidden. Assignment and branch hints do not change saved statuses. All levels separates the overall plan and subtasks into two bars. Each count covers the full group, including filtered items. Review needed shows stale evidence and the table keeps the last reported status. The panel filter appears with the stage bar and also filters the table. Hide accepted stages, show only accepted ones or select a status. Stage numbers and overall totals are preserved. In progress shows a compact row with assigned agents for each stage. Both filters are remembered in this browser for each chat and plan. Select All levels and All stages to reset.'});
  // Only numbered assignments and counts, never prompts, filenames or agent IDs.
   function activityLog(sessionId){
    const key='task-panel.activity.'+stageFilterKey(sessionId,null);
@@ -573,7 +573,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   const label=plainWork(original,stage.needsReview?null:stage.note,t);
   return original&&label!==original?title.replace(original,()=>label):title;
  }
- function StageActivity({rows,t,assignmentHint,running,runningSubagents,unmarkedSubagents,agentBadges=[],accepted,total}){
+ function StageActivity({rows,t,solo,assignmentHint,running,runningSubagents,unmarkedSubagents,agentBadges=[],accepted,total}){
   const live=rows.filter(row=>row.active||row.backgroundCount||row.linkedLive);
   const hinted=rows.some(row=>row.fromRequest);
   const visible=rows.filter(row=>row.fromRequest||live.includes(row)||(!hinted&&(row.parentFocus||(!live.length&&row.recorded))));
@@ -584,14 +584,14 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   return h('div',{role:'status','data-task-active-summary':true,style:{display:'grid',gap:6,marginTop:8,padding:'7px 9px',border:'1px solid #8885',borderRadius:6,fontSize:12}},
    h('strong',null,hinted?(assignmentHint?.continued?(t===labels.ru?'Продолжение по ветке':'Continuing on the same branch'):(t===labels.ru?'Поручение текущего хода':'Current turn assignment')):live.length||unknown||awaiting?t.activeStages:t.recordedStages),
    ...visible.map(({stage,title,active,backgroundCount,agentCount,numbers,recorded,parentFocus,childWork})=>{
-    const people=[active?t.stageLead:null,agentCount&&!numbers.length?t.stageBackground+' · '+agentCount:null].filter(Boolean).join(' · ');
+    const people=[active?(solo?.name??t.stageLead):null,agentCount&&!numbers.length?t.stageBackground+' · '+agentCount:null].filter(Boolean).join(' · ');
     return h('div',{key:stage.id,'data-task-activity-stage':stage.id,style:entry},stageSwatch(recorded&&!parentFocus?'unknown':'in_progress'),
      h('div',{style:{minWidth:0}},h('span',{title:workLabel(stage,title,t)===title?undefined:title},workLabel(stage,title,t)),childWork.length?h('span',null,' → '+childWork.map(item=>item.title).join(' · ')):null,
       parentFocus&&recorded&&(live.length||unknown)?h('span',null,' · '+t.recordedStage):null,people?h('span',{style:{marginInlineStart:8,fontWeight:650}},people):null,numbers.length?h('span',{style:{marginInlineStart:6}},agentBadgesView(numbers,t)):null));
    }),
    unknown?h('div',{'data-task-background-summary':true,style:entry},stageSwatch('unknown'),
     h('span',null,t.stageBackground+' · '+unknown+' · '+t.backgroundUnknown),agentBadgesView(agentBadges.filter(a=>!a.stageIds.length).map(a=>a.number),t)):null,
-   awaiting?h('div',{style:entry},stageSwatch('unknown'),t.awaitingStage):null);
+   awaiting?h('div',{style:entry},stageSwatch('unknown'),solo?(t===labels.ru?'Агент работает. Этап не указан.':'Agent working. No stage specified.'):t.awaitingStage):null);
  }
  Object.assign(labels.ru,{reports:'Отчёты',reportSearch:'Поиск по запросам и ответам',reportSearchHint:'Введите слово или фразу',reportChat:'Чат',thisChat:'Текущий чат',reportDay:'Дата',reportClearFilters:'Сбросить фильтры',reportOlder:'Ранние отчёты',reportTurn:'Ход',reportNone:'Отчёты пока отсутствуют.',reportNoMatch:'По этому запросу ничего не найдено.',reportError:'Не удалось загрузить отчёты.',reportRetry:'Повторить',reportNoText:'Итоговое сообщение для этого хода отсутствует.',reportTruncated:'Показано начало. Полный текст доступен в чате.',reportOriginal:'Исходный запрос',reportGoal:'Запрос автопродолжения',reportAnswer:'Ответ агента',reportNoPrompt:'Исходный запрос для этого хода отсутствует в журнале.',reportStatuses:{completed:'Завершён',error:'Ошибка',interrupted:'Прерван',forked:'Продолжен в другом чате',unknown:'Исход не определён'}});
  Object.assign(labels.en,{reports:'Reports',reportSearch:'Search requests and replies',reportSearchHint:'Enter a word or phrase',reportChat:'Chat',thisChat:'Current chat',reportDay:'Date',reportClearFilters:'Clear filters',reportOlder:'Older reports',reportTurn:'Turn',reportNone:'No reports yet.',reportNoMatch:'No reports match your search.',reportError:'Could not load reports.',reportRetry:'Retry',reportNoText:'This turn has no final response.',reportTruncated:'Only the beginning is shown. See the chat for the full text.',reportOriginal:'Original request',reportGoal:'Automatic continuation request',reportAnswer:'Agent response',reportNoPrompt:'The log has no original request for this turn.',reportStatuses:{completed:'Completed',error:'Error',interrupted:'Interrupted',forked:'Continued in another chat',unknown:'Unknown outcome'}});
@@ -709,11 +709,11 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   return {display:'grid',gap:5,width:'100%',maxWidth:columns*116+(columns-1)*5,
    gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,max(68px,calc((100% - 55px) / 12))),1fr))'};
  }
- function focusCaption({stage,title,active,recorded,childWork,numbers,agentCount,t}){
+ function focusCaption({stage,title,active,recorded,childWork,numbers,agentCount,t,solo}){
   const badges=agentBadgesView(numbers,t,agentCount);
   return h('div',{'data-task-activity-stage':stage.id,style:{minWidth:0,fontSize:13,lineHeight:1.45,overflowWrap:'anywhere'}},
    h('div',{style:{display:'flex',flexWrap:'wrap',alignItems:'center',gap:'4px 8px'}},
-    badges,active?h('span',{style:{fontSize:12,opacity:.8}},t.stageLead):null,
+    badges,active?h('span',{style:{fontSize:12,opacity:.8}},solo?.name??t.stageLead):null,
     h('span',{title:workLabel(stage,title,t)===title?undefined:title,style:{minWidth:0,flex:'1 1 160px'}},workLabel(stage,title,t))),
    recorded?h('div',{style:{fontSize:12,opacity:.8}},t.recordedStage):null,
    ...childWork.map(item=>h('div',{key:item.id,style:{fontSize:12,opacity:.85,marginTop:2}},'↳ '+item.title)));
@@ -746,14 +746,14 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
         color:activeDash?'#ffe66d':striped?'#243145':'#fff',lineHeight:1.15,
         textShadow:live?'0 1px 2px #122459,0 0 3px #122459':undefined,
         fontSize:activeDash?13:'clamp(9px, 1.2vw, 11px)',fontWeight:750,whiteSpace:'nowrap'}},percentage):null),
-      focus?focusCaption({stage,title,active,recorded,childWork,numbers,agentCount,t}):
+      focus?focusCaption({stage,title,active,recorded,childWork,numbers,agentCount,t,solo:props.solo}):
       h('div',{style:{display:'flex',flexWrap:'wrap',justifyContent:'center',gap:agentCount?6:3,alignItems:'center',fontSize:12,fontVariantNumeric:'tabular-nums',fontWeight:live?700:500,marginTop:6}},
        agentCount?null:h('span',{'aria-hidden':true},stageIcon(parentFocus||fromRequest?'in_progress':recorded?'planned':status,14)),index+1,agentBadgesView(numbers,t,agentCount)));
     })))),
     focus&&unmarkedSubagents>0?h('div',{style:{display:'flex',alignItems:'center',gap:6,marginTop:7,fontSize:12}},
      agentBadgesView((props.agentBadges??[]).filter(a=>!a.stageIds.length).map(a=>a.number),t),t.backgroundUnknown+' · '+unmarkedSubagents):null,
     activityNote(rows,props,all),
-    !props.idle&&!focus&&rows.length?StageActivity({rows,t,assignmentHint:props.assignmentHint,agentBadges:props.agentBadges,running:running&&rows.length===all.length,
+    !props.idle&&!focus&&rows.length?StageActivity({rows,t,solo:props.solo,assignmentHint:props.assignmentHint,agentBadges:props.agentBadges,running:running&&rows.length===all.length,
      runningSubagents:rows.length===all.length?runningSubagents:0,unmarkedSubagents:rows.length===all.length?unmarkedSubagents:0,
      accepted:statusCounts.accepted??0,total:p.total}):null,
     !props.offline&&props.onRefocus&&p?.basis==='current'&&rows.some(r=>stageKind(r.stage)==='setup'&&r.status==='in_progress')?
@@ -1799,17 +1799,47 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    const reason=blocked&&!compact&&left!==0?goal.reason:null;
    return [compact?'':state,reason,left!==null?(ru?'Осталось раундов ':'Rounds left ')+left+' / '+cap:null].filter(Boolean).join(' · ');
   }
+ function singleAgentInfo(chain,sessionId,t){
+   const selection=chain?.current?.selection;
+   if(!sessionId||selection?.mode!=='single')return null;
+   // Stable within this chat, including page reloads. No personal data in the label.
+   let seed=2166136261;
+   for(const char of sessionId)seed=Math.imul(seed^char.charCodeAt(0),16777619)>>>0;
+   const ru=t===labels.ru,names=(ru?'Ирис Маяк Пиксель Кедр Вега Искра Туман Орион Мята Кварц Луна Марс Киви Волна Ветер Сапфир Байкал Зенит':'Iris Beacon Pixel Cedar Vega Spark Mist Orion Mint Quartz Luna Mars Kiwi Wave Breeze Sapphire Baikal Zenith').split(' ');
+   const name=names[seed%names.length],icon=agentSymbols[(seed>>>8)%agentSymbols.length];
+   const model=selection.single?.model?briefRouteText(selection.single,catalogModels(chain.catalog,t),t):'';
+   return {name,icon,model,label:(ru?'Работает 1 агент':'1 agent working')+' · '+icon+' '+name};
+  }
+  function singleAgentLabel(info){
+   return h('span',{'data-single-agent':true,style:{display:'inline-flex',gap:7,alignItems:'center',flexWrap:'wrap',fontSize:12,minWidth:0}},
+    h('span',{'aria-hidden':true,style:{width:8,height:8,background:'#158353',borderRadius:'50%',flexShrink:0}}),
+    h('span',{style:{fontWeight:600,whiteSpace:'nowrap'}},info.label),
+    info.model?h('span',{style:{opacity:.8,overflowWrap:'anywhere'}},info.model):null);
+  }
   function foldedPanel(props,expand){
   const {t}=props,ru=t===labels.ru;
   const info=overallAcceptance(props);
   const busy=props.running||props.runningSubagents>0;
   const activity=info?.percent===null?(ru?'Работа продолжается':'Work continues'):
-    props.running?(ru?'Ведущий работает':'Lead working'):(ru?'В работе':'Working');
+    props.running&&props.chain?.current?.selection?.mode==='chain'?(ru?'Ведущий работает':'Lead working'):(ru?'В работе':'Working');
   const action=ru?'Развернуть EasyTask':'Expand EasyTask';
   const goal=goalInfo(props.goal,t);
    const idle=props.offline?(ru?'Нет связи с панелью':'Panel offline'):goal;
     if(!busy)return idle?h('div',{role:'status',style:{fontSize:12,padding:'3px 6px',overflowWrap:'anywhere'}},idle):null;
-    const detail=info?(ru?'Общий план · принято ':'Overall plan · accepted ')+info.accepted+' / '+info.total:
+  if(props.modePending&&props.running&&!props.runningSubagents)return h('div',{style:{fontSize:12,padding:'3px 6px'}},activity);
+   if(props.solo&&props.running&&!props.runningSubagents){
+    const person=props.solo;
+    return h('section',{className:'easytask-folded','aria-label':t.panel,'data-task-folded':true},
+     h('style',null,foldedCss),
+     h('button',{type:'button',title:action,'aria-expanded':false,onClick:expand,
+      'aria-label':[action,person.label,person.model,props.totalTime,goal].filter(Boolean).join(' · '),
+      style:{flexWrap:'wrap',rowGap:4,textAlign:'left'}},
+      singleAgentLabel(person),
+      goal?h('span',{style:{fontSize:12}},goal):null,
+      props.totalTime?h('span',{'data-task-total-time':true,style:{marginInlineStart:'auto',fontSize:12,whiteSpace:'nowrap',fontVariantNumeric:'tabular-nums'}},
+       h('span',{className:'task-clock-label'},ru?'С начала задачи · ':'Since task start · '),props.totalTime):null));
+   }
+   const detail=info?(ru?'Общий план · принято ':'Overall plan · accepted ')+info.accepted+' / '+info.total:
    (ru?'Готовность пока неизвестна':'Progress currently unknown');
   return h('section',{className:'easytask-folded','aria-label':t.panel,'data-task-folded':true},
    h('style',null,foldedCss),
@@ -1944,11 +1974,11 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    void (async()=>{
     try{
      const reply=await chainApi('state',{sessionId},controller.signal);
-     if(reply?.ok&&!controller.signal.aborted)setStageChain({sessionId,value:reply.value});
-    }catch{/* The progress view does not depend on execution-chain support. */}
+     if(!controller.signal.aborted)setStageChain({sessionId,value:reply?.ok?reply.value:null});
+    }catch{if(!controller.signal.aborted)setStageChain({sessionId,value:null});}
    })();
    return()=>controller.abort();
-  },[sessionId,hasProgress]);
+  },[sessionId,hasProgress,timing?.turnStartSeq]);
   const runningSubagents=fresh?data.runningSubagents:0;
   const [filterChoice,setFilterChoice]=useState(null);
   const scope=fresh?data?.progress?.scopeSource:undefined;
@@ -1980,7 +2010,9 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
     const end=original.length;
     setNotice(insert((original.trim()?'\n\n':'')+prompt,{...span,start:end,end})?t.draftReady:t.draftChanged);
    };
-   const progressProps={value:data?.progress,t,offline,activityHistory:data?.sessionId===sessionId?data?.activityHistory:null,idle:!timing?.running&&!runningSubagents,onRefocus:inputActions?onRefocus:null,assignmentHint:fresh?data.assignmentHint:null,goal:fresh?data.goal:null,delta:data?.delta,stageLevel,onLevel,stageFilter,onStageFilter,onResetFilters,setupWarning:data?.setupWarning,showPercent:prefs.showPercent!==false,running:timing?.running===true,activeStageIds:fresh?data.activeStages:undefined,activeStageEstimates:fresh?data.activeStageEstimates:undefined,backgroundStages:fresh?data.backgroundStages:undefined,agentBadges:fresh?data.agentBadges:undefined,backgroundAssignments:fresh?data.backgroundAssignments:undefined,branchStages:fresh?data.branchStages:undefined,runningSubagents,unmarkedSubagents:fresh?data.unmarkedSubagents:undefined,chain:stageChain?.sessionId===sessionId?stageChain?.value:null};
+  const executionState=stageChain?.sessionId===sessionId?stageChain?.value:null;
+   const solo=timing?.running&&!runningSubagents?singleAgentInfo(executionState,sessionId,t):null;
+   const progressProps={value:data?.progress,t,solo,modePending:typeof chainApi==='function'&&stageChain?.sessionId!==sessionId,offline,activityHistory:data?.sessionId===sessionId?data?.activityHistory:null,idle:!timing?.running&&!runningSubagents,onRefocus:inputActions?onRefocus:null,assignmentHint:fresh?data.assignmentHint:null,goal:fresh?data.goal:null,delta:data?.delta,stageLevel,onLevel,stageFilter,onStageFilter,onResetFilters,setupWarning:data?.setupWarning,showPercent:prefs.showPercent!==false,running:timing?.running===true,activeStageIds:fresh?data.activeStages:undefined,activeStageEstimates:fresh?data.activeStageEstimates:undefined,backgroundStages:fresh?data.backgroundStages:undefined,agentBadges:fresh?data.agentBadges:undefined,backgroundAssignments:fresh?data.backgroundAssignments:undefined,branchStages:fresh?data.branchStages:undefined,runningSubagents,unmarkedSubagents:fresh?data.unmarkedSubagents:undefined,chain:executionState};
   const readinessView=hasProgress?(mode==='compact'?h('details',{className:'task-panel-readiness'},h('summary',{style:{cursor:'pointer'}},t.progress),h(Progress,progressProps)):h('div',{className:'task-panel-readiness'},h(Progress,{...progressProps,expandedDetails:mode==='detailed'}))):null;
   const requestTime=timing?.elapsedSeconds==null?null:timing.elapsedSeconds+(timing.running?age/1000:0);
   const taskBusy=timing?.running||runningSubagents>0;
@@ -1999,8 +2031,8 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    h('span',{'data-task-panel-version':true,title:t.panelVersion,style:{fontSize:11,opacity:.72,whiteSpace:'nowrap',fontVariantNumeric:'tabular-nums'}},'v'+panelVersion));
   const backgroundCount=runningSubagents&&!hasProgress?h('span',null,t.backgroundWork+' · '+runningSubagents):null;
   const goalLine=fresh?goalInfo(data.goal,t,hasProgress&&mode!=='compact'):'';
-   const header=h('div',{className:'task-panel-header',style:{display:'flex',alignItems:'baseline',flexWrap:'wrap',gap:'4px 12px'}},elapsed,backgroundCount,goalLine?h('span',{style:{fontSize:12,overflowWrap:'anywhere'}},goalLine):null,releaseMeta);
-  const main=goalLine||elapsed||backgroundCount||timeBlock||readinessView?h('div',{className:'task-panel-stack'},header,timeBlock,readinessView):null;
+   const header=h('div',{className:'task-panel-header',style:{display:'flex',alignItems:'baseline',flexWrap:'wrap',gap:'4px 12px'}},solo?singleAgentLabel(solo):null,elapsed,backgroundCount,goalLine?h('span',{style:{fontSize:12,overflowWrap:'anywhere'}},goalLine):null,releaseMeta);
+  const main=solo||goalLine||elapsed||backgroundCount||timeBlock||readinessView?h('div',{className:'task-panel-stack'},header,timeBlock,readinessView):null;
   const openAgentSettings=async dialog=>{const gen=generation.current,openedSession=sessionId;setChainError('');setChainState(null);setDialog(dialog);if(typeof chainApi!=='function'){setChainError(t.capabilityMissing);return;}try{const r=await chainApi('state',{sessionId:sessionId??undefined});if(gen!==generation.current||openedSession!==sessionId)return;if(!r?.ok)throw Error();setChainState(r.value);}catch{if(gen===generation.current&&openedSession===sessionId)setChainError(t.agentLoadFailed);}};
   const settingsNavigation=h(SettingsPages,{t,page:dialog,onSelect:page=>page==='agents'?openAgentSettings(page):setDialog(page)});
   const moreRef=useRef(null);

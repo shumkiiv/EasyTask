@@ -164,6 +164,38 @@ test('main actions keep their labels and each has a distinct decorative icon',()
  assert(f.find(help,node=>node.props?.['data-task-action-icon']==='help')?.type==='svg');
 });
 
+test('single mode shows the same named agent without a folded bar and never guesses from worker count',()=>{
+  const snapshot=budgetSnapshot();
+  snapshot.preferences.language='ru';
+  snapshot.stagesVisible=false;
+  snapshot.taskSeconds=13;
+  snapshot.requestTiming={elapsedSeconds:13,running:true};
+  const f=fixture({snapshot});
+  const display=()=>f.render({chainApi:()=>{}});
+  const single=()=>f.find(display(),x=>x.props?.['data-single-agent']);
+  const bar=()=>f.find(display(),x=>x.props?.role==='progressbar');
+  const toggle=()=>f.find(display(),n=>n.props?.['data-task-fold']).props.onClick();
+  toggle();
+  assert(!bar());assert(!single());
+  f.states[8]={sessionId:'s1',value:{current:{selection:{mode:'single',single:{model:'Sol',provider:'one',reasoningEffort:'high'}}}}};
+  const name=single().children[1].children[0];
+  assert.match(name,/Работает 1 агент · .+ .+/);
+  assert.match(JSON.stringify(display()),/Sol · high/);
+  assert.match(JSON.stringify(display()),/00:00:14/);
+  assert(!JSON.stringify(display()).includes('Ведущий работает'));
+  assert(!bar());
+  toggle();assert.equal(single().children[1].children[0],name);
+  toggle();assert(!bar());
+  snapshot.runningSubagents=1;assert(!single());assert(bar());
+  snapshot.runningSubagents=0;
+  snapshot.requestTiming.running=false;assert(!single());assert(!bar());
+  snapshot.requestTiming.running=true;
+  f.states[8].value={current:{selection:{mode:'chain'}}};
+  assert(!single());assert(bar());
+  f.states[8].value={defaults:{mode:'single'}};
+  assert(!single());
+ });
+
 test('folded lead and background activity are distinct from an unknown percentage',()=>{
  const snapshot=budgetSnapshot();
  snapshot.preferences.language='ru';
@@ -171,6 +203,7 @@ test('folded lead and background activity are distinct from an unknown percentag
  snapshot.requestTiming={elapsedSeconds:0,running:true};
  const f=fixture({snapshot});
  f.find(f.render(),n=>n.props?.['data-task-fold']).props.onClick();
+ f.states[8]={sessionId:'s1',value:{current:{selection:{mode:'chain'}}}};
  assert.match(JSON.stringify(f.render()),/Ведущий работает/);
  assert.match(JSON.stringify(f.render()),/01:01:01/);
  assert(!f.find(f.render(),n=>n.props?.['data-folded-agents']));
