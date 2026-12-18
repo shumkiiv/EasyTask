@@ -238,14 +238,15 @@ test('folded progress is per chat, independent of filters and counts mixed plans
  assert(f.find(f.render(),n=>n.props?.className==='task-panel-actions'));
  assert(!bar(f.render({sessionId:'s2'})));
   assert(!bar(open().render({sessionId:null})));
-  const second=open();
+  const second=open();second.states[0]={...snapshot,sessionId:'s2'};
   button(second.render({sessionId:'s2'}),false).props.onClick();
   assert(!bar(open().render({sessionId:'s3'})));
   assert(bar(open().render()));
   button(f.render(),false).props.onClick();
   button(f.render(),true).props.onClick();
   assert(!bar(open().render({sessionId:'s2'})));
-  assert(f.find(open().render({sessionId:'s4'}),n=>n.props?.['data-task-folded']));
+  const fourth=open();fourth.states[0]={...snapshot,sessionId:'s4'};
+  assert(f.find(fourth.render({sessionId:'s4'}),n=>n.props?.['data-task-folded']));
  f.states[0]={...snapshot,progress:{...snapshot.progress,stages:snapshot.progress.stages.map(s=>({...s,status:'accepted'}))}};
  assert.equal(bar(f.render()).props['aria-valuenow'],undefined);
   assert(f.find(bar(f.render()),n=>n.props?.['data-moving']));
@@ -283,6 +284,7 @@ test('standalone roots count alongside two parents, ignoring filters and linked 
   const browserFeatures={localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)}};
   const open=sessionId=>{
    const f=fixture({browserFeatures,effect:(fn,deps)=>{if(deps?.length===1&&String(deps[0]).startsWith('easytask.folded.'))fn();}});
+   f.states[0]={...f.states[0],sessionId};
    const tree=f.render({sessionId});
    return {folded:!!f.find(tree,n=>n.props?.['data-task-folded']),toggle:()=>f.find(tree,n=>n.type==='button'&&typeof n.props?.['aria-expanded']==='boolean'&&/EasyTask/.test(n.props['aria-label'])).props.onClick()};
   };
@@ -419,7 +421,27 @@ test('idle hides both bars, background work resumes them, timeout keeps the last
   box.children[0].props.onChange({target:{checked:true}});
   assert.deepEqual(changes,['always']);
  });
- test('blank chats put the version beside the menu without an empty header',()=>{
+ test('initial load replaces the entire panel, except for known activity or missing session',()=>{
+  const f=fixture({documentLanguage:'ru',browserFeatures:{localStorage:{getItem:k=>k.endsWith('folded.default')?'on':null}}});
+  f.states[0]=null;
+  const initial=f.render();
+  assert(initial.props['data-easytask-loading']);
+  assert.match(JSON.stringify(initial),/Идет загрузка панели/);
+  assert(!f.find(initial,n=>n.type==='button'||n.props?.['data-task-panel-version']));
+  const active=f.render({getChatStatus:id=>({running:id==='s1'})});
+  assert(!active.props['data-easytask-loading']);
+  assert.match(JSON.stringify(active),/Задача выполняется/);
+  assert(f.find(active,n=>n.props?.['data-task-action']==='brief'));
+  const pending=f.render({getChatStatus:()=>({running:true,pendingInteraction:{}})});
+  assert.match(JSON.stringify(pending),/Нужен ваш ответ/);
+  assert(!f.render({sessionId:null}).props['data-easytask-loading']);
+  f.states[1]=true;
+  assert(!f.render().props['data-easytask-loading']);
+  f.states[1]=false;f.states[0]=budgetSnapshot();
+  assert(!f.render().props['data-easytask-loading']);
+  assert(f.render({sessionId:'another'}).props['data-easytask-loading']);
+ });
+test('blank chats put the version beside the menu without an empty header',()=>{
  const f=fixture(),view=f.render();
  const toolbar=f.find(view,node=>node.props?.className==='task-panel-actions');
  assert.equal(toolbar.props.style.marginTop,0);
