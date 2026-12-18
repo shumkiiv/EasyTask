@@ -537,6 +537,16 @@ test('agent tools expose a short revision and reject mangled or stale updates wi
   assert.match(update.revision, /^r-[a-f0-9]{24}$/);
   await assert.rejects(() => report.execute({...input, expectedRevision:snapshot.revision}, exec), /stale-revision/);
   assert.equal((await panel.progress.read({taskId:agent.id,cwd})).stages[0].status,'in_progress');
+  const stages=[{...input.stages[0],status:'accepted'},{id:'other',title:'Other',status:'accepted',evidence:['PLAN.md']}];
+  const saved=JSON.parse((await report.execute({...input,expectedRevision:update.revision,stages},exec)).text);
+  assert.deepEqual(saved.missingEvidence,['s']);
+  const check=JSON.parse((await read.execute({},exec)).text);
+  assert.deepEqual(check.missingEvidence,['s']);assert.match(check.hint,/не запускай повторные проверки/);
+  assert.equal(check.stages[0].status,'unknown');assert.equal(check.stages[1].status,'accepted');
+  stages[0].evidence=['PLAN.md'];
+  const fixed=JSON.parse((await report.execute({...input,expectedRevision:check.revision,stages},exec)).text);
+  assert.equal(fixed.missingEvidence,undefined);
+  assert.equal(JSON.parse((await read.execute({},exec)).text).accepted,2);
 });
 
 test('whole plan checks required IDs, proof, ongoing work and preserves native controls',async()=>{

@@ -1892,3 +1892,17 @@ test('substeps and limits use explicit facts only',()=>{
  assert.equal(stepNotes({note:'Подэтапы: 4/3'},labels.ru),null);
  assert.equal(stepNotes({note,needsReview:true},labels.ru),null);
 });
+
+test('review summary separates missing links, changed files and remaining work',()=>{
+ const f=fixture(),t=f.api.labels.ru;
+ const stages=Array.from({length:25},(_,i)=>({id:'s'+i,title:'Step '+i,status:i<20?'unknown':i===21?'in_progress':i>22?'planned':'accepted',reportedStatus:i<20?'accepted':undefined,needsReview:i<20,evidence:i<20?[]:['proof.md']}));
+ const props={value:{available:true,total:25,accepted:2,needsReview:true,stages},t};
+ const summary=()=>JSON.stringify(f.find(f.api.Progress(props),n=>n.props?.['data-task-context']));
+ assert.match(summary(),/Нет ссылки на результат · № 1–20/);
+ assert.match(summary(),/Нужна сверка 20/);assert.match(summary(),/В работе 1/);
+ stages[1].evidence=['proof.md'];stages[1].reviewSources=[{path:'proof.md'}];
+ assert.match(summary(),/Файл изменился или недоступен · № 2/);
+ assert.match(summary(),/Нет ссылки на результат · № 1, 3–20/);
+ const dialog=f.api.ProgressDialog({...props,kind:'details'});
+ assert(f.find(dialog,n=>n.props?.['data-review-reason']));
+});
