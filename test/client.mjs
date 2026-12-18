@@ -60,12 +60,21 @@ test('test scope guidance is optional and preserves plan-only boundaries and use
 test('setup refocus keeps the draft intact and never sends it',()=>{
  const snapshot=budgetSnapshot();
  snapshot.preferences.language='ru';
- snapshot.progress={available:true,basis:'current',total:1,accepted:0,stages:[{id:'one',status:'in_progress',title:'Приёмник',note:'[Стенд] Сейчас: Проверяем повтор'}]};
+ snapshot.requestTiming={running:true};snapshot.activeStages=['one'];
+  snapshot.progress={available:true,basis:'current',total:1,accepted:0,stages:[{id:'one',status:'in_progress',title:'Приёмник',note:'[Стенд] Сейчас: Проверяем повтор'}]};
  const f=fixture({snapshot}),writes=[];
  const actions={captureInsertion:()=>({draftRev:2,start:0,end:2}),persistDraft:()=>{},insertText:(s,span)=>{writes.push([s,span.start,span.end]);return true},submit:()=>assert.fail('never send')};
  const tree=f.render({inputActions:actions,input:{phase:'plain',draftRev:2,draft:'Текст'}});
  const props=f.find(tree,x=>x.type===f.api.Progress).props;
- const button=()=>f.find(f.api.Progress(props),x=>x.type==='button'&&x.children.includes('Вернуть к проверке'));
+ const button=()=>f.find(f.api.Progress(props),x=>x.type==='button'&&x.children.includes('Попросить не расширять стенд'));
+ assert(!button());
+ props.setupWarning=['another'];assert(!button());
+ props.setupWarning=['one'];
+ assert(f.find(button(),n=>n.props?.['data-task-action-icon']==='refocus'));
+ assert.match(JSON.stringify(f.api.Progress(props)),/добавится черновик/);
+ props.offline=true;assert(!button());props.offline=false;
+ props.idle=true;assert(!button());props.idle=false;
+ props.stageFilter='accepted';assert(!button());props.stageFilter='all';
  button().props.onClick();
  assert.match(writes[0][0],/^\n\nВернись к проверке исходной задачи/);
  assert.deepEqual(writes[0].slice(1),[5,5]);
@@ -79,11 +88,26 @@ test('setup warning counts only changed reports and resets on feature progress',
   {id:'feature',title:'Log',note:'[Функция] Log',status},
   {id:'setup',title:'VM',note:'[Стенд] '+n,status:'in_progress'},
  ]});
- for(const n of [0,0,1,1,2,2])assert.equal(watch(report(n)),false);
+ const lead={requestTiming:{running:true},activeStages:['setup']};
+ const worker={runningSubagents:1,backgroundStages:{setup:1}};
+ const hit=(r,a=lead)=>watch(r,a).includes('setup');
+ for(const n of [0,0,1,1,2,2])assert(!hit(report(n)));
  const changed=report(3);changed.stages[0].note='[Функция] Переформулировка';
-  assert.equal(watch(changed),true);
- assert.equal(watch(report(4,'in_progress')),false);
- const details=f.api.ProgressDialog({kind:'details',value:report(5,'accepted'),t:f.api.labels.ru});
+ assert(hit(changed));
+ assert(!hit(report(4,'in_progress')));
+ for(let n=0;n<6;n++)assert(!hit(report(n),{}));
+ for(let n=0;n<3;n++)assert(!hit(report(n),worker));
+ assert(hit(report(3),worker));
+ const advanced=report(4);advanced.stages[1].estimatePercent=50;
+ assert(!hit(advanced,worker));
+ assert(!hit(report(5),{...worker,goal:{phase:'paused'}}));
+ for(let n=0;n<6;n++){
+  const r=report(n);r.stages[1].evidence=['result'+n+'.md'];
+  assert(!hit(r));
+ }
+ const only=report(0);only.stages.shift();
+ for(let n=0;n<5;n++){only.stages[0].note='[Стенд] '+n;assert(!hit(only));}
+  const details=f.api.ProgressDialog({kind:'details',value:report(5,'accepted'),t:f.api.labels.ru});
  assert.match(JSON.stringify(details),/Функции · Принято 1\/1/);
  assert.match(JSON.stringify(details),/Тестовая среда · Принято 0\/1/);
 });
