@@ -562,3 +562,19 @@ test('whole plan checks required IDs, proof, ongoing work and preserves native c
  objective='ordinary goal';
  assert.equal(await invoke(),true);
 });
+
+test('review notice accompanies a settlement only once in an eligible lead step',async()=>{
+ const {registerHandoffReview}=await import('../index.js');
+ let handler,goal={phase:'active'},saved=true;
+ registerHandoffReview({on:(name,fn)=>{assert.equal(name,'agent/pre-step');handler=fn;},goals:{get:()=>goal}},{hasSavedPlan:async()=>saved});
+ const messages=[{source:{kind:'subagent-settled'}}];
+ const step=(ms=messages,header={},kind='enter')=>handler({agent:{id:'s',session:{header}}},async()=>({kind,messages:ms}));
+ const result=await step();
+ assert.equal(messages.length,1);assert.equal(result.messages[1].source.kind,'easytask-review');
+ assert.equal((await step(result.messages)).messages.length,2);
+ assert.equal((await step([...messages,{source:{kind:'user'}}])).messages.length,2);
+ assert.equal((await step(messages,{origin:'subagent'})).messages,messages);
+ assert.equal((await step(messages,{},'stop')).messages,messages);
+ goal.phase='paused';assert.equal((await step()).messages,messages);
+ goal.phase='active';saved=false;assert.equal((await step()).messages,messages);
+});

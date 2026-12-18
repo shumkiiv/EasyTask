@@ -1866,3 +1866,29 @@ test('live stage uses plain words and retains the technical title in details',()
  assert(f.find(row(),x=>x.children?.includes('Этап 1. Проверяем отправку без повторов')));
  assert(JSON.stringify(f.api.ProgressDialog({...props,kind:'details'})).includes('send_once'));
 });
+
+test('waiting for an answer is separate from activity, including folded mode',()=>{
+ const snapshot=budgetSnapshot();
+ Object.assign(snapshot,{taskStarted:true,budget:{disabledReason:'unbound'},taskSeconds:1000,requestTiming:{running:true,elapsedSeconds:150},activeStages:['n3'],progress:{available:true,basis:'current',total:1,accepted:0,scopeSource:'PLAN.md',stages:[{id:'n3',title:'Панель',note:'[Функция] Подэтапы: 2/3\nГотово: Сводка\nДалее: Перезапуски',status:'in_progress'}]}});
+ snapshot.preferences.language='ru';
+ const f=fixture({snapshot});let pending={kind:'question',key:'q1'};
+ const draw=()=>f.render({getChatStatus:()=>({running:true,pendingInteraction:pending})});
+ const has=k=>!!f.find(draw(),n=>n.props?.[k]);
+ assert(has('data-task-waiting'));
+ f.find(draw(),n=>n.props?.['data-task-fold']).props.onClick();
+ assert(has('data-task-waiting'));
+ assert(!f.find(draw(),n=>n.props?.role==='progressbar'));
+ snapshot.runningSubagents=1;
+ assert(has('data-task-waiting'));
+ snapshot.runningSubagents=0;pending=null;
+ assert(!has('data-task-waiting'));
+ assert(has('data-task-milestone'));
+});
+test('substeps and limits use explicit facts only',()=>{
+ const {stepNotes,labels}=fixture().api;
+ const note='[Функция] Подэтапы: 2/3\nГотово: Сводка\nДалее: Цены\nОграничение: Без проверки связи';
+ const info=stepNotes({note},labels.ru);
+ assert.equal(info.count,'2/3');assert.equal(info.next,'Цены');assert.equal(info.limit,'Без проверки связи');
+ assert.equal(stepNotes({note:'Подэтапы: 4/3'},labels.ru),null);
+ assert.equal(stepNotes({note,needsReview:true},labels.ru),null);
+});
