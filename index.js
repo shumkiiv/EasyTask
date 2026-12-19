@@ -108,10 +108,13 @@ export function createTaskPanel(ctx, config = {}) {
       const report=await reportForExplanation(ctx.get('sessionQuery'),sessionId,id);
       if(!report)throw error('no-report');
       const {provider,model,body,ordinal,time}=report;
-      const signal=AbortSignal.timeout(90000);
+      const signal=AbortSignal.timeout(60000);
       const llm=ctx.get('llm',false)??ctx.llm;
       if(!llm?.prepareCall)throw error('no-model');
-      const call=await llm.prepareCall({provider,model,maxTokens:4000},signal);
+      const call=await llm.prepareCall({provider,model,maxTokens:4000},signal,(controls,info)=>{
+        const effort=info.reasoning?.efforts?.[0]?.id;
+        return effort?{...controls,reasoningEffort:effort}:controls;
+      });
       let raw='',finish;
       const message={id:randomUUID(),role:'user',source:{kind:'easytask-explain'},content:[{type:'text',text:JSON.stringify({report:body})}]};
       for await(const chunk of call.stream({...call.config,sessionId,signal,system:explainInstruction+(lang==='en'?' Write all values in English.':' Пиши по-русски.'),messages:[message],tools:[]})){
@@ -120,8 +123,14 @@ export function createTaskPanel(ctx, config = {}) {
         if(chunk.type==='finish')finish=chunk.reason?.kind;
         if(chunk.type==='tool-call-delta'||raw.length>24000)throw error('invalid-explanation');
       }
-      if(finish!=='stop')throw error('incomplete');
-      return {...parseExplanation(raw),id:report.id,ordinal,time,model,original:body};
+      if(finish!=='stop')throw error(finish==='max-tokens'?'incomplete':'model-failed');
+      let parsed;
+      try{parsed=parseExplanation(raw);}
+      catch{
+        if(!raw.trim()||/^[\s\x60]*[\[{]|^\s*\x60{3}json/i.test(raw))throw error('invalid-explanation');
+        parsed={summary:raw.trim(),remaining:'',decisions:[],plain:true};
+      }
+      return {...parsed,id:report.id,ordinal,time,model,original:body};
     }finally{explaining.delete(sessionId);}
   }
   const adapters = adaptersOf(config), adapterIds = new Set(adapters.map(adapter => adapter.id));
@@ -459,7 +468,7 @@ export async function handleRpc(panel, endpoint, payload, peer) {
   }
   if(endpoint==='explain'){
     try{return {ok:true,value:await panel.explain(payload??{})};}
-    catch(cause){return {ok:false,error:{code:['busy','no-report','no-model'].includes(cause?.code)?cause.code:'explain-failed',message:'Report explanation unavailable',details:{}}};}
+    catch(cause){return {ok:false,error:{code:cause?.name==='TimeoutError'||cause?.name==='AbortError'?'timeout':['busy','no-report','no-model','incomplete','invalid-explanation','model-failed'].includes(cause?.code)?cause.code:'explain-failed',message:'Report explanation unavailable',details:{}}};}
   }
   if (endpoint === 'reports') {
     try { return {ok:true,value:await panel.reports(payload ?? {})}; }

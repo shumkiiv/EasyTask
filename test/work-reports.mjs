@@ -71,3 +71,14 @@ test('reports RPC is owner-only and validates pagination and date bounds',async(
  assert.equal((await handleRpc(panel,'reports',{...request,from:100,to:99},owner)).error.code,'invalid-request');
  assert.equal((await handleRpc(panel,'reports',request,owner)).value.items.length,2);
 });
+
+test('long sessions use one disposable observation per report request',async()=>{
+ const {reportForExplanation}=await import('../lib/reports.js');
+ let count=0,released=0;
+ const events=Array.from({length:10000},(_,seq)=>({seq,type:'step/end'}));
+ for(const type of ['turn/start','assistant/message','turn/end']) events.push({seq:events.length,type,time:1000,data:{message:{role:'assistant',content:[{type:'text',text:'Good'}],source:{kind:'model',provider:'a',model:'b'}}}});
+ const q={observeSession:async(s,opt)=>{assert.equal(opt.projectionMode,'none');count++;return {events,[Symbol.dispose](){released++;}};}};
+ assert.equal((await reportForExplanation(q,'s')).body,'Good');
+ assert.equal((await readWorkReports(q,{sessionId:'s'})).items[0].text,'Good');
+ assert.equal(count,2);assert.equal(released,2);
+});

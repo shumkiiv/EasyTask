@@ -608,6 +608,7 @@ test('explain uses only the saved assistant text and original model, with no too
  assert.equal((await run(4,'agent')).ok,false);assert.equal(read,0);
  assert.equal((await run(7)).ok,false);assert.equal(calls,0);
  assert.equal((await run()).value.summary,'Итог');assert.equal((await run(4)).value.original,'Report');
- raw='invalid';assert.equal((await run(4)).ok,false);
- assert.equal(calls,3);
+ raw='{invalid';assert.equal((await run(4)).error.code,'invalid-explanation');
+ raw='Готово. Осталось проверить результат.';assert.equal((await run(4)).value.plain,true);
+ assert.equal(calls,4);
 });

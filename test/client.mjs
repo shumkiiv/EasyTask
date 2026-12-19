@@ -1932,3 +1932,23 @@ test('explain targets this chat and protects drafts and other chats',async()=>{
  assert.equal(dialog({input:{draft:'Keep me'}}).props.onDraft,null);
  rev++;assert.equal(dialog().props.onDraft('Answer'),false);assert.equal(inserted,'');
 });
+
+test('autonomy is per task, independent from global goals, and excluded from planning',()=>{
+ const f=fixture(),t=f.api.labels.ru;
+ f.states.length=0;
+ const draw=()=>f.component(f.api.Brief,{t,lang:'ru',hasContext:true,canSubmit:true});
+ const choice=()=>f.find(f.find(draw(),n=>n.type==='label'&&n.children?.includes(t.autonomy)),n=>n.props?.type==='checkbox');
+ assert(!choice().props.checked);
+ choice().props.onChange({target:{checked:true}});
+ const task=f.states[0];
+ assert(!task.publishPlan);
+ for(const lang of ['ru','en']){
+  const text=f.api.formatBrief(task,lang);
+  assert(!text.includes('create_goal'));
+  assert.match(text,/Решай обычные|Make routine/);
+  assert.match(f.api.formatBrief({...task,wholePlan:true},lang),/EasyTask:global/);
+  assert.doesNotMatch(f.api.formatBrief({...task,mode:'plan'},lang),/Решай обычные|Make routine/);
+ }
+ f.find(draw(),n=>n.type==='select'&&n.props.value==='execute').props.onChange({target:{value:'plan'}});
+ assert(!f.states[0].autonomy);assert(!choice());
+});

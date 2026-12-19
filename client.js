@@ -1,6 +1,6 @@
 window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  const React=require('react'),h=React.createElement,{useState,useEffect,useRef}=React;
- const panelVersion='0.3.87';
+ const panelVersion='0.3.88';
  const suggestionUrl='https://github.com/shumkiiv/EasyTask/issues/new';
  const labels={
   ru:{panelPage:'Панель',planStageName:'Этап',planStageRange:'Этапы',planStageTotal:'Всего',eventNames:{completed:'Ход завершён',waiting:'Модель ждёт ответа или подтверждения',error:'Ошибка выполнения'},eventChannels:{desktop:'На рабочем столе',sound:'Звук'},toneNames:{'two-tone':'Короткий сигнал — две ноты','three-tone':'Звонкий сигнал — три ноты',arpeggio:'Перелив — четыре ноты',triangle:'Мягкий колокольчик','low-alert':'Низкий сигнал — две ноты вниз'},previewTone:'Прослушать',previousCustomTone:'Мой звук из настроек напоминаний',briefDeliveryHint:'«Выполнить» отправит сформулированную задачу с вложениями из чата.',briefSendPlan:'Отправить на планирование',briefSubmitUnavailable:'Из этого черновика нельзя отправить поручение напрямую. Можно вставить текст для проверки.',closeNotifications:'Закрыть',notificationAutosave:'Настройки сохраняются сразу',notificationPending:'Разрешение не выдано. Если запрос не появился, разрешите уведомления для этого сайта в браузере.',notificationInsecure:'Откройте Harness по HTTPS или через локальный адрес запуска.',notificationSent:'Тест передан браузеру. Если баннера нет, проверьте центр уведомлений Windows и режим «Не беспокоить».',notificationSendFailed:'Браузер не принял тестовое уведомление. Проверьте разрешение для этого сайта.',desktopOnCompletion:'Системное уведомление',soundOnCompletion:'Звуковой сигнал',inferBrief:'Необязательные детали можно оставить пустыми. Агент сверит их с контекстом перед работой.',briefLimits:'Лимиты (необязательно)',briefMinutes:'Время активной работы, мин',briefRounds:'Автоматические ходы цели',positiveLimit:'Укажите положительное целое число или оставьте поле пустым.',briefRoles:'Модели и усилия по ролям (необязательно)',inferRoles:'Укажите только нужные роли. Остальные наследуют текущую цепочку, сохранённый выбор или доступную модель по умолчанию.',plannerRole:'Планировщик',implementerRole:'Исполнитель',testerRole:'Тестировщик',reviewerRole:'Ревьюер',panel:'EasyTask — Лёгкая задача',progress:'Готовность по этапам',accepted:'Принято',verification:'Ждёт приёмки',in_progress:'В работе',partial:'Частично',planned:'Не начато',blocked:'Заблокировано',unknown:'Нет оценки',of:'из',noProgress:'Статусы этапов пока не сохранены. Это не означает нулевую готовность.',historical:'Сохранённая историческая оценка',updated:'Обновлено',review:'Источники или оценка требуют сверки.',details:'Этапы и основания',countNote:'Один сегмент соответствует этапу. Объём этапов может различаться; счётчик не заменяет итоговую приёмку.',scope:'План',proof:'Основания',settings:'Настройки',budget:'Бюджет',budgetUnknown:'Достоверный учёт пока недоступен',remaining:'Осталось времени',timeReserve:'Запас времени',cycles:'Проходы',request:'Текущий запрос',lastRequest:'Последний запрос',paused:'На паузе',running:'Работает',loading:'Загружаю…',connection:'Нет актуального ответа сервера. Сохранённые данные не изменены.',failed:'Действие не подтверждено. Состояние перечитано.',save:'Сохранить',cancel:'Отмена',language:'Язык',auto:'Автоматически',showProgress:'Показывать готовность',showBudget:'Показывать бюджет',showTiming:'Показывать время запроса',settingsHint:'Эти настройки меняют только отображение панели.',adjust:'Изменить лимиты',hours:'Лимит времени, часы',limitCycles:'Лимит проходов',adjustHint:'Фактические ограничения и разрешения проверяет подключённый адаптер.',defer:'Добавить после текущего шага',extraHours:'Добавить времени, часы',extraCycles:'Добавить проходов',resumeAfter:'Продолжить задачу после применения',deferred:'Отложенное изменение бюджета',deferredStatus:'Статус',shortHours:'ч',shortCycles:'проходов',deferredStates:{waiting:'Ожидает',queued:'В очереди',applying:'Применяется',applied:'Применено',cancelled:'Отменено',conflict:'Конфликт',suspended:'Приостановлено',failed:'Ошибка',uncertain:'Требует сверки',waitingBoundary:'Ожидает границы шага'},confirm:'Подтвердите действие с бюджетом текущей задачи.',brief:'Сформулировать задачу',goal:'Что нужно сделать?',context:'Где и с чем работать?',done:'Готово, когда…',limits:'Разрешения и ограничения',mode:'Результат',execute:'Выполнить',plan:'Только план',insert:'Вставить в сообщение',draftHint:'Текст попадёт в черновик. Отправите его сами.',draftChanged:'Черновик изменился. Откройте форму ещё раз.',sync:'Сверить по плану',draftReady:'Сообщение подготовлено в поле ввода.',stateChanged:'Настройки изменились в другой вкладке. Перечитайте состояние.',pending:'Выполняется…',unknownTime:'неизвестно'},
@@ -110,8 +110,8 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   .task-more-list button{justify-content:flex-start;display:flex!important;align-items:center;gap:9px;min-height:34px;text-align:left;width:100%;border:0!important;white-space:normal!important;font-size:13px!important}
   .task-more-list button:is(:hover,:focus-visible),[data-task-question-popup] button:is(:hover,:focus-visible){background:color-mix(in srgb,#5685ef 14%,transparent)!important}
   @container (max-width:735px){.task-empty-brand .task-subtitle{display:none}}
-   @container (max-width:710px){.task-panel-actions .task-empty-brand{display:none!important}.task-panel-actions .task-empty-brand+[data-task-fold]{margin-inline-start:auto}}
-   @container (max-width:565px){
+   @container (max-width:756px){.task-panel-actions .task-empty-brand{display:none!important}.task-panel-actions .task-empty-brand+[data-task-fold]{margin-inline-start:auto}}
+   @container (max-width:612px){
     .task-panel-actions [data-task-action-group="work"] button:not([data-task-action="brief"]){font-size:0;gap:0;padding:0;width:34px}
    }
    @container (max-width:406px){
@@ -716,21 +716,35 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   const muted={fontSize:12,opacity:.8,lineHeight:1.45};
   const card={border:'1px solid #8885',borderRadius:10,padding:12,display:'grid',gap:7,minWidth:0};
   const err=result.error;
+  const [seconds,setSeconds]=useState(0);
+  useEffect(()=>{
+   setSeconds(0);
+   if(v||err)return;
+   const start=Date.now(),timer=setInterval(()=>setSeconds(Math.floor((Date.now()-start)/1000)),1000);
+   return ()=>clearInterval(timer);
+  },[result]);
+  const failures={
+   timeout:word('Время ожидания модели истекло.','The model timed out.'),
+   incomplete:word('Ответ модели превысил лимит длины.','Model output exceeded the length limit.'),
+   'invalid-explanation':word('Не удалось разобрать варианты ответа модели.','Could not parse the reply options.'),
+   'no-model':word('Подключение модели недоступно.','The model connection is unavailable.'),
+   'model-failed':word('Модель прервала ответ.','The model stopped before finishing.')
+  };
   const draft=async()=>{
    if(onDraft?.(reply.trim())){onClose();return;}
    say(word('Черновик изменился. Скопируйте ответ вручную.','Draft changed. Copy the reply manually.'));
   };
   return h(Modal,{title:word('Отчёт простыми словами','Report explained'),onClose,maxWidth:680},
    h('div',{'data-explanation':true,style:{display:'grid',gap:12,lineHeight:1.48,fontSize:14,overflowWrap:'anywhere'}},
-    !v&&!err?h('div',{role:'status'},word('Модель объясняет отчёт…','Explaining the report…')):null,
-    err?h('div',{role:'alert'},err==='no-report'?word('Нет подходящего завершённого ответа. Выберите текстовый отчёт в меню «Отчёты».','No eligible reply. Pick a text report in Reports.'):err==='busy'?word('Пояснение уже готовится.','An explanation is already in progress.'):word('Не удалось получить пояснение от исходной модели. Чат не изменён.','The original model could not explain this report. Your chat is unchanged.')):null,
+    !v&&!err?h('div',{role:'status'},word('Готовлю пояснение…','Preparing explanation…')+' '+seconds+word(' с',' s')):null,
+    err?h('div',{role:'alert'},failures[err]??(err==='no-report'?word('Нет подходящего завершённого ответа. Выберите текстовый отчёт в меню «Отчёты».','No eligible reply. Pick a text report in Reports.'):err==='busy'?word('Пояснение уже готовится.','An explanation is already in progress.'):word('Не удалось получить пояснение от исходной модели. Чат не изменён.','The original model could not explain this report. Your chat is unchanged.'))):null,
     v?h(React.Fragment,null,
      h('div',{style:muted},word('Ход ','Turn ')+v.ordinal+' · '+new Date(v.time).toLocaleString(ru?'ru-RU':'en')+' · '+v.model),
      h('div',{style:{...card,background:'color-mix(in srgb,#5080ee 8%,transparent)'}},
-      h('strong',null,word('Главное','Summary')),v.summary,
+      h('strong',null,word('Главное','Summary')),h('div',{style:{whiteSpace:'pre-wrap'}},v.summary),
       v.remaining?h('div',null,h('strong',{style:{display:'block',marginBottom:4}},word('Что осталось','What remains')),v.remaining):null),
      h('details',null,h('summary',{style:{cursor:'pointer'}},word('Исходный отчёт','Original report')),h('div',{style:{whiteSpace:'pre-wrap',marginTop:8}},v.original)),
-     v.decisions.length?h('div',null,word('Выберите ответы по пунктам. Можно пропустить любой вопрос.','Choose replies. You can skip any question.')):h('div',null,word('В отчёте нет вопросов к вам.','No questions for you in this report.')),
+     v.plain?h('div',null,word('Модель ответила текстом. Можно написать ответ ниже.','The model replied in plain text. Write your reply below.')):v.decisions.length?h('div',null,word('Выберите ответы по пунктам. Можно пропустить любой вопрос.','Choose replies. You can skip any question.')):h('div',null,word('В отчёте нет вопросов к вам.','No questions for you in this report.')),
      ...v.decisions.map((d,i)=>h('section',{key:i,style:card},
       h('strong',null,(i+1)+'. '+d.question),h('div',null,d.why),
       ...d.options.map((o,j)=>h('button',{key:j,type:'button','aria-pressed':picked[i]===j,disabled:custom!==null,onClick:()=>pickOne(i,j),
@@ -927,8 +941,9 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
      h('div',{key:status,style:{flex:1,textAlign:'center',fontSize:12}},
       h('div',{style:{background:stagePaint(status),color:i===2?'#243145':'white',padding:4,borderRadius:6}},['100%','≈42%','0%'][i]),t[status]))),
     h('p',null,t===labels.ru?'Пример. Блик показывает работу ведущего или субагента. При доработке принятого этапа появится пометка «Ранее принят».':'Example. A highlight shows lead or subagent activity. A reopened stage is marked “Previously accepted”.'),legend)),
-   section(t===labels.ru?'Объяснить отчёт':'Explain report',t===labels.ru?'«Объяснить» отправит последний завершённый ответ исходной модели отдельным запросом. Он расходует токены. Для более раннего ответа откройте «Отчёты» в текущем чате. Выберите варианты, отредактируйте черновик и вставьте в пустое поле чата. Отправка вручную.':'Explain sends the latest finished reply to its original model and consumes tokens. Use Reports for an earlier reply in this chat. Review the draft, insert into an empty chat input and send manually.'),
+   section(t===labels.ru?'Объяснить отчёт':'Explain report',t===labels.ru?'«Объяснить отчёт» отправит последний завершённый ответ исходной модели отдельным запросом. Он расходует токены. Для более раннего ответа откройте «Отчёты» в текущем чате. Выберите варианты, отредактируйте черновик и вставьте в пустое поле чата. Отправка вручную.':'Explain report sends the latest finished reply to its original model and consumes tokens. Use Reports for an earlier reply in this chat. Review the draft, insert into an empty chat input and send manually.'),
    section(t.reports,t===labels.ru?'В меню ☰ откройте «Отчёты». Выберите чат и дату или найдите слова из запроса и ответа.':'Open Reports in ☰. Pick a chat and date or search requests and replies.'),
+   section(t.autonomy,t.autonomyHint,h('p',null,t===labels.ru?'В режиме «Выполнить» включите эту настройку вместе с глобальным планом, чтобы агент продолжал по всем его пунктам. Например, пока вы проверяете схему, агент может закончить независимые доработки. Настройка добавляет инструкцию к запросу, сохраняет ограничения и не возобновляет остановленные цели.':'Enable this together with the whole plan to continue across all agreed stages. For example, the agent can work on independent changes while you review a diagram. This adds instructions to your request, respects limits and does not resume stopped goals.')),
    section(t.wholePlan,t.wholeHint,h('p',null,t===labels.ru?
     'Например, из девяти этапов принят один, а все задачи первого раунда выполнены. Глобальная цель остаётся открытой. Для проверки агент указывает в цели [EasyTask:global] и список ID. Проверка действует для команды модели update_goal, когда цель помечена. Ручная остановка доступна.':
     'One of nine stages is accepted and the first round is finished. The global goal stays open. The guard checks update_goal for goals marked [EasyTask:global] with required IDs. Manual stop remains available.')),
@@ -1584,11 +1599,17 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  });
  Object.assign(labels.ru,{wholePlan:'Выполнять до завершения глобального плана',wholeHint:'Включает шкалу этапов. Агент сверяет весь план перед закрытием цели. Если часть работ недоступна, он объяснит причину по каждому пункту.'});
  Object.assign(labels.en,{wholePlan:'Work through the entire plan',wholeHint:'Enables stage tracking. The agent checks the whole plan before closing the goal and explains each blocked item.'});
+ Object.assign(labels.ru,{autonomy:'Максимальная самостоятельность',autonomyHint:'Агент сам выбирает следующий доступный шаг. То, что требует вашего участия, откладывает и собирает вопросы в один отчёт. Действует только для этой задачи.'});
+ Object.assign(labels.en,{autonomy:'Maximum autonomy',autonomyHint:'The agent chooses the next available step, sets aside items that need you and groups questions in one report. Applies to this task only.'});
+ const autonomyInstruction={
+  ru:'Решай обычные технические вопросы самостоятельно. Выполняй и проверяй доступные пункты в согласованных границах. После каждого этапа сверяй исходные требования и продолжай без ожидания ответа. Отложи только зависимые пункты, требующие моего участия. Не расширяй задачу и права. Соблюдай обязательную приёмку, проверки, паузы и лимиты. Когда доступные шаги исчерпаны, собери оставшиеся вопросы в один отчёт с причинами, вариантами и рекомендациями. Не расходуй ходы на ожидание.',
+  en:'Make routine technical decisions independently. Complete and verify available work within the agreed scope. After each stage check the original requirements and continue without waiting. Defer only items dependent on my input. Do not expand scope or permissions. Respect mandatory acceptance, checks, pauses and limits. When no permitted steps remain, group outstanding questions into one report with reasons, options and recommendations. Do not spend turns waiting.'
+ };
  const globalInstruction={
   ru:'Используй весь согласованный план. Проверь get_goal. Для новой цели вызови create_goal, для активной обнови цель по моему запросу. Начни objective с [EasyTask:global], затем перечисли обязательные ID в [stages:id1,id2] по фактическому плану. Завершение раунда не завершает цель. Сохраняй все этапы и основания. Перед complete сверь исходный план и get_task_progress. Пока доступны разрешённые шаги, выполняй их. По каждому препятствию укажи пункт, причину и минимальное решение. Если доступные шаги исчерпаны, используй blocked по правилам Harness. Соблюдай паузу, лимиты и границы доступа.',
   en:'Use the entire agreed plan. Check get_goal. Create a new goal via create_goal or update the active one as requested. Start the objective with [EasyTask:global] and list required IDs in [stages:id1,id2] from the actual plan. Keep all stages and evidence. Before complete reconcile the original plan with get_task_progress. Continue permitted steps across rounds. For each blocker state the item, cause and minimum decision. When blocked use the native blocked action if allowed. Respect pauses, limits and access boundaries.',
  };
- const emptyBrief={goal:'',context:'',done:'',limits:'',minutes:'',rounds:'',mode:'execute',publishPlan:false,objectiveResearch:false};
+ const emptyBrief={goal:'',context:'',done:'',limits:'',minutes:'',rounds:'',mode:'execute',publishPlan:false,autonomy:false,objectiveResearch:false};
  const objectiveResearch={
   ru:[
    'Заранее зафиксируй критерии отбора, период и границы выборки. Сначала собери исходные данные. Оставь выводы до завершения сбора. При поиске статистики используй нейтральные формулировки, без предполагаемых цен, значений и выводов.',
@@ -1665,7 +1686,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    wholePlan?globalInstruction[lang==='ru'?'ru':'en']:'',
    researchRequest,
    v.guardEnvironment!==false?guardText[lang==='ru'?'ru':'en']:'',
-   v.mode==='plan'?'Заверши готовым планом; реализацию пока не начинай.':'Самостоятельно выполни и проверь в пределах полномочий. При блокировке укажи нужное действие владельца.',
+   v.mode==='plan'?'Заверши готовым планом; реализацию пока не начинай.':v.autonomy===true?autonomyInstruction.ru:'Самостоятельно выполни и проверь в пределах полномочий. При блокировке укажи нужное действие владельца.',
    'Уточни детали по черновику, чату и проекту. Не выдумывай права, проверки и лимиты. Сохрани задачу, историю и учёт.',
    v.simpleReplies===true?briefReplyStyle.ru:'',
   ].filter(Boolean).join('\n\n');
@@ -1678,7 +1699,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    wholePlan?globalInstruction[lang==='ru'?'ru':'en']:'',
    researchRequest,
    v.guardEnvironment!==false?guardText[lang==='ru'?'ru':'en']:'',
-   v.mode==='plan'?'Finish with the plan; do not begin implementation.':'Complete the necessary actions and checks within the authorized scope. If blocked, identify the specific action needed from the owner.',
+   v.mode==='plan'?'Finish with the plan; do not begin implementation.':v.autonomy===true?autonomyInstruction.en:'Complete the necessary actions and checks within the authorized scope. If blocked, identify the specific action needed from the owner.',
    'Infer omitted details from the draft, conversation and project evidence. Do not invent permissions, verification or unrequested limits. When continuing, preserve the current task, history and accounting.',
    v.simpleReplies===true?briefReplyStyle.en:'',
   ].filter(Boolean).join('\n\n');
@@ -1829,13 +1850,15 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    field('goal',3),
    h('details',{style:{marginTop:12}},h('summary',null,t.briefExtra,filled?' · '+t.briefFilled+' '+filled+'/3':''),
     h('p',null,t.inferBrief),...extraFields.map(key=>field(key,2))),
-   h('label',{style:{display:'block',marginTop:9}},t.mode,h('select',{style:input,value:v.mode,onChange:e=>setV({...v,mode:e.target.value,wholePlan:e.target.value==='plan'?false:v.wholePlan,rounds:e.target.value==='plan'?'':v.rounds})},h('option',{value:'execute'},t.execute),h('option',{value:'plan'},t.plan))),
+   h('label',{style:{display:'block',marginTop:9}},t.mode,h('select',{style:input,value:v.mode,onChange:e=>setV({...v,mode:e.target.value,autonomy:e.target.value==='plan'?false:v.autonomy,wholePlan:e.target.value==='plan'?false:v.wholePlan,rounds:e.target.value==='plan'?'':v.rounds})},h('option',{value:'execute'},t.execute),h('option',{value:'plan'},t.plan))),
    h('label',{style:{display:'block',marginTop:12}},h('input',{type:'checkbox',checked:v.publishPlan,disabled:v.wholePlan===true,onChange:e=>setV({...v,publishPlan:e.target.checked})}),' ',plan.label),
    h('p',{style:{fontSize:12,opacity:.75,margin:'4px 0 0 23px'}},plan.hint),
    v.mode==='plan'?null:h(React.Fragment,null,
     h('label',{style:{display:'block',marginTop:12}},h('input',{type:'checkbox',checked:v.wholePlan===true,
      onChange:e=>setV({...v,wholePlan:e.target.checked,publishPlan:e.target.checked||v.publishPlan})}),' ',t.wholePlan),
-    h('p',{style:{fontSize:12,opacity:.75,margin:'4px 0 0 23px'}},t.wholeHint)),
+    h('p',{style:{fontSize:12,opacity:.75,margin:'4px 0 0 23px'}},t.wholeHint),
+    h('label',{style:{display:'block',marginTop:12}},h('input',{type:'checkbox',checked:v.autonomy===true,onChange:e=>setV({...v,autonomy:e.target.checked})}),' ',t.autonomy),
+    h('p',{style:{fontSize:12,opacity:.75,margin:'4px 0 0 23px'}},t.autonomyHint)),
    h('label',{style:{display:'block',marginTop:12}},h('input',{type:'checkbox',checked:v.objectiveResearch===true,onChange:e=>setV({...v,objectiveResearch:e.target.checked})}),' ',t.objectiveResearch),
    h('p',{style:{fontSize:12,opacity:.75,margin:'4px 0 0 23px'}},t.objectiveResearchHint),
    h('label',{style:{display:'block',marginTop:12}},h('input',{type:'checkbox',checked:style?.preferences?.simpleReplies===true,disabled:!style||busy||savingStyle,onChange:e=>void saveStyle(e.target.checked)}),' ',t.simpleReplies),
@@ -2100,8 +2123,8 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    const request={sessionId,id,span:inputActions?.captureInsertion()};
    setExplanation(request);setDialog('explain');
    let response;
-   const ac=new AbortController(),timeout=setTimeout(()=>ac.abort(),95000);
-   try{response=await api('explain',{sessionId,id,lang},ac.signal);}catch{}finally{clearTimeout(timeout);}
+   const ac=new AbortController(),timeout=setTimeout(()=>ac.abort(),70000);
+   try{response=await api('explain',{sessionId,id,lang},ac.signal);}catch{if(ac.signal.aborted)response={error:{code:'timeout'}};}finally{clearTimeout(timeout);}
    setExplanation(old=>old!==request?old:{...request,...(response?.ok?{value:response.value}:{error:response?.error?.code||'failed'})});
   };
   const prepareBrief=()=>{
@@ -2272,7 +2295,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
     actionButton('brief',t.brief,t.brief,{'data-short':lang==='ru'?'Задача':'Task',onClick:prepareBrief}),
     showStageButtons?actionButton('sync',t.syncButton,t.sync,{disabled:!canReview,onClick:onReview}):null,
     showStageButtons?actionButton('stages',t.detailsButton,t.details,{disabled:!canReview,'aria-haspopup':'dialog',onClick:()=>setDialog('details')}):null,
-    sessionId?actionButton('explain',lang==='ru'?'Объяснить':'Explain',lang==='ru'?'Объяснить последний отчёт той же моделью · отдельный запрос':'Explain the latest report with the same model · separate request',{'aria-haspopup':'dialog',onClick:()=>explain()}):null),
+    sessionId?actionButton('explain',lang==='ru'?'Объяснить отчёт':'Explain report',lang==='ru'?'Объяснить последний отчёт той же моделью · отдельный запрос':'Explain the latest report with the same model · separate request',{'aria-haspopup':'dialog',onClick:()=>explain()}):null),
    main&&!folded?null:h('div',{className:'task-empty-brand',style:{display:'flex',alignItems:'baseline',gap:6,marginInlineStart:'auto',flexShrink:0}},
     folded?h('span',{style:{fontSize:12,opacity:.8}},'EasyTask · v'+panelVersion):releaseMeta),
     h('button',{type:'button',title:toggleLabel,'aria-label':toggleLabel,'aria-expanded':!folded,'data-task-fold':true,
