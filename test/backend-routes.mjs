@@ -125,7 +125,7 @@ test('owner routes reject agents while a panel without adapters remains usable',
   const denied = await handleRpc(panel, 'snapshot', {sessionId: 'root-1'}, {principal: {kind: 'agent'}});
   assert.equal(denied.ok, false); assert.equal(denied.error.code, 'forbidden');
   const value = await panel.snapshot('root-1'); assert.equal(value.adapters.length, 0); assert.equal(value.budget, null);
-  registerTaskPanelRoutes(ctx, panel); assert.equal(context.routes.size, 7);
+  registerTaskPanelRoutes(ctx, panel); assert.equal(context.routes.size, 8);
   const route = context.routes.get('/api/task-panel-v1/snapshot');
   const request = new Request('http://localhost/', {method: 'POST', body: JSON.stringify({type: 'client-request', rpcId: 'x', method: 'task-panel-v1/snapshot', payload: {sessionId: 'root-1'}})});
   assert.equal((await route.fetch(request)).status, 200);
@@ -587,4 +587,27 @@ test('review notice accompanies a settlement only once in an eligible lead step'
  assert.equal((await step(messages,{},'stop')).messages,messages);
  goal.phase='paused';assert.equal((await step()).messages,messages);
  goal.phase='active';saved=false;assert.equal((await step()).messages,messages);
+});
+
+test('explain uses only the saved assistant text and original model, with no tools or replay',async()=>{
+ const events=[{type:'turn/start',seq:1,time:1},{type:'user/message',seq:2,time:2},{type:'assistant/message',seq:3,time:3},{type:'turn/end',seq:4,time:4}];
+ let read=0,calls=0,raw='{"summary":"Итог","remaining":"","decisions":[]}';
+ const services={sessionQuery:{listEvents:async()=>events,readEvent:async({seq})=>{
+  read++;assert.equal(seq,3);
+  return {target:{data:{message:{source:{kind:'model',provider:'original',model:'same',replayState:'private'},role:'assistant',content:[{type:'reasoning',text:'private'},{type:'text',text:'Report'}]}}}};
+ }},llm:{prepareCall:async config=>{
+  calls++;assert.equal(config.provider,'original');assert.equal(config.model,'same');
+  return {config,async *stream(options){
+   assert.deepEqual(options.tools,[]);assert.doesNotMatch(JSON.stringify(options),/private/);
+   assert.match(options.messages[0].content[0].text,/Report/);
+   yield {type:'reasoning-delta',text:'private'};yield {type:'text-delta',text:raw};yield {type:'finish',reason:{kind:'stop'}};
+  }};
+ }}};
+ const panel=createTaskPanel({get:key=>services[key]},{stateDir:await mkdtemp(join(tmpdir(),'explain-'))});
+ const run=(id,kind='owner')=>handleRpc(panel,'explain',{sessionId:'root-1',id,provider:'other'},{principal:{kind}});
+ assert.equal((await run(4,'agent')).ok,false);assert.equal(read,0);
+ assert.equal((await run(7)).ok,false);assert.equal(calls,0);
+ assert.equal((await run()).value.summary,'Итог');assert.equal((await run(4)).value.original,'Report');
+ raw='invalid';assert.equal((await run(4)).ok,false);
+ assert.equal(calls,3);
 });

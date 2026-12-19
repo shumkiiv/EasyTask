@@ -1906,3 +1906,29 @@ test('review summary separates missing links, changed files and remaining work',
  const dialog=f.api.ProgressDialog({...props,kind:'details'});
  assert(f.find(dialog,n=>n.props?.['data-review-reason']));
 });
+
+test('explanation combines separate choices only after selection and inserts on request',async()=>{
+ const f=fixture(),t=f.api.labels.ru;
+ const value={ordinal:1,time:1234,summary:'Результат',original:'Original',model:'Test',decisions:['Первый','Второй'].map(reply=>({question:reply,why:'Почему',options:[{reply,effect:'Итог',recommended:true}]}))};
+ let draft='';
+ const draw=()=>f.component(f.api.Explanation,{t,result:{value},onClose:()=>{},onDraft:v=>{draft=v;return true;}});
+ const button=label=>f.find(draw(),n=>n.type==='button'&&JSON.stringify(n.children).includes(label));
+ assert(button('Вставить в чат').props.disabled);
+ button('Первый').props.onClick();button('Второй').props.onClick();
+ assert.equal(draft,'');assert.equal(f.find(draw(),n=>n.type==='textarea').props.value,'Первый\n\nВторой');
+ await button('Вставить в чат').props.onClick();assert.equal(draft,'Первый\n\nВторой');
+});
+
+test('explain targets this chat and protects drafts and other chats',async()=>{
+ const f=fixture({transport:async()=>({ok:true,value:{summary:'Done',decisions:[]}})});
+ let rev=1,inserted='';
+ const inputActions={captureInsertion:()=>({draftRev:rev}),insertText:text=>{inserted=text;return true;},persistDraft:()=>{},submit:()=>assert.fail('never send')};
+ const draw=(options={})=>f.render({inputActions,input:{draft:''},...options});
+ const dialog=opts=>f.find(draw(opts),n=>n.type===f.api.Explanation);
+ await f.find(draw(),n=>n.props?.['data-task-action']==='explain').props.onClick();
+ assert.equal(f.calls.length,1);assert.equal(f.calls[0].endpoint,'explain');assert.equal(f.calls[0].payload.sessionId,'s1');
+ assert.equal(dialog().props.result.value.summary,'Done');
+ assert(!dialog({sessionId:'s2'}));
+ assert.equal(dialog({input:{draft:'Keep me'}}).props.onDraft,null);
+ rev++;assert.equal(dialog().props.onDraft('Answer'),false);assert.equal(inserted,'');
+});

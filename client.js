@@ -1,6 +1,6 @@
 window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
  const React=require('react'),h=React.createElement,{useState,useEffect,useRef}=React;
- const panelVersion='0.3.86';
+ const panelVersion='0.3.87';
  const suggestionUrl='https://github.com/shumkiiv/EasyTask/issues/new';
  const labels={
   ru:{panelPage:'Панель',planStageName:'Этап',planStageRange:'Этапы',planStageTotal:'Всего',eventNames:{completed:'Ход завершён',waiting:'Модель ждёт ответа или подтверждения',error:'Ошибка выполнения'},eventChannels:{desktop:'На рабочем столе',sound:'Звук'},toneNames:{'two-tone':'Короткий сигнал — две ноты','three-tone':'Звонкий сигнал — три ноты',arpeggio:'Перелив — четыре ноты',triangle:'Мягкий колокольчик','low-alert':'Низкий сигнал — две ноты вниз'},previewTone:'Прослушать',previousCustomTone:'Мой звук из настроек напоминаний',briefDeliveryHint:'«Выполнить» отправит сформулированную задачу с вложениями из чата.',briefSendPlan:'Отправить на планирование',briefSubmitUnavailable:'Из этого черновика нельзя отправить поручение напрямую. Можно вставить текст для проверки.',closeNotifications:'Закрыть',notificationAutosave:'Настройки сохраняются сразу',notificationPending:'Разрешение не выдано. Если запрос не появился, разрешите уведомления для этого сайта в браузере.',notificationInsecure:'Откройте Harness по HTTPS или через локальный адрес запуска.',notificationSent:'Тест передан браузеру. Если баннера нет, проверьте центр уведомлений Windows и режим «Не беспокоить».',notificationSendFailed:'Браузер не принял тестовое уведомление. Проверьте разрешение для этого сайта.',desktopOnCompletion:'Системное уведомление',soundOnCompletion:'Звуковой сигнал',inferBrief:'Необязательные детали можно оставить пустыми. Агент сверит их с контекстом перед работой.',briefLimits:'Лимиты (необязательно)',briefMinutes:'Время активной работы, мин',briefRounds:'Автоматические ходы цели',positiveLimit:'Укажите положительное целое число или оставьте поле пустым.',briefRoles:'Модели и усилия по ролям (необязательно)',inferRoles:'Укажите только нужные роли. Остальные наследуют текущую цепочку, сохранённый выбор или доступную модель по умолчанию.',plannerRole:'Планировщик',implementerRole:'Исполнитель',testerRole:'Тестировщик',reviewerRole:'Ревьюер',panel:'EasyTask — Лёгкая задача',progress:'Готовность по этапам',accepted:'Принято',verification:'Ждёт приёмки',in_progress:'В работе',partial:'Частично',planned:'Не начато',blocked:'Заблокировано',unknown:'Нет оценки',of:'из',noProgress:'Статусы этапов пока не сохранены. Это не означает нулевую готовность.',historical:'Сохранённая историческая оценка',updated:'Обновлено',review:'Источники или оценка требуют сверки.',details:'Этапы и основания',countNote:'Один сегмент соответствует этапу. Объём этапов может различаться; счётчик не заменяет итоговую приёмку.',scope:'План',proof:'Основания',settings:'Настройки',budget:'Бюджет',budgetUnknown:'Достоверный учёт пока недоступен',remaining:'Осталось времени',timeReserve:'Запас времени',cycles:'Проходы',request:'Текущий запрос',lastRequest:'Последний запрос',paused:'На паузе',running:'Работает',loading:'Загружаю…',connection:'Нет актуального ответа сервера. Сохранённые данные не изменены.',failed:'Действие не подтверждено. Состояние перечитано.',save:'Сохранить',cancel:'Отмена',language:'Язык',auto:'Автоматически',showProgress:'Показывать готовность',showBudget:'Показывать бюджет',showTiming:'Показывать время запроса',settingsHint:'Эти настройки меняют только отображение панели.',adjust:'Изменить лимиты',hours:'Лимит времени, часы',limitCycles:'Лимит проходов',adjustHint:'Фактические ограничения и разрешения проверяет подключённый адаптер.',defer:'Добавить после текущего шага',extraHours:'Добавить времени, часы',extraCycles:'Добавить проходов',resumeAfter:'Продолжить задачу после применения',deferred:'Отложенное изменение бюджета',deferredStatus:'Статус',shortHours:'ч',shortCycles:'проходов',deferredStates:{waiting:'Ожидает',queued:'В очереди',applying:'Применяется',applied:'Применено',cancelled:'Отменено',conflict:'Конфликт',suspended:'Приостановлено',failed:'Ошибка',uncertain:'Требует сверки',waitingBoundary:'Ожидает границы шага'},confirm:'Подтвердите действие с бюджетом текущей задачи.',brief:'Сформулировать задачу',goal:'Что нужно сделать?',context:'Где и с чем работать?',done:'Готово, когда…',limits:'Разрешения и ограничения',mode:'Результат',execute:'Выполнить',plan:'Только план',insert:'Вставить в сообщение',draftHint:'Текст попадёт в черновик. Отправите его сами.',draftChanged:'Черновик изменился. Откройте форму ещё раз.',sync:'Сверить по плану',draftReady:'Сообщение подготовлено в поле ввода.',stateChanged:'Настройки изменились в другой вкладке. Перечитайте состояние.',pending:'Выполняется…',unknownTime:'неизвестно'},
@@ -76,6 +76,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    limits:'M21 13a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 13l4-4M10 2h4',
    suggestion:'M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9l-6 4v-4a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2ZM8 9h8m-8 4h5',
    legend:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+   explain:'M8 16H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-5l-6 5zM7 8h10M7 12h6',
    reports:'M5 3h10l4 4v14H5zM14 3v5h5M9 17v-3m3 3v-6m3 6v-4',
    menu:'M4 6h16M4 12h16M4 18h16'
   };
@@ -96,7 +97,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    .task-refocus{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;padding:10px 12px;margin:9px 0 2px;border-radius:12px;background:color-mix(in srgb,#5685ef 7%,transparent);font-size:12px;line-height:1.45}
     .task-refocus>[role=status]{flex:1 1 290px;min-width:0}
     .task-refocus [data-task-action="refocus"]{max-width:100%;white-space:normal;color:light-dark(#214bb4,#b6ceff);background:light-dark(#fff,#222d42);border-color:color-mix(in srgb,#5685ef 38%,transparent)}
-    .task-panel-actions [data-task-action="sync"],.task-panel-actions [data-task-action="stages"]{background:color-mix(in srgb,currentColor 5%,transparent);border-color:color-mix(in srgb,currentColor 9%,transparent)}
+    .task-panel-actions [data-task-action="sync"],.task-panel-actions [data-task-action="stages"],.task-panel-actions [data-task-action="explain"]{background:color-mix(in srgb,currentColor 5%,transparent);border-color:color-mix(in srgb,currentColor 9%,transparent)}
    .task-panel-actions :is(.task-more,[data-task-fold]){width:34px;padding:0}
    .task-panel-actions [data-task-fold]{margin-inline-start:auto}
    .task-panel-actions .task-empty-brand+[data-task-fold]{margin-inline-start:0}
@@ -109,21 +110,21 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   .task-more-list button{justify-content:flex-start;display:flex!important;align-items:center;gap:9px;min-height:34px;text-align:left;width:100%;border:0!important;white-space:normal!important;font-size:13px!important}
   .task-more-list button:is(:hover,:focus-visible),[data-task-question-popup] button:is(:hover,:focus-visible){background:color-mix(in srgb,#5685ef 14%,transparent)!important}
   @container (max-width:735px){.task-empty-brand .task-subtitle{display:none}}
-   @container (max-width:590px){.task-panel-actions .task-empty-brand{display:none!important}.task-panel-actions .task-empty-brand+[data-task-fold]{margin-inline-start:auto}}
-   @container (max-width:510px){
+   @container (max-width:710px){.task-panel-actions .task-empty-brand{display:none!important}.task-panel-actions .task-empty-brand+[data-task-fold]{margin-inline-start:auto}}
+   @container (max-width:565px){
     .task-panel-actions [data-task-action-group="work"] button:not([data-task-action="brief"]){font-size:0;gap:0;padding:0;width:34px}
    }
-   @container (max-width:372px){
+   @container (max-width:406px){
     .task-panel-actions button[data-task-action="brief"]{font-size:0;gap:0;padding:0;width:36px}
     .task-panel-actions button[data-task-action="brief"]::after{content:attr(data-short);font-size:12px;margin-inline-start:5px}
     .task-panel-actions [data-task-action-group="work"] button[data-task-action="brief"]{width:auto;padding-inline:10px}
    }
-   @container (max-width:267px){
+   @container (max-width:307px){
     .task-panel-actions button[data-task-action="brief"]::after{display:none}
     [data-task-panel] .task-panel-actions,.task-panel-actions [data-task-action-group]{gap:2px}
     .task-panel-actions [data-task-action-group="work"] button[data-task-action="brief"]{padding-inline:7px}
    }
-   @container (max-width:190px){[data-task-panel] .task-panel-actions{flex-wrap:wrap}}
+   @container (max-width:235px){[data-task-panel] .task-panel-actions{flex-wrap:wrap}}
   `;
  const input={boxSizing:'border-box',width:'100%',font:'inherit',padding:8,border:'1px solid #8885',borderRadius:8,background:'transparent',color:'inherit'};
  function uuid(){
@@ -705,7 +706,47 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   });
  }
  const reportCss='[data-task-report-layout]{display:grid;grid-template-columns:minmax(210px,1fr) minmax(0,2fr);gap:14px}[data-task-report-list],[data-task-report-body]{overflow:auto;max-height:52vh}@media(max-width:700px){[data-task-report-layout]{grid-template-columns:1fr}[data-task-report-list]{max-height:220px}[data-task-report-body]{max-height:none;overflow:visible}}';
- function Reports({sessionId,chats,api,t,lang,onClose}){
+ function Explanation({t,result,onClose,onRetry,onDraft}){
+  const ru=t===labels.ru,word=(a,b)=>ru?a:b;
+  const [picked,pick]=useState({}),[custom,edit]=useState(null),[notice,say]=useState('');
+  const v=result.value;
+  const generated=v?.decisions.flatMap((d,i)=>picked[i]==null?[]:[d.options[picked[i]].reply]).join('\n\n')??'';
+  const reply=custom??generated;
+  const pickOne=(i,j)=>{if(custom!==null)return;pick({...picked,[i]:picked[i]===j?null:j});say('');};
+  const muted={fontSize:12,opacity:.8,lineHeight:1.45};
+  const card={border:'1px solid #8885',borderRadius:10,padding:12,display:'grid',gap:7,minWidth:0};
+  const err=result.error;
+  const draft=async()=>{
+   if(onDraft?.(reply.trim())){onClose();return;}
+   say(word('Черновик изменился. Скопируйте ответ вручную.','Draft changed. Copy the reply manually.'));
+  };
+  return h(Modal,{title:word('Отчёт простыми словами','Report explained'),onClose,maxWidth:680},
+   h('div',{'data-explanation':true,style:{display:'grid',gap:12,lineHeight:1.48,fontSize:14,overflowWrap:'anywhere'}},
+    !v&&!err?h('div',{role:'status'},word('Модель объясняет отчёт…','Explaining the report…')):null,
+    err?h('div',{role:'alert'},err==='no-report'?word('Нет подходящего завершённого ответа. Выберите текстовый отчёт в меню «Отчёты».','No eligible reply. Pick a text report in Reports.'):err==='busy'?word('Пояснение уже готовится.','An explanation is already in progress.'):word('Не удалось получить пояснение от исходной модели. Чат не изменён.','The original model could not explain this report. Your chat is unchanged.')):null,
+    v?h(React.Fragment,null,
+     h('div',{style:muted},word('Ход ','Turn ')+v.ordinal+' · '+new Date(v.time).toLocaleString(ru?'ru-RU':'en')+' · '+v.model),
+     h('div',{style:{...card,background:'color-mix(in srgb,#5080ee 8%,transparent)'}},
+      h('strong',null,word('Главное','Summary')),v.summary,
+      v.remaining?h('div',null,h('strong',{style:{display:'block',marginBottom:4}},word('Что осталось','What remains')),v.remaining):null),
+     h('details',null,h('summary',{style:{cursor:'pointer'}},word('Исходный отчёт','Original report')),h('div',{style:{whiteSpace:'pre-wrap',marginTop:8}},v.original)),
+     v.decisions.length?h('div',null,word('Выберите ответы по пунктам. Можно пропустить любой вопрос.','Choose replies. You can skip any question.')):h('div',null,word('В отчёте нет вопросов к вам.','No questions for you in this report.')),
+     ...v.decisions.map((d,i)=>h('section',{key:i,style:card},
+      h('strong',null,(i+1)+'. '+d.question),h('div',null,d.why),
+      ...d.options.map((o,j)=>h('button',{key:j,type:'button','aria-pressed':picked[i]===j,disabled:custom!==null,onClick:()=>pickOne(i,j),
+       style:{...button,whiteSpace:'normal',width:'100%',height:'auto',textAlign:'left',display:'grid',gap:4,padding:'10px 12px',borderRadius:8,background:picked[i]===j?'color-mix(in srgb,#5080ee 16%,transparent)':'transparent',border:'1px solid '+(picked[i]===j?'#5080ee':'#8885')}},
+       h('span',null,picked[i]===j?'✓ ':'',o.reply,o.recommended?h('span',{style:{...muted,marginLeft:7}},word('Рекомендуется','Recommended')):null),h('span',{style:muted},o.effect))))),
+     h('label',null,word('Ваш ответ','Your reply'),h('textarea',{rows:4,value:reply,onChange:e=>{edit(e.target.value);say('');},placeholder:word('Выберите варианты выше или напишите свой ответ','Choose options or write your own reply'),style:{display:'block',boxSizing:'border-box',width:'100%',resize:'vertical',border:'1px solid #8886',borderRadius:8,padding:9,marginTop:5,font:'inherit',color:'inherit',background:'transparent'}})),
+     custom!==null?h('button',{type:'button',style:button,onClick:()=>edit(null)},word('Сбросить правки и вернуться к выбору','Discard edits and return to choices')):null,
+     h('div',{style:muted},word('Проверьте текст перед отправкой. В чат попадёт только черновик.','Check the text before sending. Only a draft will be inserted.'))):null,
+    notice?h('div',{role:'status'},notice):null,
+    h('div',{style:{display:'flex',justifyContent:'flex-end',gap:8,flexWrap:'wrap'}},
+     h('button',{type:'button',style:button,onClick:onClose},word('Закрыть','Close')),
+     err&&err!=='no-report'?h('button',{type:'button',style:button,onClick:onRetry},word('Повторить','Retry')):null,
+     v?h('button',{type:'button',style:button,disabled:!reply.trim(),onClick:async()=>{try{await navigator.clipboard.writeText(reply.trim());say(word('Скопировано','Copied'));}catch{say(word('Выделите и скопируйте текст вручную.','Copy the text manually.'));}}},word('Скопировать','Copy')):null,
+     v&&onDraft?h('button',{type:'button',disabled:!reply.trim(),style:{...button,background:'#2956ce',color:'white',opacity:reply.trim()?1:.5},onClick:draft},word('Вставить в чат','Insert into chat')):null)));
+ }
+ function Reports({sessionId,chats,api,t,lang,onClose,onExplain}){
   const [chat,setChat]=useState(sessionId),[query,setQuery]=useState(''),[day,setDay]=useState(''),[revision,reload]=useState(0);
   const [data,setData]=useState(null),[selected,setSelected]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(false);
   const request=useRef(null);
@@ -768,7 +809,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
     current?h('article',{'data-task-report-body':true,style:{minWidth:0,padding:'10px 12px',border:'1px solid #8884',borderRadius:8,fontSize:14,lineHeight:1.55,overflowWrap:'anywhere'}},
      h('div',{style:{display:'flex',gap:'4px 11px',flexWrap:'wrap',borderBottom:'1px solid #8884',paddingBottom:8,marginBottom:10}},
       h('time',{dateTime:new Date(current.time).toISOString()},date.format(current.time)+' · '+time.format(current.time)),
-      h('span',null,t.reportTurn+' '+current.ordinal),badge(current),current.duration===null?null:h('span',null,duration(current.duration))),
+      h('span',null,t.reportTurn+' '+current.ordinal),badge(current),onExplain&&chat===sessionId&&current.text&&!current.truncated?h('button',{type:'button',style:button,onClick:()=>onExplain(current.id)},lang==='ru'?'Объяснить отчёт':'Explain report'):null,current.duration===null?null:h('span',null,duration(current.duration))),
      h('section',{style:{padding:'9px 11px',marginBottom:12,borderRadius:6,background:'#8882'}},
       h('h4',{style:sectionTitle},current.request?.kind==='goal'?t.reportGoal:t.reportOriginal),
       current.request?.text?h('div',{style:{whiteSpace:'pre-wrap',margin:0}},current.request.text):h('div',{style:{opacity:.75}},t.reportNoPrompt),
@@ -886,6 +927,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
      h('div',{key:status,style:{flex:1,textAlign:'center',fontSize:12}},
       h('div',{style:{background:stagePaint(status),color:i===2?'#243145':'white',padding:4,borderRadius:6}},['100%','≈42%','0%'][i]),t[status]))),
     h('p',null,t===labels.ru?'Пример. Блик показывает работу ведущего или субагента. При доработке принятого этапа появится пометка «Ранее принят».':'Example. A highlight shows lead or subagent activity. A reopened stage is marked “Previously accepted”.'),legend)),
+   section(t===labels.ru?'Объяснить отчёт':'Explain report',t===labels.ru?'«Объяснить» отправит последний завершённый ответ исходной модели отдельным запросом. Он расходует токены. Для более раннего ответа откройте «Отчёты» в текущем чате. Выберите варианты, отредактируйте черновик и вставьте в пустое поле чата. Отправка вручную.':'Explain sends the latest finished reply to its original model and consumes tokens. Use Reports for an earlier reply in this chat. Review the draft, insert into an empty chat input and send manually.'),
    section(t.reports,t===labels.ru?'В меню ☰ откройте «Отчёты». Выберите чат и дату или найдите слова из запроса и ответа.':'Open Reports in ☰. Pick a chat and date or search requests and replies.'),
    section(t.wholePlan,t.wholeHint,h('p',null,t===labels.ru?
     'Например, из девяти этапов принят один, а все задачи первого раунда выполнены. Глобальная цель остаётся открытой. Для проверки агент указывает в цели [EasyTask:global] и список ID. Проверка действует для команды модели update_goal, когда цель помечена. Ручная остановка доступна.':
@@ -1979,7 +2021,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   };
   const generation=useRef(0),sequence=useRef(0),anchor=useRef(0),refresh=useRef(null),inFlight=useRef(false),retry=useRef(null),draft=useRef(null);
   useEffect(()=>{
-   const gen=++generation.current;let closed=false,timer;const controllers=new Set();setData(null);setError(false);setDialog('');setBusy(false);inFlight.current=false;retry.current=null;setNotice('');setStageNotice(null);setGoalNotice(null);
+   const gen=++generation.current;let closed=false,timer;const controllers=new Set();setData(null);setError(false);setDialog('');setExplanation(null);setBusy(false);inFlight.current=false;retry.current=null;setNotice('');setStageNotice(null);setGoalNotice(null);
    const observeSetup=observeSetupWork(),planDelta=observePlanDelta(),remember=activityLog(sessionId);
    const observeStages=observeStageTransitions((from,to)=>{
     const key='notice:stage:'+sessionId+':'+from.id;
@@ -2054,6 +2096,14 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   const insert=(text,span=draft.current)=>{if(!span||!inputActions?.insertText(text,span))return false;inputActions.persistDraft();return true;};
   const isSlashDraft=text=>/^\s*\/(?:\s*$|[A-Za-z0-9_-]+(?=\s|$))/u.test(text);
   const briefCanSubmit=typeof inputActions?.submit==='function'&&zoneInput?.phase==='plain'&&!isSlashDraft(zoneInput?.draft??'');
+  const explain=async id=>{
+   const request={sessionId,id,span:inputActions?.captureInsertion()};
+   setExplanation(request);setDialog('explain');
+   let response;
+   const ac=new AbortController(),timeout=setTimeout(()=>ac.abort(),95000);
+   try{response=await api('explain',{sessionId,id,lang},ac.signal);}catch{}finally{clearTimeout(timeout);}
+   setExplanation(old=>old!==request?old:{...request,...(response?.ok?{value:response.value}:{error:response?.error?.code||'failed'})});
+  };
   const prepareBrief=()=>{
    const original=zoneInput?.draft??'';
    const captured=inputActions?.captureInsertion();
@@ -2171,6 +2221,7 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
   const foldLabel=lang==='ru'?'Свернуть EasyTask':'Collapse EasyTask';
   const foldKey=sessionId?'easytask.folded.'+stageFilterKey(sessionId,null):null;
   const [foldChoice,setFoldChoice]=useState(null);
+  const [explanation,setExplanation]=useState(null);
   const defaultFoldKey='easytask.folded.default';
    const fallbackFold=eventPreference(defaultFoldKey,foldChoice?.folded??false);
    const folded=foldChoice?.key===foldKey?foldChoice.folded:
@@ -2220,7 +2271,8 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    actionGroup('work',t.actionGroups.work,
     actionButton('brief',t.brief,t.brief,{'data-short':lang==='ru'?'Задача':'Task',onClick:prepareBrief}),
     showStageButtons?actionButton('sync',t.syncButton,t.sync,{disabled:!canReview,onClick:onReview}):null,
-    showStageButtons?actionButton('stages',t.detailsButton,t.details,{disabled:!canReview,'aria-haspopup':'dialog',onClick:()=>setDialog('details')}):null),
+    showStageButtons?actionButton('stages',t.detailsButton,t.details,{disabled:!canReview,'aria-haspopup':'dialog',onClick:()=>setDialog('details')}):null,
+    sessionId?actionButton('explain',lang==='ru'?'Объяснить':'Explain',lang==='ru'?'Объяснить последний отчёт той же моделью · отдельный запрос':'Explain the latest report with the same model · separate request',{'aria-haspopup':'dialog',onClick:()=>explain()}):null),
    main&&!folded?null:h('div',{className:'task-empty-brand',style:{display:'flex',alignItems:'baseline',gap:6,marginInlineStart:'auto',flexShrink:0}},
     folded?h('span',{style:{fontSize:12,opacity:.8}},'EasyTask · v'+panelVersion):releaseMeta),
     h('button',{type:'button',title:toggleLabel,'aria-label':toggleLabel,'aria-expanded':!folded,'data-task-fold':true,
@@ -2251,7 +2303,9 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
    prefs.showBudget&&b?.deferred?h('div',{role:'status',style:{fontSize:12,marginTop:8,paddingTop:8,borderTop:'1px solid #8883',overflowWrap:'anywhere'}},h('strong',null,t.deferred+': '),t.deferredStatus+': '+deferredStatus(b.deferred.status,t)+' · '+deferredAdditions(b.deferred.additions,t)+(b.deferred.resumeAfter?' · '+t.resumeAfter:'')+(b.deferred.message?' · '+b.deferred.message:'')):null,
    error&&(!lastPlan||mode==='compact')?h('div',{role:'status',style:{fontSize:12,marginTop:6}},t.connection):null,notice?h('div',{role:'status',style:{fontSize:12,marginTop:6}},notice):null,
    dialog==='help'?h(PanelHelp,{t,onClose:()=>setDialog('')}):null,
-   dialog==='reports'&&sessionId?h(Reports,{key:sessionId,sessionId,chats:getReportChats?.(sessionId)??[],api,t,lang,onClose:()=>setDialog('')}):null,
+   dialog==='explain'&&sessionId&&explanation?.sessionId===sessionId?h(Explanation,{t,result:explanation,onRetry:()=>explain(explanation.id),onClose:()=>{setDialog('');setExplanation(null);},
+    onDraft:inputActions&&!(zoneInput?.draft??'').trim()?text=>!isSlashDraft(text)&&!!explanation.span&&explanation.span.draftRev===inputActions.captureInsertion()?.draftRev&&insert(text,explanation.span):null}):null,
+   dialog==='reports'&&sessionId?h(Reports,{key:sessionId,onExplain:explain,sessionId,chats:getReportChats?.(sessionId)??[],api,t,lang,onClose:()=>setDialog('')}):null,
    dialog==='issue'&&proposal?h(IssueProposal,{initial:proposal,t,lang,onClose:()=>{setProposal(null);setDialog('');}}):null,
    ((hasProgress&&dialog==='legend')||(canReview&&dialog==='details'))?h(ProgressDialog,{...progressProps,onRequest:onReview,kind:dialog,onClose:()=>setDialog('')}):null,
    dialog==='settings'?(fresh?h(Settings,{data,t,navigation:settingsNavigation,onClose:()=>setDialog(''),onSave:async(changes,expectedRevision)=>{const gen=generation.current;const r=await api('settings',{changes,expectedRevision});if(gen!==generation.current)return false;if(!r.ok)throw Error();await refresh.current?.();return true;}}):h(Modal,{title:t.settings,onClose:()=>setDialog('')},settingsNavigation,h('p',{role:'status'},error?t.connection:t.loading))):null,
@@ -2345,5 +2399,5 @@ window.__ModuleLoader__.load({id:'@local/task-panel',factory:require=>{
     inject:()=>({statusStore:ready.uiSession.sessionStatus,t:labels[language('auto')],titleOf,openQuestion})},QuickQuestionNotice));
   });
  }
- return {inject:['slots','connection'],apply,TaskPanel,Progress,ProgressDialog,Reports,SubagentRoutes,Settings,SettingsPages,Limits,LimitsMenu,DeferredBudget,ChainEditor,Alerts,Brief,IssueProposal,PanelHelp,QuickQuestionNotice,watchQuestionAlerts,answerQuickQuestion,formatBrief,briefSelection,catalogModels,chainRecommendations,serializeSelection,duration,language,appearance,timeReserve,labels,stepNotes,watchNetwork,activityLog,observeSetupWork,observePlanDelta,observeStageTransitions,watchStageNoticePreference,observeGoalStop};
+ return {inject:['slots','connection'],apply,TaskPanel,Progress,ProgressDialog,Explanation,Reports,SubagentRoutes,Settings,SettingsPages,Limits,LimitsMenu,DeferredBudget,ChainEditor,Alerts,Brief,IssueProposal,PanelHelp,QuickQuestionNotice,watchQuestionAlerts,answerQuickQuestion,formatBrief,briefSelection,catalogModels,chainRecommendations,serializeSelection,duration,language,appearance,timeReserve,labels,stepNotes,watchNetwork,activityLog,observeSetupWork,observePlanDelta,observeStageTransitions,watchStageNoticePreference,observeGoalStop};
 }});
