@@ -1926,6 +1926,10 @@ test('explain targets this chat and protects drafts and other chats',async()=>{
  const draw=(options={})=>f.render({inputActions,input:{draft:''},...options});
  const dialog=opts=>f.find(draw(opts),n=>n.type===f.api.Explanation);
  await f.find(draw(),n=>n.props?.['data-task-action']==='explain').props.onClick();
+ assert.equal(f.calls.length,0);
+ const picker=f.find(draw(),n=>n.type===f.api.Reports);
+ assert(picker.props.picker);await picker.props.onExplain(42);
+ assert.equal(f.calls[0].payload.id,42);
  assert.equal(f.calls.length,1);assert.equal(f.calls[0].endpoint,'explain');assert.equal(f.calls[0].payload.sessionId,'s1');
  assert.equal(dialog().props.result.value.summary,'Done');
  assert(!dialog({sessionId:'s2'}));
