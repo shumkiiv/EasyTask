@@ -1970,7 +1970,8 @@ test('task age stays visible alongside subagent time and after work stops',()=>{
  const clock=()=>f.find(draw(),n=>n.props?.['data-task-total-time']);
  const toggle=()=>f.find(draw(),n=>n.props?.['data-task-fold']).props.onClick();
  assert.match(JSON.stringify(draw()),/Субагенты в работе · 00:02:01/);
- assert.match(JSON.stringify(clock()),/С начала задачи · .*01:01:02/);
+ assert.match(JSON.stringify(clock().children),/С начала задачи · .*1 ч 1 мин/);
+ assert.equal(clock().props['data-task-time-exact'],'01:01:02');
  toggle();
  assert.match(JSON.stringify(clock()),/01:01:02/);
  snapshot.runningSubagents=0;
@@ -1983,4 +1984,33 @@ test('task age stays visible alongside subagent time and after work stops',()=>{
  snapshot.preferences.showTiming=true;
  snapshot.taskSeconds=null;
  assert(!clock());
+});
+
+test('total time switches units at hour, day and week boundaries in both views',()=>{
+ const snapshot=budgetSnapshot();
+ snapshot.preferences.language='ru';
+ const f=fixture({snapshot});
+ const toggle=()=>f.find(f.render(),n=>n.props?.['data-task-fold']).props.onClick();
+ for(const [seconds,visible,exact] of [
+  [0,'0 с','00:00:00'],
+  [59,'59 с','00:00:59'],
+  [3599,'59 мин 59 с','00:59:59'],
+  [3600,'1 ч','01:00:00'],
+  [86399,'23 ч 59 мин','23:59:59'],
+  [86400,'1 д','24:00:00'],
+  [4*86400+11*3600+18*60+17,'4 д 11 ч 18 мин','107:18:17'],
+  [604800,'1 нед.','168:00:00'],
+  [17*86400+5*3600+2,'2 нед. 3 д 5 ч','413:00:02'],
+ ]){
+  snapshot.taskSeconds=seconds;
+  for(let mode=0;mode<2;mode++){
+   const clock=f.find(f.render(),n=>n.props?.['data-task-total-time']);
+   assert.equal(clock.children.at(-1),visible);
+   assert.equal(clock.props['data-task-time-exact'],exact);
+   assert(clock.props.title.endsWith(exact));
+   toggle();
+  }
+ }
+ snapshot.preferences.language='en';
+ assert.equal(f.find(f.render(),n=>n.props?.['data-task-total-time']).children.at(-1),'2 wk 3 d 5 h');
 });
