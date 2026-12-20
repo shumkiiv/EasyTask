@@ -1956,3 +1956,31 @@ test('autonomy is per task, independent from global goals, and excluded from pla
  f.find(draw(),n=>n.type==='select'&&n.props.value==='execute').props.onChange({target:{value:'plan'}});
  assert(!f.states[0].autonomy);assert(!choice());
 });
+
+test('task age stays visible alongside subagent time and after work stops',()=>{
+ const snapshot=budgetSnapshot();
+ snapshot.preferences.language='ru';
+ snapshot.budget={disabledReason:'unbound'};
+ snapshot.taskSeconds=3661;
+ snapshot.requestTiming={elapsedSeconds:30,running:false,state:'finished'};
+ snapshot.agentSeconds=120;
+ snapshot.runningSubagents=2;
+ const f=fixture({snapshot});
+ const draw=()=>f.render();
+ const clock=()=>f.find(draw(),n=>n.props?.['data-task-total-time']);
+ const toggle=()=>f.find(draw(),n=>n.props?.['data-task-fold']).props.onClick();
+ assert.match(JSON.stringify(draw()),/Субагенты в работе · 00:02:01/);
+ assert.match(JSON.stringify(clock()),/С начала задачи · .*01:01:02/);
+ toggle();
+ assert.match(JSON.stringify(clock()),/01:01:02/);
+ snapshot.runningSubagents=0;
+ assert.match(JSON.stringify(clock()),/01:01:01/);
+ assert(!f.find(draw(),n=>n.props?.role==='progressbar'));
+ toggle();
+ assert.match(JSON.stringify(clock()),/01:01:01/);
+ snapshot.preferences.showTiming=false;
+ assert(!clock());
+ snapshot.preferences.showTiming=true;
+ snapshot.taskSeconds=null;
+ assert(!clock());
+});
