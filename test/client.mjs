@@ -2027,6 +2027,11 @@ test('distinguishes global and working plan counts and opens the saved external 
  const f=fixture({snapshot});
  const by=(key)=>f.find(f.render(),n=>n.props?.[key]);
  assert.match(JSON.stringify(by('data-task-global-plan')),/План проекта · Принято 1 \/ 2/);
+ const globalButton=by('data-task-global-trigger');
+ assert.equal(globalButton.children[0],'Глобальный план');
+ assert.equal(globalButton.props['aria-haspopup'],'dialog');
+ globalButton.props.onClick();
+ assert.equal(f.find(f.render(),n=>n.type===f.api.ProgressDialog).props.value.scopeSource,'plan.md');
  assert.match(JSON.stringify(by('data-task-working-plan')),/Текущие задачи · Принято 0 \/ 1/);
  assert.match(JSON.stringify(by('data-task-plan-scope')),/Сохранённая сводка/);
  f.find(by('data-task-external-action'),n=>n.type==='button').props.onClick();
