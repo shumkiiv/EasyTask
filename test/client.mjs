@@ -1851,6 +1851,7 @@ test('whole-plan execution enables stage tracking and respects plan-only mode',(
  for(const lang of ['ru','en']){
   const text=f.api.formatBrief(f.states[0],lang);
   assert(text.includes('[EasyTask:global]')&&text.includes('report_task_progress'));
+  assert.match(text,/planLevel=global, expectedRevision=null/);
   assert(!f.api.formatBrief({...f.states[0],mode:'plan'},lang).includes('create_goal'));
   assert(!f.api.formatBrief({goal:'plain'},lang).includes('[EasyTask:global]'));
  }
@@ -2053,4 +2054,20 @@ test('current stage displays the accepted count of linked children and the curre
  ];
  const panel=f.api.Progress({value:{available:true,total:4,accepted:2,stages},t,running:true,activeStageIds:['p']});
  assert.match(JSON.stringify(f.find(panel,n=>n.props?.['data-task-substeps'])),/Подэтапы 1\/3 · Сейчас: проверяется вентиляция/);
+});
+
+test('Review prepares the missing global plan instruction in the current draft',()=>{
+ const snapshot=budgetSnapshot();
+ snapshot.preferences.language='ru';
+ snapshot.goal={global:true};
+ snapshot.taskStarted=true;
+ snapshot.progress={available:true,title:'Текущая работа',total:1,accepted:0,stages:[{id:'one',title:'Этап',status:'partial'}]};
+ let text='';
+ const f=fixture({snapshot});
+ const inputActions={captureInsertion:()=>({draftRev:1}),insertText:value=>{text=value;return true;},persistDraft:()=>{},
+  submit:()=>assert.fail('Review should only prepare a draft')};
+ f.find(f.render({inputActions}),n=>n.props?.['data-task-action']==='sync').props.onClick();
+ assert.match(text,/get_task_progress.globalPlan/);
+ assert.match(text,/planLevel=global, expectedRevision=null/);
+ assert.match(text,/mark_task_stage/);
 });

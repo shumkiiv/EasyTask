@@ -19,6 +19,7 @@ const defaultPreferences = {showProgress: true, showBudget: true, showTiming: tr
 const budgetFields = ['available', 'revision', 'remainingSeconds', 'budgetSeconds', 'cyclesUsed', 'maxCycles', 'paused', 'phase', 'epoch', 'roundRemainingSeconds', 'canReset', 'canGrant', 'canAdjust', 'canDefer', 'canCancelDeferred', 'canResumeAfter', 'disabledReason', 'serverTime', 'actions', 'deferred'];
 const toolOutput = {schema: {type: 'object', additionalProperties: false, properties: {text: {type: 'string'}}}, render: (_args, value) => [{type: 'text', text: value?.text ?? ''}]};
 const text = value => ({text: JSON.stringify(value)});
+const firstGlobalReportHint = 'В начале работы по глобальной цели открой согласованный исходный общий план и прочитай get_task_progress. Если отдельной глобальной сводки нет, до новой реализации сохрани её через report_task_progress с planLevel=global, expectedRevision=null, исходным scopeSource и всеми пунктами исходного плана. Статусы сверяй с имеющимися результатами и доказательствами, неизвестные оставляй неизвестными. Сохрани текущую рабочую сводку. Если исходный план недоступен или запись не удалась, кратко укажи причину и продолжай разрешённую работу. Не останавливай уже работающих субагентов и не запускай проверки только ради сводки.';
 function progressToolText(value,stages=value.stages) {
   const missing=stages?.filter(s=>['accepted','verification'].includes(s.reportedStatus??s.status)&&!s.evidence?.length).map(s=>s.id);
   if(missing?.length)value={...value,missingEvidence:missing,hint:'Для перечисленных этапов нет ссылок на результаты. Сверь уже имеющиеся файлы и верни подтверждающие ссылки в evidence при следующем полном отчёте. Сохрани основания остальных этапов. Не придумывай подтверждения, не запускай повторные проверки только ради панели и не блокируй независимую работу.'};
@@ -489,7 +490,9 @@ export function createTaskPanel(ctx, config = {}) {
     const registration = tool => ctx.effect ? ctx.effect(() => ctx.tools.register(tool), `task panel ${tool.name}`) : ctx.tools.register(tool);
     registration({name: 'get_task_progress', description: 'Read stage progress and the exact revision to use for the next update in the current root task.', parameters: {type: 'object', additionalProperties: false, properties: {}}, output: toolOutput, async execute(args, exec) { const {taskId, cwd} = execScope(ctx, exec); const [current, global] = await Promise.all([progress.read({taskId,cwd}),readGlobalProgress(taskId,cwd)]);
       const output=await withScope(taskId,current);
-      const globalPlan=global.available?{...global,revision:reportRevision(global.revision)}:{available:false,expectedRevision:null};
+      const globalPlan=global.available?{...global,revision:reportRevision(global.revision)}:global.reason==='not-recorded'
+        ?{available:false,expectedRevision:null,...(exec.agent.id===taskId&&goalState(exec.agent)?.global?{hint:firstGlobalReportHint}:{})}
+        :{available:false,reason:global.reason};
       return progressToolText({...output,globalPlan}); }});
     registration({name:'mark_task_stage',description:'Mark work underway in your own turn, including a delegated subagent turn. Read get_task_progress for stages of the root task. Use only confirmed IDs for your assigned work and [] to clear. The root agent can include estimates based on concrete results. This tool cannot change the saved plan or accept a stage.',
       parameters:{type:'object',additionalProperties:false,properties:{stageIds:{type:'array',maxItems:64,items:{type:'string'}},stageEstimates:{type:'array',maxItems:64,items:{type:'object',additionalProperties:false,properties:{stageId:{type:'string'},percent:{type:'integer',minimum:0,maximum:99}},required:['stageId','percent']}}},required:['stageIds']},output:toolOutput,
@@ -505,7 +508,12 @@ export function createTaskPanel(ctx, config = {}) {
      if(!await stageDisplay(id,cwd))return false;
      return (await progress.read({taskId:id,cwd})).available===true;
    };
-   return {snapshot, explain, reports, hasSavedPlan, preferences: () => settings.get(adapterIds), saveSettings, saveStageDisplay, budget, markStage, registerTools, progress, workingStageIds, observeAssignment};
+  async function needsInitialGlobalReport(id){
+    const {cwd}=sessionOf(ctx,id);
+    if(await stageDisplay(id,cwd)===false)return false;
+    return (await readGlobalProgress(id,cwd)).reason==='not-recorded';
+  }
+   return {snapshot, explain, reports, hasSavedPlan, needsInitialGlobalReport, preferences: () => settings.get(adapterIds), saveSettings, saveStageDisplay, budget, markStage, registerTools, progress, workingStageIds, observeAssignment};
 }
 
 export function registerTaskPanelRoutes(ctx, panel) {
@@ -562,18 +570,43 @@ export function registerGlobalPlanGuard(ctx, panel) {
   });
 }
 
+function isGlobalWorkRequest(message){
+  if(message.source?.kind!=='user')return false;
+  const body=(message.content??[]).filter(block=>block.type==='text').map(block=>block.text).join('\n').trim();
+  return /^(?:продолжай|продолжи|возобнови работу|continue|resume)[.!]?$/iu.test(body)
+    || body.includes('[EasyTask:global]')&&body.includes('planLevel');
+}
+
 export function registerHandoffReview(ctx,panel){
-  ctx.on('agent/pre-step',async ({agent,signal},next)=>{
+  const reminded=new WeakMap();
+  ctx.on('agent/pre-step',async ({agent,signal,step},next)=>{
     const decision=await next();
     const messages=decision?.messages;
     if(decision?.kind!=='enter'||signal?.aborted||!agent?.session?.header||agent.session.header.parentSession||
        agent.session.header.origin==='subagent'||!Array.isArray(messages))return decision;
-    if(!messages.some(m=>m.source?.kind==='subagent-settled')||
-       messages.some(m=>m.source?.kind==='user'||m.source?.kind==='easytask-review'))return decision;
+    const handoff=messages.some(m=>m.source?.kind==='subagent-settled');
+    if(!handoff&&step!==1)return decision;
+    const userMessages=messages.filter(m=>m.source?.kind==='user');
+    const workTurn=userMessages.length?userMessages.some(isGlobalWorkRequest)
+      :handoff||messages.some(m=>m.source?.kind==='goal');
     try{
-      const goal=(ctx.get?.('goals',false)??ctx.goals)?.get?.(agent);
+      const readGoal=()=>(ctx.get?.('goals',false)??ctx.goals)?.get?.(agent);
+      const goal=readGoal();
       if(goal&&(goal.phase!=='active'||goal.activation==='disarmed'))return decision;
-      if(!await panel.hasSavedPlan(agent.id)||signal?.aborted)return decision;
+      const global=goal?.objective?.trim().startsWith('[EasyTask:global]');
+      const goalKey=goal?.id??goal?.objective;
+      if(global&&workTurn&&!messages.some(m=>m.source?.kind==='easytask-global-start')&&
+         reminded.get(agent.session)!==goalKey&&await panel.needsInitialGlobalReport?.(agent.id)&&!signal?.aborted){
+        const current=readGoal();
+        if(current?.phase!=='active'||current.activation==='disarmed'||current.objective!==goal.objective||
+           (current.id??current.objective)!==goalKey||reminded.get(agent.session)===goalKey)return decision;
+        reminded.set(agent.session,goalKey);
+        return {...decision,messages:[...messages,{id:randomUUID(),role:'user',
+          source:{kind:'easytask-global-start',form:'notice',summary:'EasyTask · первый отчёт по глобальному плану'},
+          content:[{type:'text',text:firstGlobalReportHint}]}]};
+      }
+      if(!handoff||userMessages.length||messages.some(m=>m.source?.kind==='easytask-review')||
+         !await panel.hasSavedPlan(agent.id)||signal?.aborted)return decision;
     }catch{return decision;}
     return {...decision,messages:[...messages,{id:randomUUID(),role:'user',
       source:{kind:'easytask-review',form:'notice',summary:'EasyTask · сверка этапов'},
@@ -595,7 +628,7 @@ export async function apply(ctx, config = {}) {
   ctx.effect?.(() => ctx.systemPrompt.section({
     name: 'task-panel-progress',
     order: 10360,
-    text: 'Учитывай testScope из get_task_progress и передавай его всем субагентам. Когда действует это ограничение, в плане отмечай вспомогательные скрипты, имитаторы и подготовку среды префиксом [Стенд] в note, укажи какую проверку они открывают и когда закончить подготовку. Саму проверку функции отнеси к [Функция]. При возврате от субагента сверь назначение с планом и отметь фактический этап, если продолжаешь работу. Для согласованного глобального плана сохрани отдельную сводку через report_task_progress с planLevel=global, исходным общим планом и его ID. Используй отдельную ревизию из get_task_progress.globalPlan. Текущие подзадачи сохраняй в обычной сводке. При необходимости конкретного внешнего действия добавь в итоговый ответ отдельную строку «Следующее внешнее действие: кто и что должен сделать». Указывай только подтверждённую зависимость. Для длинного этапа в note короткими отдельными строками укажи «Подэтапы: 2/3» (только подтверждённое число из известного итога), «Готово: результат», «Сейчас: действие», «Далее: шаг». Если подпункты уже записаны как этапы, связывай их подтверждённым parentStageId. Для ограниченной приёмки обязательно добавь строку «Ограничение: что не проверено». После слияния сверь сводку. Не отмечай весь этап принятым по одному подпункту. Для report_task_progress дай этапам понятные названия без кодов и имён функций. Если название техническое, после метки в note добавь строку «Сейчас: …» — простыми словами опиши действие и его цель, до 120 символов. Обновляй эту строку при смене работы. Если ты субагент, прочитай get_task_progress и вызови mark_task_stage для подтверждённого этапа своего поручения. Смена этапа в подзадаче обновляет только эту отметку. Общую сводку и приёмку ведёт ведущий. Если ты ведущий и знаешь ID из get_task_progress, начинай каждое поручение субагенту, в том числе повторное, с [stage:ID] или [stages:ID1,ID2] для автоматической привязки. Не подставляй порядковые номера вместо ID. При записи подзадачи укажи parentStageId — точный ID её основного этапа из этой же сводки, если связь подтверждена. Не угадывай его. В смешанном плане помечай общие этапы в начале note меткой [Глобальный], подзадачи — [Задача]. Существующие метки [Функция] и [Стенд] сохраняй. В каждом рабочем запросе по согласованному плану сначала прочитай get_task_progress и сверь следующий шаг с планом. Если текущей подзадачи нет в сводке, добавь её вместе с остальными этапами через report_task_progress и привяжи к подтверждённому основному этапу. До начала работы вызови mark_task_stage с подтверждёнными ID текущих этапов, в том числе когда продолжаешь работу сам после субагента. Когда меняешь план или переходишь к другому пункту, сначала отметь новый пункт, даже если его статус «Ждёт приёмки» и ты сейчас проводишь ревью. Поле stageEstimates необязательно: передай [{stageId, percent}] (целое 0–99) только если можешь объяснить оценку по выполненным проверяемым подпунктам. Иначе оставь только ID. В ходе работы и перед ответом при изменении статусов или оснований вызови report_task_progress с точной ревизией и полным списком этапов; сохрани остальные статусы и укажи evidence для каждого этапа ([] при отсутствии). После записи отметь этап заново, если работа продолжается. В report_task_progress передавай estimatePercent (0–99) для этапа, только если можешь объяснить оценку по проверяемым подпунктам. Приёмку подтверждай по её критериям. Для обычного вопроса без работы по плану пропусти эти действия. Не меняй план без согласования, не меняй бюджет и не запускай проверки только ради панели.',
+    text: 'Учитывай testScope из get_task_progress и передавай его всем субагентам. Когда действует это ограничение, в плане отмечай вспомогательные скрипты, имитаторы и подготовку среды префиксом [Стенд] в note, укажи какую проверку они открывают и когда закончить подготовку. Саму проверку функции отнеси к [Функция]. При возврате от субагента сверь назначение с планом и отметь фактический этап, если продолжаешь работу. Для глобальной цели проверь отдельную сводку в начале первого рабочего хода. Используй текущую ревизию из get_task_progress.globalPlan для дальнейших обновлений. Текущие подзадачи сохраняй в обычной сводке. ' + firstGlobalReportHint + ' При необходимости конкретного внешнего действия добавь в итоговый ответ отдельную строку «Следующее внешнее действие: кто и что должен сделать». Указывай только подтверждённую зависимость. Для длинного этапа в note короткими отдельными строками укажи «Подэтапы: 2/3» (только подтверждённое число из известного итога), «Готово: результат», «Сейчас: действие», «Далее: шаг». Если подпункты уже записаны как этапы, связывай их подтверждённым parentStageId. Для ограниченной приёмки обязательно добавь строку «Ограничение: что не проверено». После слияния сверь сводку. Не отмечай весь этап принятым по одному подпункту. Для report_task_progress дай этапам понятные названия без кодов и имён функций. Если название техническое, после метки в note добавь строку «Сейчас: …» — простыми словами опиши действие и его цель, до 120 символов. Обновляй эту строку при смене работы. Если ты субагент, прочитай get_task_progress и вызови mark_task_stage для подтверждённого этапа своего поручения. Смена этапа в подзадаче обновляет только эту отметку. Общую сводку и приёмку ведёт ведущий. Если ты ведущий и знаешь ID из get_task_progress, начинай каждое поручение субагенту, в том числе повторное, с [stage:ID] или [stages:ID1,ID2] для автоматической привязки. Не подставляй порядковые номера вместо ID. При записи подзадачи укажи parentStageId — точный ID её основного этапа из этой же сводки, если связь подтверждена. Не угадывай его. В смешанном плане помечай общие этапы в начале note меткой [Глобальный], подзадачи — [Задача]. Существующие метки [Функция] и [Стенд] сохраняй. В каждом рабочем запросе по согласованному плану сначала прочитай get_task_progress и сверь следующий шаг с планом. Если текущей подзадачи нет в сводке, добавь её вместе с остальными этапами через report_task_progress и привяжи к подтверждённому основному этапу. До начала работы вызови mark_task_stage с подтверждёнными ID текущих этапов, в том числе когда продолжаешь работу сам после субагента. Когда меняешь план или переходишь к другому пункту, сначала отметь новый пункт, даже если его статус «Ждёт приёмки» и ты сейчас проводишь ревью. Поле stageEstimates необязательно: передай [{stageId, percent}] (целое 0–99) только если можешь объяснить оценку по выполненным проверяемым подпунктам. Иначе оставь только ID. В ходе работы и перед ответом при изменении статусов или оснований вызови report_task_progress с точной ревизией и полным списком этапов; сохрани остальные статусы и укажи evidence для каждого этапа ([] при отсутствии). После записи отметь этап заново, если работа продолжается. В report_task_progress передавай estimatePercent (0–99) для этапа, только если можешь объяснить оценку по проверяемым подпунктам. Приёмку подтверждай по её критериям. Для обычного вопроса без работы по плану пропусти эти действия. Не меняй план без согласования, не меняй бюджет и не запускай проверки только ради панели.',
   }), 'task panel guidance');
   await panel.registerTools();
   registerTaskPanelRoutes(ctx, panel);

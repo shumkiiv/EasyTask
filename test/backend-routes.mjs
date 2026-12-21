@@ -638,11 +638,13 @@ test('saved snapshot reads two isolated plan revisions and a finished external a
  const write=registered.find(tool=>tool.name==='report_task_progress');
  const read=registered.find(tool=>tool.name==='get_task_progress');
  const common={expectedRevision:null,stages:[{id:'s',status:'accepted',title:'Finished',evidence:['proof.md']}]};
+ assert.equal(await panel.needsInitialGlobalReport(id),true);
  const global=JSON.parse((await write.execute({...common,title:'Global',scopeSource:'plan.md',planLevel:'global'},{agent})).text);
  const task=JSON.parse((await write.execute({...common,title:'Local',scopeSource:'work.md'},{agent})).text);
  const report=JSON.parse((await read.execute({},{agent})).text);
  assert.equal(report.revision,task.revision);
  assert.equal(report.globalPlan.revision,global.revision);
+ assert.equal(await panel.needsInitialGlobalReport(id),false);
  await assert.rejects(()=>write.execute({...common,expectedRevision:task.revision,title:'Global',scopeSource:'plan.md',planLevel:'global'},{agent}),/stale-revision/);
  live=false;
  const snapshot=await panel.snapshot(id);
@@ -652,4 +654,60 @@ test('saved snapshot reads two isolated plan revisions and a finished external a
  assert.equal(snapshot.nextExternalAction.reportId,2);
  assert.equal(snapshot.nextExternalAction.text,'Оператор возвращает выгрузку.');
  assert.equal(mode,'none'); assert.equal(disposed,1);
+});
+
+test('reminds the leading agent once before work when the global plan report is missing',async()=>{
+ const {registerHandoffReview}=await import('../index.js');
+ const agent={id:'core',session:{header:{origin:'user'}}};
+ let goal={id:'g1',phase:'active',objective:'[EasyTask:global] Work through the plan'};
+ let missing=true,calls=0,handler;
+ const ctx={goals:{get:()=>goal},on:(name,fn)=>{assert.equal(name,'agent/pre-step');handler=fn;}};
+ const panel={needsInitialGlobalReport:async id=>{assert.equal(id,agent.id);calls++;return missing;},hasSavedPlan:async()=>false};
+ registerHandoffReview(ctx,panel);
+ const make=(kind,text='')=>({source:{kind},content:[{type:'text',text}]});
+ const inherited={kind:'enter',messages:[make('goal')]};
+ const run=(decision=inherited,opts={})=>handler({agent,step:1,...opts},async()=>decision);
+ const question={kind:'enter',messages:[make('user','Что сделано?'),make('subagent-settled')]};
+ assert.equal(await run(question),question);
+ assert.equal(await run(inherited,{step:2}),inherited);
+ assert.equal(await run(inherited,{agent:{id:'child',session:{header:{origin:'subagent'}}}}),inherited);
+ assert.equal(await run(inherited,{signal:AbortSignal.abort()}),inherited);
+ assert.equal(calls,0);
+ const notice=await run();
+ assert.equal(inherited.messages.length,1);
+ assert.equal(notice.messages.at(-1).source.kind,'easytask-global-start');
+ assert.match(notice.messages.at(-1).content[0].text,/planLevel=global, expectedRevision=null/);
+ assert.equal(await run(notice),notice);
+ assert.equal(await run(),inherited);
+ assert.equal(calls,1);
+
+ goal={...goal,id:'g2',activation:'disarmed'};
+ assert.equal(await run(),inherited);
+ goal={...goal,activation:'armed',phase:'paused'};
+ assert.equal(await run(),inherited);
+ assert.equal(calls,1);
+
+ goal={...goal,phase:'active'};
+ const settlement={kind:'enter',messages:[make('subagent-settled')]};
+ const afterAgent=await run(settlement,{step:3});
+ assert.equal(afterAgent.messages.at(-1).source.kind,'easytask-global-start');
+ goal={...goal,id:'g3'};
+ missing=false;
+ assert.equal(await run(),inherited);
+ missing=true;
+ const userWork={kind:'enter',messages:[make('user','Продолжай!')]};
+ assert.equal((await run(userWork)).messages.at(-1).source.kind,'easytask-global-start');
+});
+
+test('a late read does not inject a reminder into a paused or replaced goal',async()=>{
+ const {registerHandoffReview}=await import('../index.js');
+ let handler,resolve,goal={id:'g1',phase:'active',objective:'[EasyTask:global] Work through the plan'};
+ registerHandoffReview({goals:{get:()=>goal},on:(_,fn)=>{handler=fn;}},
+  {needsInitialGlobalReport:()=>new Promise(done=>{resolve=done;})});
+ const decision={kind:'enter',messages:[{source:{kind:'goal'}}]};
+ const response=handler({agent:{id:'core',session:{header:{origin:'user'}}},step:1},async()=>decision);
+ await Promise.resolve();
+ goal={...goal,phase:'paused'};
+ resolve(true);
+ assert.equal(await response,decision);
 });
