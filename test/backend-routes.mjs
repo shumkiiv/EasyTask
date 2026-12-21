@@ -612,3 +612,44 @@ test('explain uses only the saved assistant text and original model, with no too
  raw='Готово. Осталось проверить результат.';assert.equal((await run(4)).value.plain,true);
  assert.equal(calls,4);
 });
+
+test('saved snapshot reads two isolated plan revisions and a finished external action without a live agent',async()=>{
+ const cwd=await mkdtemp(join(tmpdir(),'panel-saved-cwd-'));
+ await writeFile(join(cwd,'plan.md'),'original plan');
+ await writeFile(join(cwd,'work.md'),'current plan');
+ await writeFile(join(cwd,'proof.md'),'done');
+ const id='old-root';
+ const session={header:{id,cwd,origin:'user'},seq:3};
+ const events=[
+  {seq:0,type:'turn/start',time:100},
+  {seq:1,type:'assistant/message',data:{message:{role:'assistant',content:[{type:'text',text:'Следующее внешнее действие: Оператор возвращает выгрузку.'}]}}},
+  {seq:2,type:'turn/end',time:200,data:{reason:{kind:'completed'}}},
+ ];
+ let live=true,disposed=0,mode;
+ const query={observeSession:async(s,options)=>{
+  assert.equal(s,id);mode=options.projectionMode;
+  return {header:session.header,events,[Symbol.dispose](){disposed++;}};
+ }};
+ const agent={id,session};
+ const registered=[];
+ const ctx={agents:{get:()=>live?agent:undefined},tools:{register:tool=>registered.push(tool)},effect:fn=>fn(),get:key=>key==='sessionQuery'?query:undefined};
+ const panel=createTaskPanel(ctx,{stateDir:await mkdtemp(join(tmpdir(),'panel-saved-state-'))});
+ await panel.registerTools();
+ const write=registered.find(tool=>tool.name==='report_task_progress');
+ const read=registered.find(tool=>tool.name==='get_task_progress');
+ const common={expectedRevision:null,stages:[{id:'s',status:'accepted',title:'Finished',evidence:['proof.md']}]};
+ const global=JSON.parse((await write.execute({...common,title:'Global',scopeSource:'plan.md',planLevel:'global'},{agent})).text);
+ const task=JSON.parse((await write.execute({...common,title:'Local',scopeSource:'work.md'},{agent})).text);
+ const report=JSON.parse((await read.execute({},{agent})).text);
+ assert.equal(report.revision,task.revision);
+ assert.equal(report.globalPlan.revision,global.revision);
+ await assert.rejects(()=>write.execute({...common,expectedRevision:task.revision,title:'Global',scopeSource:'plan.md',planLevel:'global'},{agent}),/stale-revision/);
+ live=false;
+ const snapshot=await panel.snapshot(id);
+ assert.equal(snapshot.savedOnly,true); assert.equal(snapshot.runningSubagents,0);
+ assert.equal(snapshot.progress.accepted,1); assert.equal(snapshot.globalPlan.accepted,1);
+ assert.equal(snapshot.progress.scopeSource,'work.md'); assert.equal(snapshot.globalPlan.scopeSource,'plan.md');
+ assert.equal(snapshot.nextExternalAction.reportId,2);
+ assert.equal(snapshot.nextExternalAction.text,'Оператор возвращает выгрузку.');
+ assert.equal(mode,'none'); assert.equal(disposed,1);
+});

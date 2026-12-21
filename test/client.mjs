@@ -373,7 +373,7 @@ test('idle hides both bars, background work resumes them, timeout keeps the last
    {id:'live',title:'New',status:'partial',parentStageId:'p'}]};
   const props={value,t,runningSubagents:1,backgroundStages:{live:1},stageFilter:'in_progress',stageLevel:'global'};
   const view=JSON.stringify(f.api.Progress(props));
-  assert.match(view,/subtasks accepted 1\/2/);
+  assert.match(view,/Substeps 1\/2/);
   assert.match(view,/Report age: 73/);
   assert(!view.includes('Earlier'));
   const child=JSON.stringify(f.api.Progress({...props,stageLevel:'local'}));
@@ -735,7 +735,7 @@ test('plan growth and new acceptances are measured separately by stage ID',()=>{
  const delta=watch(report('p',[two,{...one,status:'accepted'}]));
  assert.equal(delta.added,1);
  assert.equal(delta.accepted,2);
- assert.equal(watch(report('other',[two])),null);
+ assert.equal(watch(report('other',[two])).previousScope,'p');
 });
 test('mixed plan separates levels, preserves prior acceptance and counts one agent across multiple stages',()=>{
  const f=fixture(),t=f.api.labels.ru;
@@ -1901,7 +1901,7 @@ test('review summary separates missing links, changed files and remaining work',
  assert.match(summary(),/Нет ссылки на результат · № 1–20/);
  assert.match(summary(),/Нужна сверка 20/);assert.match(summary(),/В работе 1/);
  stages[1].evidence=['proof.md'];stages[1].reviewSources=[{path:'proof.md'}];
- assert.match(summary(),/Файл изменился или недоступен · № 2/);
+ assert.match(summary(),/Файл подтверждения изменился или недоступен · № 2/);
  assert.match(summary(),/Нет ссылки на результат · № 1, 3–20/);
  const dialog=f.api.ProgressDialog({...props,kind:'details'});
  assert(f.find(dialog,n=>n.props?.['data-review-reason']));
@@ -2013,4 +2013,44 @@ test('total time switches units at hour, day and week boundaries in both views',
  }
  snapshot.preferences.language='en';
  assert.equal(f.find(f.render(),n=>n.props?.['data-task-total-time']).children.at(-1),'2 wk 3 d 5 h');
+});
+
+test('distinguishes global and working plan counts and opens the saved external report',()=>{
+ const snapshot=budgetSnapshot();
+ snapshot.preferences.language='ru';
+ snapshot.goal={global:true};
+ snapshot.nextExternalAction={reportId:23,text:'EyeTech возвращает выгрузку в очередь'};
+ snapshot.savedOnly=true;
+ snapshot.progress={available:true,title:'Текущие задачи',scopeSource:'work.md',total:1,accepted:0,stages:[{id:'one',title:'Очередь',status:'partial'}]};
+ snapshot.globalPlan={available:true,title:'План проекта',scopeSource:'plan.md',total:2,accepted:1,stages:[{id:'0',title:'Каркас',status:'accepted'},{id:'1',title:'Устройства',status:'planned'}]};
+ const f=fixture({snapshot});
+ const by=(key)=>f.find(f.render(),n=>n.props?.[key]);
+ assert.match(JSON.stringify(by('data-task-global-plan')),/План проекта · Принято 1 \/ 2/);
+ assert.match(JSON.stringify(by('data-task-working-plan')),/Текущие задачи · Принято 0 \/ 1/);
+ assert.match(JSON.stringify(by('data-task-plan-scope')),/Сохранённая сводка/);
+ f.find(by('data-task-external-action'),n=>n.type==='button').props.onClick();
+ assert.equal(f.find(f.render(),n=>n.type===f.api.Reports).props.reportId,23);
+ assert.equal(by('data-task-external-action').children[0].children.at(-1),snapshot.nextExternalAction.text);
+});
+
+test('one changed plan file explains the review of the entire stage list',()=>{
+ const f=fixture(),t=f.api.labels.ru;
+ const file='work.md';
+ const stages=[1,2].map(n=>({id:'s'+n,title:'Step '+n,status:'unknown',reportedStatus:'accepted',needsReview:true,evidence:['proof.md'],reviewSources:[{path:file,kind:'plan'}]}));
+ const panel=f.api.Progress({value:{available:true,total:2,accepted:0,scopeSource:file,scopeNeedsReview:true,stages},t});
+ const context=JSON.stringify(f.find(panel,n=>n.props?.['data-task-context']));
+ assert.match(context,/Нужна сверка всей сводки/);
+ assert.doesNotMatch(context,/Файл подтверждения/);
+});
+
+test('current stage displays the accepted count of linked children and the current step',()=>{
+ const f=fixture(),t=f.api.labels.ru;
+ const stages=[
+  {id:'p',title:'Доступность функций',status:'in_progress',note:'[Функция] Сделан редактор. Сейчас: проверяется вентиляция. Далее: приёмка.'},
+  {id:'a',title:'Редактор',status:'accepted',parentStageId:'p'},
+  {id:'b',title:'Вентиляция',status:'planned',parentStageId:'p'},
+  {id:'c',title:'Третья проверка',status:'accepted',needsReview:true,parentStageId:'p'}
+ ];
+ const panel=f.api.Progress({value:{available:true,total:4,accepted:2,stages},t,running:true,activeStageIds:['p']});
+ assert.match(JSON.stringify(f.find(panel,n=>n.props?.['data-task-substeps'])),/Подэтапы 1\/3 · Сейчас: проверяется вентиляция/);
 });

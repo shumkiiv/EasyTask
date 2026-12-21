@@ -82,3 +82,16 @@ test('long sessions use one disposable observation per report request',async()=>
  assert.equal((await readWorkReports(q,{sessionId:'s'})).items[0].text,'Good');
  assert.equal(count,2);assert.equal(released,2);
 });
+
+test('external action comes only from the latest completed answer outside examples',async()=>{
+ const {latestExternalAction}=await import('../lib/reports.js');
+ const events=text=>[
+  {seq:0,type:'turn/start'},{seq:1,type:'assistant/message',data:{message:{role:'assistant',content:[{type:'text',text}]}}},
+  {seq:2,type:'turn/end',data:{reason:{kind:'completed'}}},
+ ];
+ assert.equal(latestExternalAction(events('The owner may choose a new option.')),null);
+ assert.equal(latestExternalAction(events('~~~md\nВнешнее действие: пример\n~~~')),null);
+ assert.equal(latestExternalAction(events('> Внешнее действие: цитата')),null);
+ assert.deepEqual(latestExternalAction(events('Внешнее действие: EyeTech повторяет выгрузку.')),{reportId:2,text:'EyeTech повторяет выгрузку.'});
+ assert.equal(latestExternalAction([...events('Внешнее действие: старое действие'),{seq:3,type:'turn/start'}]),null);
+});

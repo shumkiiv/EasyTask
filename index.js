@@ -6,7 +6,7 @@ import {assignmentFocus} from './lib/assignment-focus.js';
 import {timingReader} from './lib/request-timing.js';
 import {createActivityStore, validStagePercent} from './lib/activity.js';
 import {registerContinuationCheck, pauseOnOwnerStop} from './lib/continuation.js';
-import {reportForExplanation,readWorkReports} from './lib/reports.js';
+import {latestExternalAction,reportForExplanation,readWorkReports} from './lib/reports.js';
 
 export const name = 'task-panel';
 export const inject = ['agents', 'connection', 'webServer', 'sessionQuery', 'systemPrompt', 'tools'];
@@ -137,6 +137,8 @@ export function createTaskPanel(ctx, config = {}) {
   if ((config.budgetAdapterId && (!validId(config.budgetAdapterId) || !adapterIds.has(config.budgetAdapterId))) || (config.language !== undefined && !['auto', 'ru', 'en'].includes(config.language)) || (config.appearance !== undefined && !['balanced', 'compact', 'detailed'].includes(config.appearance)) || ['showProgress', 'showBudget', 'showTiming'].some(key => config[key] !== undefined && typeof config[key] !== 'boolean')) throw error('invalid-settings');
   const hostAdapterId = config.budgetAdapterId ?? (adapters.length === 1 ? adapters[0].id : '');
   const progress = createProgressStore(config), settings = createSettingsStore(config, {showProgress: config.showProgress ?? true, showBudget: config.showBudget ?? true, showTiming: config.showTiming ?? true, budgetAdapterId: hostAdapterId, language: config.language ?? 'auto', appearance: config.appearance ?? 'balanced'}), readTiming = timingReader(ctx);
+  const globalProgress=createProgressStore({...config,stateDir:join(stateDirectory(config),'global-plan')});
+  const readGlobalProgress=(taskId,cwd)=>globalProgress.read({taskId,cwd});
   const activity = createActivityStore(stateDirectory(config));
   const readAssignment=assignmentFocus(ctx,readTiming);
   const stageDirectory = join(stateDirectory(config), 'stage-display');
@@ -335,12 +337,56 @@ export function createTaskPanel(ctx, config = {}) {
     const seconds=live.map(agent=>timers.get(agent)).filter(Number.isFinite);
     return {agentSeconds:seconds.length?Math.max(...seconds):null,agentBadges,runningSubagents:runningMarks.length, unmarkedSubagents:runningMarks.filter(ids => !ids.length).length, backgroundAssignments:runningMarks.filter(ids=>ids.length), branchStages:[...branches], backgroundStages};
   }
+  const externalActions=new WeakMap();
+  async function readExternalAction(sessionId,session){
+    const query=ctx.get?.('sessionQuery');
+    if(!query?.observeSession)return null;
+    const seq=session.seq;
+    const cached=externalActions.get(session);
+    if(cached?.seq===seq)return cached.value;
+    try{
+      const observation=await query.observeSession(sessionId,{projectionMode:'none',signal:AbortSignal.timeout(6000)});
+      try{
+        const value=latestExternalAction(observation.events);
+        if(session.seq!==seq)return null;
+        externalActions.set(session,{seq,value});
+        return value;
+      }finally{observation[Symbol.dispose]();}
+    }catch{return null;}
+  }
+  async function savedSnapshot(sessionId){
+    const query=ctx.get?.('sessionQuery');
+    if(!query?.observeSession)throw error('unknown-session');
+    let observation;
+    try{
+      observation=await query.observeSession(sessionId,{projectionMode:'none',signal:AbortSignal.timeout(12000)});
+    }catch(cause){
+      if(cause?.code==='SESSION_QUERY_SESSION_NOT_FOUND'||cause?.code==='SESSION_QUERY_NOT_FOUND')throw error('unknown-session');
+      throw cause;
+    }
+    try{
+      const {id,cwd,origin}=observation.header??{};
+      if(id!==sessionId||!isAbsolute(cwd??'')||origin==='subagent')throw error('unknown-session');
+      const [report,globalPlan,saved,stagesVisible]=await Promise.all([
+        progress.read({taskId:sessionId,cwd}),readGlobalProgress(sessionId,cwd),
+        settings.get(adapterIds),stageDisplay(sessionId,cwd)
+      ]);
+      return {sessionId,savedOnly:true,taskStarted:report.available||globalPlan.available,stagesVisible,
+        progress:report,globalPlan:globalPlan.available?globalPlan:null,
+        nextExternalAction:latestExternalAction(observation.events),
+        requestTiming:{running:false,state:'unknown',elapsedSeconds:null},runningSubagents:0,activeStages:[],
+        budget:null,preferences:saved.preferences,settingsRevision:saved.revision,adapters:[]};
+    }finally{observation[Symbol.dispose]();}
+  }
   async function snapshot(sessionId) {
-    const rootId = rootOf(ctx, sessionId), root = sessionOf(ctx, rootId);
+    if(!validId(sessionId))throw error('invalid-request');
+    let rootId,root;
+    try{rootId=rootOf(ctx,sessionId);root=sessionOf(ctx,rootId);}
+    catch(cause){if(cause.code==='unknown-session')return savedSnapshot(sessionId);throw cause;}
     const boundary = ctx.agents?.turnBoundaryOf?.(root.session);
     const taskStarted = boundary ? Number.isSafeInteger(boundary.openTurnStartSeq) || boundary.lastTurn > 0 : undefined;
-    const [ownProgress, requestTiming, saved, stagesVisible] = await Promise.all([
-      progress.read({taskId: rootId, cwd: root.cwd}), readTiming(sessionId), settings.get(adapterIds), stageDisplay(rootId, root.cwd),
+    const [ownProgress, requestTiming, saved, stagesVisible, globalPlan] = await Promise.all([
+      progress.read({taskId: rootId, cwd: root.cwd}), readTiming(sessionId), settings.get(adapterIds), stageDisplay(rootId, root.cwd), readGlobalProgress(rootId,root.cwd),
     ]);
     const adapter = serviceFor(adapterFor(hostAdapterId));
     let budget = null, fallbackTaskProgress = null;
@@ -358,7 +404,10 @@ export function createTaskPanel(ctx, config = {}) {
       await readAssignment(root.agent,turn,ownProgress,goalState(root.agent)):null;
     const assignmentHint=hint&&turnFor(root.session)===turn?hint:null;
     const taskSeconds=readTiming.taskSeconds(root.session,rootTiming.running||background.runningSubagents>0,background.runningSubagents>0);
-    return {sessionId, taskSeconds, taskStarted, stagesVisible, assignmentHint, progress: ownProgress.available ? ownProgress : fallback ?? ownProgress, activeStages: active.stageIds, activeStageEstimates: active.stageEstimates, ...background, goal:sessionId===rootId?goalState(root.agent):undefined, activeTurn: boundary?.openTurnStartSeq ?? null, budget, requestTiming, preferences: saved.preferences, settingsRevision: saved.revision, adapters: adapters.map(({id, label}) => ({id, label})), ...(fallback ? {fallbackTaskProgress: fallback} : {})};
+    const nextExternalAction=sessionId===rootId&&!rootTiming.running&&!background.runningSubagents
+      ?await readExternalAction(sessionId,root.session):null;
+    return {sessionId, taskSeconds, taskStarted, stagesVisible, assignmentHint, nextExternalAction,
+      globalPlan:globalPlan.available?globalPlan:null, progress: ownProgress.available ? ownProgress : fallback ?? ownProgress, activeStages: active.stageIds, activeStageEstimates: active.stageEstimates, ...background, goal:sessionId===rootId?goalState(root.agent):undefined, activeTurn: boundary?.openTurnStartSeq ?? null, budget, requestTiming, preferences: saved.preferences, settingsRevision: saved.revision, adapters: adapters.map(({id, label}) => ({id, label})), ...(fallback ? {fallbackTaskProgress: fallback} : {})};
   }
   async function reports({sessionId, before, from, to, query: rawQuery}) {
     if (!validId(sessionId) || (before !== undefined && (!Number.isSafeInteger(before) || before <= 0))
@@ -438,11 +487,18 @@ export function createTaskPanel(ctx, config = {}) {
    }
    async function registerTools() {
     const registration = tool => ctx.effect ? ctx.effect(() => ctx.tools.register(tool), `task panel ${tool.name}`) : ctx.tools.register(tool);
-    registration({name: 'get_task_progress', description: 'Read stage progress and the exact revision to use for the next update in the current root task.', parameters: {type: 'object', additionalProperties: false, properties: {}}, output: toolOutput, async execute(args, exec) { const {taskId, cwd} = execScope(ctx, exec); return progressToolText(await withScope(taskId,await progress.read({taskId, cwd}))); }});
+    registration({name: 'get_task_progress', description: 'Read stage progress and the exact revision to use for the next update in the current root task.', parameters: {type: 'object', additionalProperties: false, properties: {}}, output: toolOutput, async execute(args, exec) { const {taskId, cwd} = execScope(ctx, exec); const [current, global] = await Promise.all([progress.read({taskId,cwd}),readGlobalProgress(taskId,cwd)]);
+      const output=await withScope(taskId,current);
+      const globalPlan=global.available?{...global,revision:reportRevision(global.revision)}:{available:false,expectedRevision:null};
+      return progressToolText({...output,globalPlan}); }});
     registration({name:'mark_task_stage',description:'Mark work underway in your own turn, including a delegated subagent turn. Read get_task_progress for stages of the root task. Use only confirmed IDs for your assigned work and [] to clear. The root agent can include estimates based on concrete results. This tool cannot change the saved plan or accept a stage.',
       parameters:{type:'object',additionalProperties:false,properties:{stageIds:{type:'array',maxItems:64,items:{type:'string'}},stageEstimates:{type:'array',maxItems:64,items:{type:'object',additionalProperties:false,properties:{stageId:{type:'string'},percent:{type:'integer',minimum:0,maximum:99}},required:['stageId','percent']}}},required:['stageIds']},output:toolOutput,
       async execute(args,exec){const agent=exec?.agent;if(!agent?.session?.header)throw error('unknown-session');return text(await markStage({sessionId:agent.id,stageIds:args?.stageIds,stageEstimates:args?.stageEstimates},true));}});
-    registration({name: 'report_task_progress', description: 'Save the full agreed stage list with project-relative evidence. For scopeSource and evidence use existing relative files (.md, .txt, .json, .log), e.g. docs/plan.md. invalid-scope means fix a file path, not missing owner approval. Use mark_task_stage for current focus without rewriting progress.', parameters: {type: 'object', additionalProperties: false, properties: {title: {type: 'string'}, scopeSource: {type: 'string'}, basis: {type: 'string', enum: ['current', 'historical']}, expectedRevision: {type: ['string', 'null'], description: 'Use null for the first report. For updates, copy the exact r- revision returned by get_task_progress, including the prefix.'}, replaceStages: {type: 'boolean', description: 'Set only when the owner agreed to remove stages from the plan.'}, stages: {type: 'array', description: 'Complete list. Keep the saved status and evidence for unchanged stages.', minItems: 1, maxItems: 64, items: {type: 'object', additionalProperties: false, properties: {id: {type: 'string'}, title: {type: 'string'}, status: {type: 'string', enum: ['accepted', 'verification', 'in_progress', 'partial', 'planned', 'blocked', 'unknown']}, parentStageId: {type: ['string','null'], description: 'For a subtask use its confirmed overall stage ID from this report, never a display number. Use null to unlink.'}, role: {type: 'string', enum: STAGE_ROLES, description: 'Responsible role in the active execution chain, when known.'}, note: {type: 'string', description: 'Short note, at most 800 UTF-8 bytes.'}, estimatePercent: {type: ['integer', 'null'], minimum: 0, maximum: 99, description: 'Optional estimate supported by verifiable completed substeps. Explain the basis in note. Use null to remove an estimate.'}, evidence: {type: 'array', description: 'Preserve existing paths for unchanged stages. Accepted and verification stages need supporting files. Use [] only if there is no evidence; the stage will remain unconfirmed.', maxItems: 3, items: {type: 'string'}}}, required: ['id', 'title', 'status', 'evidence']}}}, required: ['title', 'scopeSource', 'stages', 'expectedRevision']}, output: toolOutput, async execute(args, exec) { const {taskId, cwd} = execScope(ctx, exec, true); const input = args?.expectedRevision === 'null' ? {...args, expectedRevision: null} : args; return progressToolText(await withScope(taskId,await progress.report({taskId, cwd, input})),input.stages); }});
+    registration({name: 'report_task_progress', description: 'Save the full agreed stage list with project-relative evidence. For scopeSource and evidence use existing relative files (.md, .txt, .json, .log), e.g. docs/plan.md. invalid-scope means fix a file path, not missing owner approval. Use mark_task_stage for current focus without rewriting progress.', parameters: {type: 'object', additionalProperties: false, properties: {title: {type: 'string'}, planLevel: {type:'string',enum:['task','global'],description:'Optional. Use global only for the original overall plan, with its own revision from get_task_progress.globalPlan. The default task writes the current work list.'}, scopeSource: {type: 'string'}, basis: {type: 'string', enum: ['current', 'historical']}, expectedRevision: {type: ['string', 'null'], description: 'Use null for the first report. For updates, copy the exact r- revision returned by get_task_progress, including the prefix.'}, replaceStages: {type: 'boolean', description: 'Set only when the owner agreed to remove stages from the plan.'}, stages: {type: 'array', description: 'Complete list. Keep the saved status and evidence for unchanged stages.', minItems: 1, maxItems: 64, items: {type: 'object', additionalProperties: false, properties: {id: {type: 'string'}, title: {type: 'string'}, status: {type: 'string', enum: ['accepted', 'verification', 'in_progress', 'partial', 'planned', 'blocked', 'unknown']}, parentStageId: {type: ['string','null'], description: 'For a subtask use its confirmed overall stage ID from this report, never a display number. Use null to unlink.'}, role: {type: 'string', enum: STAGE_ROLES, description: 'Responsible role in the active execution chain, when known.'}, note: {type: 'string', description: 'Short note, at most 800 UTF-8 bytes.'}, estimatePercent: {type: ['integer', 'null'], minimum: 0, maximum: 99, description: 'Optional estimate supported by verifiable completed substeps. Explain the basis in note. Use null to remove an estimate.'}, evidence: {type: 'array', description: 'Preserve existing paths for unchanged stages. Accepted and verification stages need supporting files. Use [] only if there is no evidence; the stage will remain unconfirmed.', maxItems: 3, items: {type: 'string'}}}, required: ['id', 'title', 'status', 'evidence']}}}, required: ['title', 'scopeSource', 'stages', 'expectedRevision']}, output: toolOutput, async execute(args, exec) { const {taskId, cwd} = execScope(ctx, exec, true); const {planLevel,...input}=args??{};
+    if(planLevel!==undefined&&!['task','global'].includes(planLevel))throw error('invalid-request');
+    if(input.expectedRevision==='null')input.expectedRevision=null;
+    const store=planLevel==='global'?globalProgress:progress;
+    return progressToolText(await withScope(taskId,await store.report({taskId,cwd,input})),input.stages); }});
   }
   const hasSavedPlan=async id=>{
      const {cwd}=sessionOf(ctx,id);
@@ -539,7 +595,7 @@ export async function apply(ctx, config = {}) {
   ctx.effect?.(() => ctx.systemPrompt.section({
     name: 'task-panel-progress',
     order: 10360,
-    text: 'Учитывай testScope из get_task_progress и передавай его всем субагентам. Когда действует это ограничение, в плане отмечай вспомогательные скрипты, имитаторы и подготовку среды префиксом [Стенд] в note, укажи какую проверку они открывают и когда закончить подготовку. Саму проверку функции отнеси к [Функция]. При возврате от субагента сверь назначение с планом и отметь фактический этап, если продолжаешь работу. Для длинного этапа в note короткими отдельными строками укажи «Подэтапы: 2/3» (только подтверждённое число из известного итога), «Готово: результат», «Далее: шаг». Для ограниченной приёмки обязательно добавь строку «Ограничение: что не проверено». После слияния сверь сводку. Не отмечай весь этап принятым по одному подпункту. Для report_task_progress дай этапам понятные названия без кодов и имён функций. Если название техническое, после метки в note добавь строку «Сейчас: …» — простыми словами опиши действие и его цель, до 120 символов. Обновляй эту строку при смене работы. Если ты субагент, прочитай get_task_progress и вызови mark_task_stage для подтверждённого этапа своего поручения. Смена этапа в подзадаче обновляет только эту отметку. Общую сводку и приёмку ведёт ведущий. Если ты ведущий и знаешь ID из get_task_progress, начинай каждое поручение субагенту, в том числе повторное, с [stage:ID] или [stages:ID1,ID2] для автоматической привязки. Не подставляй порядковые номера вместо ID. При записи подзадачи укажи parentStageId — точный ID её основного этапа из этой же сводки, если связь подтверждена. Не угадывай его. В смешанном плане помечай общие этапы в начале note меткой [Глобальный], подзадачи — [Задача]. Существующие метки [Функция] и [Стенд] сохраняй. В каждом рабочем запросе по согласованному плану сначала прочитай get_task_progress и сверь следующий шаг с планом. Если текущей подзадачи нет в сводке, добавь её вместе с остальными этапами через report_task_progress и привяжи к подтверждённому основному этапу. До начала работы вызови mark_task_stage с подтверждёнными ID текущих этапов, в том числе когда продолжаешь работу сам после субагента. Когда меняешь план или переходишь к другому пункту, сначала отметь новый пункт, даже если его статус «Ждёт приёмки» и ты сейчас проводишь ревью. Поле stageEstimates необязательно: передай [{stageId, percent}] (целое 0–99) только если можешь объяснить оценку по выполненным проверяемым подпунктам. Иначе оставь только ID. В ходе работы и перед ответом при изменении статусов или оснований вызови report_task_progress с точной ревизией и полным списком этапов; сохрани остальные статусы и укажи evidence для каждого этапа ([] при отсутствии). После записи отметь этап заново, если работа продолжается. В report_task_progress передавай estimatePercent (0–99) для этапа, только если можешь объяснить оценку по проверяемым подпунктам. Приёмку подтверждай по её критериям. Для обычного вопроса без работы по плану пропусти эти действия. Не меняй план без согласования, не меняй бюджет и не запускай проверки только ради панели.',
+    text: 'Учитывай testScope из get_task_progress и передавай его всем субагентам. Когда действует это ограничение, в плане отмечай вспомогательные скрипты, имитаторы и подготовку среды префиксом [Стенд] в note, укажи какую проверку они открывают и когда закончить подготовку. Саму проверку функции отнеси к [Функция]. При возврате от субагента сверь назначение с планом и отметь фактический этап, если продолжаешь работу. Для согласованного глобального плана сохрани отдельную сводку через report_task_progress с planLevel=global, исходным общим планом и его ID. Используй отдельную ревизию из get_task_progress.globalPlan. Текущие подзадачи сохраняй в обычной сводке. При необходимости конкретного внешнего действия добавь в итоговый ответ отдельную строку «Следующее внешнее действие: кто и что должен сделать». Указывай только подтверждённую зависимость. Для длинного этапа в note короткими отдельными строками укажи «Подэтапы: 2/3» (только подтверждённое число из известного итога), «Готово: результат», «Сейчас: действие», «Далее: шаг». Если подпункты уже записаны как этапы, связывай их подтверждённым parentStageId. Для ограниченной приёмки обязательно добавь строку «Ограничение: что не проверено». После слияния сверь сводку. Не отмечай весь этап принятым по одному подпункту. Для report_task_progress дай этапам понятные названия без кодов и имён функций. Если название техническое, после метки в note добавь строку «Сейчас: …» — простыми словами опиши действие и его цель, до 120 символов. Обновляй эту строку при смене работы. Если ты субагент, прочитай get_task_progress и вызови mark_task_stage для подтверждённого этапа своего поручения. Смена этапа в подзадаче обновляет только эту отметку. Общую сводку и приёмку ведёт ведущий. Если ты ведущий и знаешь ID из get_task_progress, начинай каждое поручение субагенту, в том числе повторное, с [stage:ID] или [stages:ID1,ID2] для автоматической привязки. Не подставляй порядковые номера вместо ID. При записи подзадачи укажи parentStageId — точный ID её основного этапа из этой же сводки, если связь подтверждена. Не угадывай его. В смешанном плане помечай общие этапы в начале note меткой [Глобальный], подзадачи — [Задача]. Существующие метки [Функция] и [Стенд] сохраняй. В каждом рабочем запросе по согласованному плану сначала прочитай get_task_progress и сверь следующий шаг с планом. Если текущей подзадачи нет в сводке, добавь её вместе с остальными этапами через report_task_progress и привяжи к подтверждённому основному этапу. До начала работы вызови mark_task_stage с подтверждёнными ID текущих этапов, в том числе когда продолжаешь работу сам после субагента. Когда меняешь план или переходишь к другому пункту, сначала отметь новый пункт, даже если его статус «Ждёт приёмки» и ты сейчас проводишь ревью. Поле stageEstimates необязательно: передай [{stageId, percent}] (целое 0–99) только если можешь объяснить оценку по выполненным проверяемым подпунктам. Иначе оставь только ID. В ходе работы и перед ответом при изменении статусов или оснований вызови report_task_progress с точной ревизией и полным списком этапов; сохрани остальные статусы и укажи evidence для каждого этапа ([] при отсутствии). После записи отметь этап заново, если работа продолжается. В report_task_progress передавай estimatePercent (0–99) для этапа, только если можешь объяснить оценку по проверяемым подпунктам. Приёмку подтверждай по её критериям. Для обычного вопроса без работы по плану пропусти эти действия. Не меняй план без согласования, не меняй бюджет и не запускай проверки только ради панели.',
   }), 'task panel guidance');
   await panel.registerTools();
   registerTaskPanelRoutes(ctx, panel);
