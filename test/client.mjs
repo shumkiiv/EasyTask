@@ -2026,7 +2026,8 @@ test('distinguishes global and working plan counts and opens the saved external 
  snapshot.globalPlan={available:true,title:'План проекта',scopeSource:'plan.md',total:2,accepted:1,stages:[{id:'0',title:'Каркас',status:'accepted'},{id:'1',title:'Устройства',status:'planned'}]};
  const f=fixture({snapshot});
  const by=(key)=>f.find(f.render(),n=>n.props?.[key]);
- assert.match(JSON.stringify(by('data-task-global-plan')),/План проекта · Принято 1 \/ 2/);
+ assert.match(JSON.stringify(by('data-task-global-plan')),/Принято 1 \/ 2/);
+ assert.doesNotMatch(JSON.stringify(by('data-task-global-plan')),/План проекта/);
  const globalButton=by('data-task-global-trigger');
  assert.equal(globalButton.children[0],'Глобальный план');
  assert.equal(globalButton.props['aria-haspopup'],'dialog');
